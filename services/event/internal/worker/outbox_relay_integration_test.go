@@ -166,6 +166,13 @@ func TestTichHop_NopDuyet_JobToiHangKiemDuyet(t *testing.T) {
 		}
 		time.Sleep(20 * time.Millisecond)
 	}
+	// Relay publish TRUOC roi moi danh dau published_at va commit; transaction mo bang ctx cua relay, nen
+	// dung relay (huy ctx) ngay khi message vua toi co the rollback lan danh dau chua kip commit. Cho
+	// published_at roi moi dung.
+	id, _ := strconv.ParseInt(got.MessageId, 10, 64)
+	for until := time.Now().Add(5 * time.Second); publishedAt(t, e.db, id) == nil && time.Now().Before(until); {
+		time.Sleep(20 * time.Millisecond)
+	}
 	stop()
 
 	var job map[string]any
@@ -178,7 +185,6 @@ func TestTichHop_NopDuyet_JobToiHangKiemDuyet(t *testing.T) {
 	if got.ContentType != "application/json" || got.MessageId == "" || got.Timestamp.IsZero() {
 		t.Errorf("thieu property: content_type=%q message_id=%q ts=%v", got.ContentType, got.MessageId, got.Timestamp)
 	}
-	id, _ := strconv.ParseInt(got.MessageId, 10, 64)
 	if publishedAt(t, e.db, id) == nil {
 		t.Error("dong outbox da phat phai co published_at")
 	}
