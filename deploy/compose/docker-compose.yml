@@ -1,7 +1,7 @@
 name: eventflow
 
 # Moi truong phat trien cuc bo: du ca ha tang de chay tron mot dot mo ban thu.
-# Gemini co the chay o che do mock (GEMINI_MOCK=1) de khong ton quota khi dev.
+# AI (Anthropic) co the chay o che do mock (AI_MOCK=1) de khong ton quota khi dev.
 
 services:
   postgres:
@@ -229,11 +229,21 @@ services:
     environment:
       REDIS_URL: "redis://redis:6379/0"
       AMQP_URL: "amqp://eventflow:eventflow@rabbitmq:5672/"
+      # Sinh van ban qua Anthropic. AI_MOCK mac dinh 1; GEMINI_MOCK cu van duoc doc (alias,
+      # bo o ban sau). AI_MOCK=0 bat buoc co ANTHROPIC_API_KEY.
+      ANTHROPIC_API_KEY: "${ANTHROPIC_API_KEY:-}"
+      AI_MOCK: "${AI_MOCK:-${GEMINI_MOCK:-1}}"
+      ANTHROPIC_MODEL_CHAT: "${ANTHROPIC_MODEL_CHAT:-claude-haiku-5-5}"
+      ANTHROPIC_MODEL_MODERATION: "${ANTHROPIC_MODEL_MODERATION:-claude-haiku-5-5}"
+      # Tuy chon: chi cho embedding cua cache ngu nghia (L3). Rong -> L3 tat, worker van chay.
       GEMINI_API_KEY: "${GEMINI_API_KEY:-}"
-      GEMINI_MOCK: "${GEMINI_MOCK:-1}"
+      GEMINI_EMBED_MODEL: "${GEMINI_EMBED_MODEL:-text-embedding-004}"
+      # Timeout cung moi lan goi LLM (ngan hon TTL singleflight 30s) va phan du max_tokens cho suy nghi.
+      AI_TIMEOUT_SECONDS: "${AI_TIMEOUT_SECONDS:-${GEMINI_TIMEOUT_SECONDS:-10}}"
+      AI_THINKING_HEADROOM_TOKENS: "${AI_THINKING_HEADROOM_TOKENS:-1024}"
       # Dat thap hon han muc that de chua bien an toan (xem limiter.py).
-      GEMINI_RPM: "55"
-      GEMINI_TPM: "900000"
+      AI_RPM: "${AI_RPM:-${GEMINI_RPM:-55}}"
+      AI_TPM: "${AI_TPM:-${GEMINI_TPM:-900000}}"
       # So consumer moi hang doi (BR-A3). Anomaly/report chua co handler (EV-167, EV-168):
       # message vao ai.dlq de replay sau.
       CHAT_CONSUMERS: "20"
