@@ -121,5 +121,5 @@ demo: ## Demo end-to-end qua gateway: dang ky -> organizer tao su kien -> mua ve
 	bash deploy/scripts/demo.sh
 
 .PHONY: test-e2e
-test-e2e: ## E2E Playwright (can make up truoc)
+test-e2e: ## E2E Playwright, backend gia lap: can web :3000 build voi NEXT_PUBLIC_API_BASE=http://localhost:8080 va cong 8080 TRONG (khong make up)
 	cd tests/e2e && npm test
