@@ -46,6 +46,8 @@ async def test_tools_availability_bucket():
 @pytest.mark.asyncio
 async def test_tools_event_config():
     def handler(request: httpx.Request) -> httpx.Response:
+        # Gateway chi dinh tuyen event-service duoi /api/v1 (route /v1/events/{id} tra 404).
+        assert request.url.path == "/api/v1/events/evt-test"
         return httpx.Response(200, json={"max_per_identity": 2, "hold_ttl_seconds": 300})
 
     transport = httpx.MockTransport(handler)
@@ -60,6 +62,7 @@ async def test_tools_event_config():
 @pytest.mark.asyncio
 async def test_tools_event_context():
     def handler(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/api/v1/events/evt-test"
         return httpx.Response(
             200,
             json={

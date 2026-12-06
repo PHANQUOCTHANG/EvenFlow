@@ -32,6 +32,9 @@ class SystemTools:
     Tro ly AI khong duoc phep thay doi trang thai he thong -- khong huy don,
     khong giu ve, khong dieu chinh hang cho. Quyen ghi khong nam o day de
     mot cu prompt injection thanh cong cung khong lam duoc gi nguy hiem.
+
+    Duong dan phai khop bang route cua gateway (services/gateway/internal/proxy/routes.go):
+    event-service nam duoi /api/v1/events/{id}; queue va availability van o /v1.
     """
 
     def __init__(self, base_url: str, client: httpx.AsyncClient | None = None) -> None:
@@ -67,7 +70,7 @@ class SystemTools:
     async def event_config(self, event_id: str) -> dict:
         """Cau hinh dung de dien vao template FAQ."""
         try:
-            r = await self._client.get(f"{self._base}/v1/events/{event_id}")
+            r = await self._client.get(f"{self._base}/api/v1/events/{event_id}")
             r.raise_for_status()
             data = r.json()
             return {
@@ -84,7 +87,7 @@ class SystemTools:
         ton token vua tang be mat ro ri thong tin noi bo.
         """
         try:
-            r = await self._client.get(f"{self._base}/v1/events/{event_id}")
+            r = await self._client.get(f"{self._base}/api/v1/events/{event_id}")
             r.raise_for_status()
             d = r.json()
             fields = ("title", "venue", "starts_at", "sale_start_at", "description")
