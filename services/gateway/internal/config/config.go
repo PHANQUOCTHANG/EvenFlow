@@ -8,6 +8,7 @@ import (
 	"os"
 	"strconv"
 	"strings"
+	"time"
 
 	"github.com/eventflow/eventflow/services/gateway/internal/clientip"
 )
@@ -19,6 +20,25 @@ const DevJWTSecret = "development-secret"
 type Rate struct {
 	PerSecond float64
 	Burst     int
+}
+
+// ShedConfig cau hinh load shedding co phan lop uu tien tai gateway.
+type ShedConfig struct {
+	Enabled           bool
+	MaxInFlight       int
+	LowRatio          float64
+	NormalRatio       float64
+	HighRatio         float64
+	OverloadLatency   time.Duration
+	RetryAfterSeconds int
+}
+
+// CircuitBreakerConfig cau hinh ngat mach theo tung upstream tai gateway.
+type CircuitBreakerConfig struct {
+	Enabled             bool
+	FailureThreshold    int
+	OpenTimeout         time.Duration
+	HalfOpenMaxRequests int
 }
 
 // Config cua gateway.
@@ -33,6 +53,8 @@ type Config struct {
 	// TrustedProxies: chi tin X-Forwarded-For khi ket noi truc tiep den tu cac dai nay
 	// (TRUSTED_PROXY_CIDRS). Rong = khong bao gio tin.
 	TrustedProxies []netip.Prefix
+	Shed           ShedConfig
+	CircuitBreaker CircuitBreakerConfig
 }
 
 // Ten upstream dung trong bang route.
@@ -113,7 +135,148 @@ func Load() (*Config, error) {
 		return nil, fmt.Errorf("TRUSTED_PROXY_CIDRS: %w", err)
 	}
 	c.TrustedProxies = trusted
+
+	shedCfg, err := loadShedConfig()
+	if err != nil {
+		return nil, err
+	}
+	c.Shed = shedCfg
+
+	cbCfg, err := loadCircuitBreakerConfig()
+	if err != nil {
+		return nil, err
+	}
+	c.CircuitBreaker = cbCfg
+
 	return c, nil
+}
+
+func loadShedConfig() (ShedConfig, error) {
+	enabled, err := parseBoolEnv("SHED_ENABLED", true)
+	if err != nil {
+		return ShedConfig{}, err
+	}
+	maxInFlight, err := parsePositiveIntEnv("SHED_MAX_INFLIGHT", 2000)
+	if err != nil {
+		return ShedConfig{}, err
+	}
+	lowRatio, err := parseRatioEnv("SHED_LOW_RATIO", 0.50)
+	if err != nil {
+		return ShedConfig{}, err
+	}
+	normalRatio, err := parseRatioEnv("SHED_NORMAL_RATIO", 0.75)
+	if err != nil {
+		return ShedConfig{}, err
+	}
+	highRatio, err := parseRatioEnv("SHED_HIGH_RATIO", 0.95)
+	if err != nil {
+		return ShedConfig{}, err
+	}
+	if lowRatio > normalRatio || normalRatio > highRatio {
+		return ShedConfig{}, fmt.Errorf("SHED_*_RATIO phai thoa man low <= normal <= high (nhan %.2f, %.2f, %.2f)", lowRatio, normalRatio, highRatio)
+	}
+	overloadLatency, err := parseNonNegDurationEnv("SHED_OVERLOAD_LATENCY", time.Second)
+	if err != nil {
+		return ShedConfig{}, err
+	}
+	retryAfter, err := parsePositiveIntEnv("SHED_RETRY_AFTER_SECONDS", 2)
+	if err != nil {
+		return ShedConfig{}, err
+	}
+	return ShedConfig{
+		Enabled:           enabled,
+		MaxInFlight:       maxInFlight,
+		LowRatio:          lowRatio,
+		NormalRatio:       normalRatio,
+		HighRatio:         highRatio,
+		OverloadLatency:   overloadLatency,
+		RetryAfterSeconds: retryAfter,
+	}, nil
+}
+
+func loadCircuitBreakerConfig() (CircuitBreakerConfig, error) {
+	enabled, err := parseBoolEnv("CB_ENABLED", true)
+	if err != nil {
+		return CircuitBreakerConfig{}, err
+	}
+	failureThreshold, err := parsePositiveIntEnv("CB_FAILURE_THRESHOLD", 5)
+	if err != nil {
+		return CircuitBreakerConfig{}, err
+	}
+	openTimeout, err := parsePositiveDurationEnv("CB_OPEN_TIMEOUT", 10*time.Second)
+	if err != nil {
+		return CircuitBreakerConfig{}, err
+	}
+	halfOpenMax, err := parsePositiveIntEnv("CB_HALF_OPEN_MAX", 2)
+	if err != nil {
+		return CircuitBreakerConfig{}, err
+	}
+	return CircuitBreakerConfig{
+		Enabled:             enabled,
+		FailureThreshold:    failureThreshold,
+		OpenTimeout:         openTimeout,
+		HalfOpenMaxRequests: halfOpenMax,
+	}, nil
+}
+
+func parseBoolEnv(key string, def bool) (bool, error) {
+	s := strings.TrimSpace(os.Getenv(key))
+	if s == "" {
+		return def, nil
+	}
+	v, err := strconv.ParseBool(s)
+	if err != nil {
+		return false, fmt.Errorf("%s: can boolean hop le, nhan %q", key, s)
+	}
+	return v, nil
+}
+
+func parsePositiveIntEnv(key string, def int) (int, error) {
+	s := strings.TrimSpace(os.Getenv(key))
+	if s == "" {
+		return def, nil
+	}
+	v, err := strconv.Atoi(s)
+	if err != nil || v <= 0 {
+		return 0, fmt.Errorf("%s: phai la so nguyen > 0, nhan %q", key, s)
+	}
+	return v, nil
+}
+
+func parseRatioEnv(key string, def float64) (float64, error) {
+	s := strings.TrimSpace(os.Getenv(key))
+	if s == "" {
+		return def, nil
+	}
+	v, err := strconv.ParseFloat(s, 64)
+	if err != nil || v <= 0 || v > 1 {
+		return 0, fmt.Errorf("%s: phai nam trong (0, 1], nhan %q", key, s)
+	}
+	return v, nil
+}
+
+func parseNonNegDurationEnv(key string, def time.Duration) (time.Duration, error) {
+	s := strings.TrimSpace(os.Getenv(key))
+	if s == "" {
+		return def, nil
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil || d < 0 {
+		return 0, fmt.Errorf("%s: duration >= 0 khong hop le %q", key, s)
+	}
+	return d, nil
+}
+
+func parsePositiveDurationEnv(key string, def time.Duration) (time.Duration, error) {
+	s := strings.TrimSpace(os.Getenv(key))
+	if s == "" {
+		return def, nil
+	}
+	d, err := time.ParseDuration(s)
+	if err != nil || d <= 0 {
+		return 0, fmt.Errorf("%s: duration > 0 khong hop le %q", key, s)
+	}
+	return d, nil
 }
 
 // parseRate doc "rps:burst", vd "0.5:3". Rong thi lay mac dinh.
