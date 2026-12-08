@@ -178,7 +178,28 @@ func runEvent(ctx context.Context, log *slog.Logger, rdb *redis.Client, queue *r
 		defer prom.LeaderState(eventID, false, epoch)
 
 		fq := queue.Fenced(epoch)
+		sweepCtx, stopSweep := context.WithCancel(ctx)
+		go func() {
+			t := time.NewTicker(10 * time.Second)
+			defer t.Stop()
+			for {
+				select {
+				case <-sweepCtx.Done():
+					return
+				case <-t.C:
+					if n, serr := fq.SweepDropped(sweepCtx, eventID, 200); serr != nil {
+						if !errors.Is(serr, context.Canceled) {
+							log.Warn("don phien mat ket noi loi", "event", eventID, "err", serr)
+						}
+					} else if n > 0 {
+						log.Info("da don phien mat ket noi qua han grace", "event", eventID, "dropped", n)
+					}
+				}
+			}
+		}()
+
 		err := runLeaderTerm(ctx, log, queue, fq, probe, prom, eventID)
+		stopSweep()
 		if errors.Is(err, context.Canceled) {
 			return nil
 		}
