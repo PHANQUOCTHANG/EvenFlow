@@ -30,12 +30,19 @@ type EventHandler struct {
 	prewarmUC   app.GetPrewarmScheduleUseCase
 	reportUC    app.SaleReportUseCase
 
-	auditRepo port.AuditLogRepository
+	auditRepo   port.AuditLogRepository
+	readyChecks []httpx.Check
 }
 
 // WithAudit ghi audit_logs khi tu choi truy cap (EV-114).
 func (h *EventHandler) WithAudit(repo port.AuditLogRepository) *EventHandler {
 	h.auditRepo = repo
+	return h
+}
+
+// WithReadiness gan danh sach kiem tra phu thuoc cho endpoint /readyz (EV-190).
+func (h *EventHandler) WithReadiness(checks ...httpx.Check) *EventHandler {
+	h.readyChecks = checks
 	return h
 }
 

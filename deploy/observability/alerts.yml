@@ -17,6 +17,9 @@ groups:
         expr: waitingroom_admit_rate == 0 and waitingroom_queue_depth > 0
         for: 60s
         labels: { severity: critical }
+        annotations:
+          summary: "Admit rate bang 0 trong khi van con nguoi xep hang"
+          runbook: "docs/runbook.md#admit-stalled"
 
       # Hai controller cung tu nhan la leader cua mot su kien keo dai. Fencing van chan duoc lenh
       # ghi cua leader cu, nhung chi co the xay ra khi Redis failover hoac lease bi sai cau hinh
@@ -27,6 +30,7 @@ groups:
         labels: { severity: critical }
         annotations:
           summary: "Su kien {{ $labels.event }} co hon mot admit controller dang la leader"
+          runbook: "docs/runbook.md#admit-leader"
 
       # Co controller song nhung khong ai giu quyen admit: hang cho khong duoc tha.
       - alert: AdmitNoLeader
@@ -35,12 +39,16 @@ groups:
         labels: { severity: critical }
         annotations:
           summary: "Su kien {{ $labels.event }} khong co admit controller nao la leader"
+          runbook: "docs/runbook.md#admit-leader"
 
       # Redis va Postgres lech nhau -> ve bi khoa hoac bao het som.
       - alert: InventoryDrift
         expr: abs(ticketing_inventory_drift) > 0
         for: 30s
         labels: { severity: warning }
+        annotations:
+          summary: "Ton kho Redis va Postgres dang lech nhau"
+          runbook: "docs/runbook.md#inventory-drift"
 
       # Limiter dang lam dung viec thi con so nay phai bang 0. Khac 0 nghia la
       # co duong goi Gemini nao do di vong qua limiter.
@@ -48,6 +56,9 @@ groups:
         expr: increase(ai_gemini_429_total[5m]) > 0
         for: 0m
         labels: { severity: warning }
+        annotations:
+          summary: "Phat hien Gemini tra ve 429 rate-limit"
+          runbook: "docs/runbook.md#gemini-429"
 
       # EV-159: message trong ai.dlq la job da bi bo -- su kien co the dang ket o PENDING_REVIEW,
       # hoac co mot loai loi vinh vien moi. Phai co nguoi xem va replay.
@@ -57,6 +68,7 @@ groups:
         labels: { severity: warning }
         annotations:
           summary: "ai.dlq dang co {{ $value }} message chua ai xu ly"
+          runbook: "docs/runbook.md#ai-dlq"
 
       # Hang loat job vao DLQ: Gemini/event service hong dien rong hoac mot ban deploy loi.
       - alert: AiDeadLetterSpike
@@ -65,13 +77,47 @@ groups:
         labels: { severity: critical }
         annotations:
           summary: "Hon 10 job AI/phut dang vao DLQ"
+          runbook: "docs/runbook.md#ai-dlq"
 
       - alert: AiQueueLag
         expr: ai_queue_lag_seconds{queue="ai.chat.q"} > 30
         for: 2m
         labels: { severity: warning }
+        annotations:
+          summary: "Do tre hang doi ai.chat.q vuot 30 giay"
+          runbook: "docs/runbook.md#ai-lag"
 
       - alert: SemanticCacheDegraded
         expr: ai_semantic_cache_hit_ratio < 0.7
         for: 5m
         labels: { severity: warning }
+        annotations:
+          summary: "Ti le hit semantic cache AI duoi 70%"
+          runbook: "docs/runbook.md#semantic-cache"
+
+      # EV-195 / EV-153: webhook tu cong thanh toan bi tre hoac mat -> doi soat tu chua phai xu ly.
+      - alert: PaymentWebhookLagHigh
+        expr: histogram_quantile(0.99, sum by (le) (rate(payment_webhook_lag_seconds_bucket[5m]))) > 120
+        for: 2m
+        labels: { severity: warning }
+        annotations:
+          summary: "p99 do tre webhook thanh toan vuot 120 giay"
+          runbook: "docs/runbook.md#payment-webhook-lag"
+
+      # EV-193: Circuit breaker mo toi upstream (0=closed, 1=open, 2=half_open).
+      - alert: CircuitBreakerOpen
+        expr: max by (service, upstream) (http_circuit_breaker_state) >= 1
+        for: 30s
+        labels: { severity: critical }
+        annotations:
+          summary: "Circuit breaker {{ $labels.service }} -> {{ $labels.upstream }} dang mo"
+          runbook: "docs/runbook.md#load-shedding-circuit"
+
+      # EV-193: Load shedding dang cat tai dien rong (> 5 req/giay).
+      - alert: HighLoadShedding
+        expr: sum by (service) (rate(http_load_shed_total[1m])) > 5
+        for: 1m
+        labels: { severity: warning }
+        annotations:
+          summary: "Service {{ $labels.service }} dang load shedding > 5 req/s"
+          runbook: "docs/runbook.md#load-shedding-circuit"

@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -80,7 +81,13 @@ func main() {
 		WithModeration(aiVerdictUC, modQueueUC, modActionUC).
 		WithPrewarm(prewarmUC).
 		WithReport(reportUC).
-		WithAudit(auditRepo)
+		WithAudit(auditRepo).
+		WithReadiness(func(ctx context.Context) error {
+			if db == nil {
+				return errors.New("chua co ket noi database")
+			}
+			return db.PingContext(ctx)
+		})
 	router := adapterHTTP.NewRouter(handler)
 
 	// EV-103: noi tiep traceparent do gateway chuyen toi; OTEL_EXPORTER_OTLP_ENDPOINT trong thi khong xuat di dau.

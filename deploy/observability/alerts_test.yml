@@ -26,6 +26,7 @@ tests:
               job: ai-worker
             exp_annotations:
               summary: "ai.dlq dang co 3 message chua ai xu ly"
+              runbook: "docs/runbook.md#ai-dlq"
 
   # EV-159: 20 job/phut vao DLQ trong hon 5 phut -> critical; 1 job/phut thi khong.
   - interval: 1m
@@ -45,6 +46,7 @@ tests:
               severity: critical
             exp_annotations:
               summary: "Hon 10 job AI/phut dang vao DLQ"
+              runbook: "docs/runbook.md#ai-dlq"
 
   - interval: 1m
     input_series:
@@ -54,3 +56,42 @@ tests:
       - eval_time: 11m
         alertname: AiDeadLetterSpike
         exp_alerts: []
+
+  # EV-193: Circuit breaker mo >= 30s -> critical.
+  - interval: 15s
+    input_series:
+      - series: 'http_circuit_breaker_state{service="gateway", upstream="ticketing"}'
+        values: "0 1 1 1 1"
+    alert_rule_test:
+      - eval_time: 30s
+        alertname: CircuitBreakerOpen
+        exp_alerts: []
+      - eval_time: 45s
+        alertname: CircuitBreakerOpen
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              service: gateway
+              upstream: ticketing
+            exp_annotations:
+              summary: "Circuit breaker gateway -> ticketing dang mo"
+              runbook: "docs/runbook.md#load-shedding-circuit"
+
+  # EV-193: Load shedding > 5 req/s trong >= 1 phut -> warning.
+  - interval: 15s
+    input_series:
+      - series: 'http_load_shed_total{service="gateway", priority="best_effort", route="/api/v1/events"}'
+        values: "0+150x10"
+    alert_rule_test:
+      - eval_time: 45s
+        alertname: HighLoadShedding
+        exp_alerts: []
+      - eval_time: 105s
+        alertname: HighLoadShedding
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              service: gateway
+            exp_annotations:
+              summary: "Service gateway dang load shedding > 5 req/s"
+              runbook: "docs/runbook.md#load-shedding-circuit"

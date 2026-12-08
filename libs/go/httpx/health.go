@@ -21,15 +21,23 @@ func Health(mux *http.ServeMux, checks ...Check) {
 	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
 		w.WriteHeader(http.StatusOK)
 	})
-	mux.HandleFunc("GET /readyz", func(w http.ResponseWriter, r *http.Request) {
+	mux.HandleFunc("GET /readyz", ReadyHandler(checks...))
+}
+
+// ReadyHandler tra ve handler /readyz dung chung timeout 2 giay cho moi check.
+func ReadyHandler(checks ...Check) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
 		ctx, cancel := context.WithTimeout(r.Context(), readyTimeout)
 		defer cancel()
 		for _, c := range checks {
+			if c == nil {
+				continue
+			}
 			if err := c(ctx); err != nil {
 				w.WriteHeader(http.StatusServiceUnavailable)
 				return
 			}
 		}
 		w.WriteHeader(http.StatusOK)
-	})
+	}
 }
