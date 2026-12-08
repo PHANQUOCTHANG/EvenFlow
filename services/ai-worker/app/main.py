@@ -30,7 +30,7 @@ from app.api.assistant import AssistantDeps
 from app.api.assistant import router as assistant_router
 from app.api.quota import AssistantQuota
 from app.config import Settings, settings
-from app.consumers import chat, moderation, unsupported
+from app.consumers import chat, moderation, report, unsupported
 from app.gemini.client import GeminiClient
 from app.gemini.limiter import GlobalRateLimiter, LimiterConfig
 from app.mq.publisher import JobPublisher
@@ -54,13 +54,19 @@ _state: dict[str, Any] = {
 }
 
 
-def build_specs(s: Settings, *, chat: Handler, moderation: Handler) -> list[PoolSpec]:
+def build_specs(
+    s: Settings,
+    *,
+    chat: Handler,
+    moderation: Handler,
+    report: Handler | None = None,
+) -> list[PoolSpec]:
     """Moi hang doi mot pool rieng (BR-A3). Pool co concurrency 0 bi runtime bo qua."""
     return [
         PoolSpec("chat", s.chat_consumers, chat),
         PoolSpec("moderation", s.moderation_consumers, moderation),
         PoolSpec("anomaly", s.anomaly_consumers, unsupported.make_handler("anomaly", "EV-167")),
-        PoolSpec("report", s.report_consumers, unsupported.make_handler("report", "EV-168")),
+        PoolSpec("report", s.report_consumers, report or unsupported.make_handler("report", "EV-168")),
     ]
 
 
@@ -117,6 +123,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             circuit_tracker=circuit_tracker,
         )
         stack.push_async_callback(mod_consumer.aclose)
+        report_consumer = report.ReportConsumer(
+            gemini,
+            settings.moderation_base,
+            redis=redis,
+            limiter=limiter,
+            circuit_tracker=circuit_tracker,
+        )
+        stack.push_async_callback(report_consumer.aclose)
         chat_consumer = chat.ChatConsumer(
             limiter=limiter,
             cache=SemanticCache(redis, gemini),
@@ -140,6 +154,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 settings,
                 chat=chat.make_handler(chat_consumer),
                 moderation=moderation.make_handler(mod_consumer),
+                report=report.make_handler(report_consumer),
             ),
             grace_seconds=settings.shutdown_grace_seconds,
             on_queue_lag=_publish_chat_lag,
