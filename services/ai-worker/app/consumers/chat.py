@@ -23,7 +23,7 @@ from app.gemini.guarded import PermitDenied, guarded_generate
 from app.gemini.limiter import GlobalRateLimiter
 from app.mq.protocol import MAX_ATTEMPTS, PermanentError
 from app.mq.runtime import Delivery
-from app.pipeline import degradation
+from app.pipeline import degradation, guardrails
 from app.pipeline.faq import FaqMatcher
 from app.pipeline.semantic_cache import SemanticCache
 from app.pipeline.singleflight import SingleFlight
@@ -92,6 +92,12 @@ class ChatConsumer:
         mode = degradation.decide(self._signals())
         policy = degradation.policy_for(mode)
 
+        # ---- Tang bao ve dau vao: chan prompt injection / ngoai pham vi (EV-169) ----
+        verdict = guardrails.check_input(job.question)
+        if not verdict.allowed:
+            await self._emit(job, verdict.replacement, source="guardrail", mode=mode)
+            return None
+
         # ---- L2: FAQ, khong ton token ----
         # Tra loi FAQ duoc dien so lieu THAT tu he thong (BR-A5), khong phai so
         # do mo hinh tu nghi ra.
@@ -120,7 +126,7 @@ class ChatConsumer:
         # Nguoi dan dau that bai hoac qua lau -> tu minh lam tiep.
 
         try:
-            answer = await self._call_gemini(job, policy)
+            answer, safe = await self._call_gemini(job, policy)
         except Retry:
             raise
         except Exception:
@@ -132,13 +138,19 @@ class ChatConsumer:
         finally:
             await self._flight.release(key)
 
-        await self._cache.put(job.event_id, job.question, answer)
-        await self._flight.publish(key, answer)
-        await self._emit(job, answer, source="llm", mode=mode)
+        if safe:
+            await self._cache.put(job.event_id, job.question, answer)
+            await self._flight.publish(key, answer)
+        await self._emit(job, answer, source="llm" if safe else "guardrail", mode=mode)
         return None
 
-    async def _call_gemini(self, job: ChatJob, policy: degradation.Policy) -> str:
+    async def _call_gemini(self, job: ChatJob, policy: degradation.Policy) -> tuple[str, bool]:
         # ---- L6: xin phep TRUOC khi goi ----
+        grounded_numbers: frozenset[str] = frozenset()
+        if hasattr(self._tools, "gather_grounded_context"):
+            grounded = await self._tools.gather_grounded_context(job.event_id, job.queue_token)
+            grounded_numbers = grounded.grounded_numbers
+
         prompt = await self._gemini.build_prompt(job, self._tools)
         try:
             result = await guarded_generate(
@@ -152,7 +164,11 @@ class ChatConsumer:
             # Thu lai qua hang tre thay vi tra loi du phong: limiter dung thi 429 la su
             # co hiem, khong phai tai.
             raise Retry(0) from exc
-        return result.text
+
+        out_verdict = guardrails.filter_output(result.text, grounded_numbers=grounded_numbers)
+        if not out_verdict.allowed:
+            return out_verdict.replacement, False
+        return result.text, True
 
     async def give_up(self, raw: bytes) -> None:
         """Het luot thu: tra loi du phong thay vi im lang (goi sau khi handle da doc duoc job)."""

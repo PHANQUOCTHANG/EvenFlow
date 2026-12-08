@@ -47,3 +47,13 @@ CACHE_HIT = Gauge("ai_semantic_cache_hit_ratio", "Ti le hit cache ngu nghia")
 RATE_LIMITED = Counter("ai_gemini_429_total", "So lan bi Gemini tu choi vi rate-limit")
 PERMIT_DENIED = Counter("ai_permit_denied_total", "So lan limiter tu choi cap phep")
 MODE = Gauge("ai_degradation_mode", "Nac suy bien (0=NORMAL..3=OFF)")
+GUARDRAIL_BLOCKED = Counter(
+    "ai_guardrail_blocked_total",
+    "So cau hoi hoac cau tra loi bi bo loc an toan chan",
+    ["reason"],
+)
+BUDGET_ALERTS_TOTAL = Counter(
+    "ai_budget_alerts_total",
+    "So lan canh bao ngan sach token theo su kien dat nguong 80% hoac 100%",
+    ["threshold"],
+)
