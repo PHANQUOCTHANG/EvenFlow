@@ -3,6 +3,7 @@ package http
 import (
 	"net/http"
 
+	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/libs/go/otelx"
 )
 
@@ -13,9 +14,7 @@ import (
 func NewRouter(h *EventHandler) http.Handler {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	})
+	httpx.Health(mux, h.readyChecks...)
 
 	// Prometheus scrape trong mang noi bo; gateway chi dinh tuyen /api/v1/events... nen /metrics khong ra ngoai.
 	mux.Handle("GET /metrics", otelx.MetricsHandler())
