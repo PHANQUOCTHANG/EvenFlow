@@ -1,4 +1,4 @@
-"""Tool-call lay so lieu THAT tu he thong (BR-A5).
+"""Tool-call lay so lieu THAT tu he thong (BR-A5, EV-163).
 
 Nguyen tac xuyen suot cua thiet ke AI trong EventFlow:
 
@@ -15,15 +15,41 @@ hang nghin lan nhu the trong mot dot mo ban thi thanh su co truyen thong.
 
 from __future__ import annotations
 
+import asyncio
 import logging
+import math
+import re
+from dataclasses import dataclass, field
 
 import httpx
 
 log = logging.getLogger(__name__)
 
+_NUMBER_RE = re.compile(r"\d+(?:[.,]\d+)*")
+
 
 class ToolError(RuntimeError):
     """Loi khi goi tool phu thuoc ben ngoai (HTTP status, timeout, connection)."""
+
+
+def extract_numbers(text: str) -> set[str]:
+    """Trich xuat cac token so da chuan hoa (bo dau ngan cach hang nghin) de truy nguyen."""
+    out: set[str] = set()
+    for raw in _NUMBER_RE.findall(text):
+        normalized = raw.replace(",", "").replace(".", "")
+        if normalized:
+            out.add(normalized)
+        # Giu them dang thap phan goc neu co (vd 1.5 -> 1.5 va 1, 5)
+        out.add(raw)
+    return out
+
+
+@dataclass(frozen=True)
+class GroundedContext:
+    """Ngu canh da xac minh tu he thong that va tap con so hop le cho bo loc dau ra."""
+
+    summary_text: str
+    grounded_numbers: frozenset[str] = field(default_factory=frozenset)
 
 
 class SystemTools:
@@ -64,12 +90,16 @@ class SystemTools:
         except httpx.HTTPError as exc:
             raise ToolError(f"availability_bucket that bai: {exc}") from exc
 
+    async def _fetch_event(self, event_id: str) -> dict:
+        """Doc chi tiet su kien theo route chuan qua gateway (/api/v1/events/{id})."""
+        r = await self._client.get(f"{self._base}/api/v1/events/{event_id}")
+        r.raise_for_status()
+        return r.json()
+
     async def event_config(self, event_id: str) -> dict:
         """Cau hinh dung de dien vao template FAQ."""
         try:
-            r = await self._client.get(f"{self._base}/v1/events/{event_id}")
-            r.raise_for_status()
-            data = r.json()
+            data = await self._fetch_event(event_id)
             return {
                 "max_per_identity": data.get("max_per_identity", 4),
                 "hold_minutes": data.get("hold_ttl_seconds", 600) // 60,
@@ -84,10 +114,79 @@ class SystemTools:
         ton token vua tang be mat ro ri thong tin noi bo.
         """
         try:
-            r = await self._client.get(f"{self._base}/v1/events/{event_id}")
-            r.raise_for_status()
-            d = r.json()
+            d = await self._fetch_event(event_id)
             fields = ("title", "venue", "starts_at", "sale_start_at", "description")
             return "\n".join(f"{k}: {d.get(k, '')}" for k in fields)
         except httpx.HTTPError as exc:
             raise ToolError(f"event_context that bai: {exc}") from exc
+
+    async def gather_grounded_context(
+        self, event_id: str, queue_token: str = ""
+    ) -> GroundedContext:
+        """Gom du lieu su kien + trang thai ve + vi tri hang cho (neu co token) thanh ngu canh xac thuc."""
+        lines: list[str] = []
+        numbers: set[str] = set()
+
+        async def _safe_event() -> dict | None:
+            try:
+                return await self._fetch_event(event_id)
+            except (ToolError, httpx.HTTPError) as exc:
+                log.warning("gather event failed: %s", exc)
+                return None
+
+        async def _safe_avail() -> str | None:
+            try:
+                return await self.availability_bucket(event_id)
+            except (ToolError, httpx.HTTPError) as exc:
+                log.warning("gather availability failed: %s", exc)
+                return None
+
+        async def _safe_queue() -> dict | None:
+            if not queue_token:
+                return None
+            try:
+                return await self.queue_position(event_id, queue_token)
+            except (ToolError, httpx.HTTPError) as exc:
+                log.warning("gather queue_position failed: %s", exc)
+                return None
+
+        evt, bucket, pos = await asyncio.gather(_safe_event(), _safe_avail(), _safe_queue())
+
+        if evt:
+            for k in ("title", "venue", "starts_at", "sale_start_at", "description"):
+                val = evt.get(k, "")
+                line = f"{k}: {val}"
+                lines.append(line)
+                numbers |= extract_numbers(str(val))
+            max_id = evt.get("max_per_identity")
+            hold_sec = evt.get("hold_ttl_seconds")
+            if max_id is not None:
+                lines.append(f"max_per_identity: {max_id}")
+                numbers |= extract_numbers(str(max_id))
+            if isinstance(hold_sec, (int, float)) and hold_sec > 0:
+                hold_min = max(1, int(hold_sec) // 60)
+                lines.append(f"hold_minutes: {hold_min}")
+                numbers.add(str(hold_min))
+
+        if bucket:
+            # Chi dua khoang (MANY / FEW / SOLD_OUT), TUYET DOI khong dua so ton chinh xac (BR-A4).
+            lines.append(f"availability_bucket: {bucket}")
+
+        if pos:
+            state = pos.get("state", "")
+            lines.append(f"queue_state: {state}")
+            rank = pos.get("rank")
+            if isinstance(rank, (int, float)) and not isinstance(rank, bool):
+                rank_int = int(rank)
+                lines.append(f"queue_rank: {rank_int}")
+                numbers.add(str(rank_int))
+            eta_sec = pos.get("eta_seconds")
+            if isinstance(eta_sec, (int, float)) and not isinstance(eta_sec, bool) and eta_sec > 0:
+                eta_min = max(1, math.ceil(float(eta_sec) / 60.0))
+                lines.append(f"queue_eta_minutes: {eta_min}")
+                numbers.add(str(eta_min))
+
+        return GroundedContext(
+            summary_text="\n".join(lines),
+            grounded_numbers=frozenset(numbers),
+        )

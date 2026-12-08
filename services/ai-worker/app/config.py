@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     # Dat THAP hon han muc that ~10% de chua bien an toan (xem gemini/limiter.py).
     gemini_rpm: int = Field(default=55, gt=0)
     gemini_tpm: int = Field(default=900_000, gt=0)
+    # Ngan sach token mac dinh moi su kien (EV-165 / BR-A6): 80% canh bao, 100% khoa FAQ_ONLY.
+    default_event_token_budget: int = Field(default=2_000_000, gt=0)
 
     # So consumer moi hang doi. Chat duoc uu tien cao nhat vi khach dang doi
     # truc tiep; report chi can 1 vi khong ai ngoi cho no. Anomaly/report dat 0

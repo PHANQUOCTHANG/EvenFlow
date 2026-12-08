@@ -109,7 +109,14 @@ class GeminiClient:
 
     async def build_prompt(self, job: Any, tools: Any) -> str:
         """Ghep prompt: chi thi he thong + ngu canh that + cau hoi (da boc)."""
-        ctx = await tools.event_context(job.event_id)
+        ctx = ""
+        if hasattr(tools, "gather_grounded_context"):
+            grounded = await tools.gather_grounded_context(
+                job.event_id, getattr(job, "queue_token", "")
+            )
+            ctx = grounded.summary_text
+        elif tools is not None:
+            ctx = await tools.event_context(job.event_id)
         return "\n\n".join([
             self._system,
             wrap_untrusted("thong_tin_su_kien", ctx),

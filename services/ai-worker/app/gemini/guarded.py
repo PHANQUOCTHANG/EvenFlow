@@ -23,7 +23,14 @@ class PermitDenied(Exception):
         self.wait_ms = wait_ms
 
 
-async def guarded_generate(limiter: Any, gemini: Any, prompt: str, *, max_output_tokens: int) -> Generation:
+async def guarded_generate(
+    limiter: Any,
+    gemini: Any,
+    prompt: str,
+    *,
+    max_output_tokens: int,
+    circuit_tracker: Any = None,
+) -> Generation:
     permit = await limiter.acquire(estimate_tokens(prompt, max_output_tokens))
     if not permit.granted:
         metrics.PERMIT_DENIED.inc()
@@ -37,10 +44,18 @@ async def guarded_generate(limiter: Any, gemini: Any, prompt: str, *, max_output
         result = await gemini.generate(prompt, max_output_tokens=max_output_tokens)
         if result.total_tokens is not None:
             actual = result.total_tokens
+        if circuit_tracker is not None:
+            await circuit_tracker.record_success()
         return result
     except RateLimited:
         # 429: request bi tu choi, khong ton token -> hoan het.
         actual = 0
+        if circuit_tracker is not None:
+            await circuit_tracker.record_failure()
+        raise
+    except Exception:
+        if circuit_tracker is not None:
+            await circuit_tracker.record_failure()
         raise
     finally:
         # Bo qua buoc nay thi han muc ro ri dan cho toi khi limiter chan het moi thu.
