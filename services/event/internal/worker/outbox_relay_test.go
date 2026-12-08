@@ -14,6 +14,9 @@ func TestDefaultRoutes_ModerationDiAiDirect(t *testing.T) {
 	if routes[app.ModerationRoutingKey] != "ai.direct" {
 		t.Fatalf("job kiem duyet phai di exchange ai.direct, got %q", routes[app.ModerationRoutingKey])
 	}
+	if routes[app.ReportRoutingKey] != "ai.direct" {
+		t.Fatalf("job bao cao sau ban phai di exchange ai.direct, got %q", routes[app.ReportRoutingKey])
+	}
 }
 
 func TestNewOutboxRelay_CauHinhSaiThiLoi(t *testing.T) {
