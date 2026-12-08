@@ -157,6 +157,7 @@ def _netpol_matrix():
         port = PROCESSES[p][2]["http"]
         m[p] = [(("pod", "gateway"), {port}), (MON, {port})]
     m["event"].append((("pod", "ai-worker"), {8084}))
+    m["event"].append((("pod", "prewarm"), {8084}))
     return m
 
 

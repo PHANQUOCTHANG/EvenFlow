@@ -25,6 +25,10 @@ spec:
             matchLabels:
               app.kubernetes.io/name: eventflow-ai-worker
               app.kubernetes.io/part-of: eventflow
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: eventflow-prewarm
+              app.kubernetes.io/part-of: eventflow
       ports:
         - protocol: TCP
           port: 8084
