@@ -10,9 +10,6 @@ import (
 	"github.com/google/uuid"
 )
 
-// ErrReportNotFound khi su kien chua co ban bao cao nao trong sale_reports.
-var ErrReportNotFound = errors.New("sale report not found")
-
 // ReportRepository tinh so lieu bao cao sau ban bang SQL va luu vao sale_reports (EV-168).
 type ReportRepository struct{ db *sql.DB }
 
@@ -229,7 +226,7 @@ func (r *ReportRepository) GetLatestReportByEventID(ctx context.Context, eventID
 	).Scan(&rep.ID, &rep.EventID, &rawMetrics, &narrative, &model, &rep.GeneratedAt)
 	if err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
-			return nil, ErrReportNotFound
+			return nil, domain.ErrSaleReportNotFound
 		}
 		return nil, err
 	}
