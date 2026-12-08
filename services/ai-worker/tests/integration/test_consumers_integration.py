@@ -461,7 +461,10 @@ async def test_BaoCaoSauBan_AiReportQ_SinhVaLuu6Phan(connection) -> None:
             "requested_by": "ops:test",
             "enqueued_at": time.time(),
         })
-        await _eventually(lambda: len(saved_payloads) == 1, timeout=10)
+        async def _saved() -> bool:
+            return len(saved_payloads) == 1
+
+        await _eventually(_saved, timeout=10)
         await _eventually(lambda: _count_eq(connection, "ai.report.q", 0), timeout=5)
     finally:
         await rt.stop()
