@@ -18,6 +18,8 @@ from dataclasses import dataclass
 
 from redis.asyncio import Redis
 
+from app import metrics
+
 log = logging.getLogger(__name__)
 
 
@@ -105,6 +107,86 @@ _POLICIES: dict[Mode, Policy] = {
 
 def policy_for(mode: Mode) -> Policy:
     return _POLICIES[mode]
+
+
+_MODE_VALUES: dict[Mode, int] = {
+    Mode.NORMAL: 0,
+    Mode.SAVING: 1,
+    Mode.FAQ_ONLY: 2,
+    Mode.OFF: 3,
+}
+
+
+def mode_value(mode: Mode) -> int:
+    """Gia tri so (0..3) khop Prometheus gauge `ai_degradation_mode`."""
+    return _MODE_VALUES[mode]
+
+
+class SignalWriter:
+    """Tu dong day tin hieu suy bien (queue_lag, circuit_open, budget_ratio) len Redis (EV-164)."""
+
+    def __init__(self, redis: Redis) -> None:
+        self._redis = redis
+
+    async def publish_queue_lag(self, lag_seconds: float, ttl_seconds: int = 30) -> None:
+        try:
+            await self._redis.setex(KEY_QUEUE_LAG, ttl_seconds, f"{max(0.0, lag_seconds):.2f}")
+        except (RuntimeError, ConnectionError, OSError) as exc:
+            log.warning("ghi queue_lag len redis that bai: %s", exc)
+
+    async def publish_circuit_open(self, is_open: bool, ttl_seconds: int = 60) -> None:
+        try:
+            await self._redis.setex(KEY_CIRCUIT_OPEN, ttl_seconds, "1" if is_open else "0")
+        except (RuntimeError, ConnectionError, OSError) as exc:
+            log.warning("ghi circuit_open len redis that bai: %s", exc)
+
+    async def publish_budget_ratio(self, ratio: float, ttl_seconds: int = 120) -> None:
+        try:
+            await self._redis.setex(KEY_BUDGET_RATIO, ttl_seconds, f"{max(0.0, ratio):.4f}")
+        except (RuntimeError, ConnectionError, OSError) as exc:
+            log.warning("ghi budget_ratio len redis that bai: %s", exc)
+
+
+class GeminiCircuitTracker:
+    """Theo doi loi lien tiep cua Gemini de tu dong bat/tat tin hieu `circuit_open` (EV-164)."""
+
+    def __init__(
+        self,
+        writer: SignalWriter | None = None,
+        *,
+        failure_threshold: int = 5,
+        cooldown_ttl_seconds: int = 60,
+    ) -> None:
+        self._writer = writer
+        self._threshold = max(1, failure_threshold)
+        self._cooldown_ttl = cooldown_ttl_seconds
+        self._failures = 0
+        self._is_open = False
+
+    @property
+    def is_open(self) -> bool:
+        return self._is_open
+
+    async def record_failure(self) -> bool:
+        self._failures += 1
+        if self._failures >= self._threshold and not self._is_open:
+            self._is_open = True
+            log.error(
+                "mo circuit breaker Gemini sau %d loi lien tiep",
+                self._failures,
+            )
+            if self._writer is not None:
+                await self._writer.publish_circuit_open(True, ttl_seconds=self._cooldown_ttl)
+        return self._is_open
+
+    async def record_success(self) -> None:
+        was_open = self._is_open
+        self._failures = 0
+        self._is_open = False
+        if was_open:
+            log.info("dong circuit breaker Gemini sau khi goi thanh cong")
+            if self._writer is not None:
+                await self._writer.publish_circuit_open(False, ttl_seconds=self._cooldown_ttl)
 
 
 def _parse_float(val: bytes | str | None, default: float = 0.0) -> float:
@@ -209,6 +291,7 @@ class SignalCache:
     async def refresh(self, default_override: Mode | None = None) -> Signals:
         if self._reader is not None:
             self._current = await self._reader.fetch(default_override=default_override)
+            metrics.MODE.set(mode_value(decide(self._current)))
         return self._current
 
     def start_background_refresh(

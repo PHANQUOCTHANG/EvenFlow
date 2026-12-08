@@ -18,9 +18,10 @@ import logging
 import time
 from dataclasses import dataclass
 
+from app import metrics
 from app.gemini.client import RateLimited
 from app.gemini.guarded import PermitDenied, guarded_generate
-from app.gemini.limiter import GlobalRateLimiter
+from app.gemini.limiter import GlobalRateLimiter, estimate_tokens
 from app.mq.protocol import MAX_ATTEMPTS, PermanentError
 from app.mq.runtime import Delivery
 from app.pipeline import degradation, guardrails
@@ -60,6 +61,8 @@ class ChatConsumer:
         tools,         # app.pipeline.tools.SystemTools
         signals,       # callable -> degradation.Signals
         publish_result,  # callable(job_id, payload) -> None
+        circuit_tracker=None,
+        budget=None,
     ) -> None:
         self._limiter = limiter
         self._cache = cache
@@ -69,6 +72,8 @@ class ChatConsumer:
         self._tools = tools
         self._signals = signals
         self._publish = publish_result
+        self._circuit_tracker = circuit_tracker
+        self._budget = budget
 
     async def handle(self, raw: bytes) -> str | None:
         """Xu ly mot job. Tra ve "expired" khi bo job qua han, None khi da tra loi.
@@ -89,7 +94,20 @@ class ChatConsumer:
             log.info("bo job qua han", extra={"age_s": round(age, 1)})
             return "expired"
 
-        mode = degradation.decide(self._signals())
+        base_signals = self._signals()
+        if self._budget is not None:
+            bstatus = await self._budget.status(job.event_id)
+            effective_signals = degradation.Signals(
+                chat_queue_lag_seconds=base_signals.chat_queue_lag_seconds,
+                budget_used_ratio=max(base_signals.budget_used_ratio, bstatus.ratio),
+                gemini_circuit_open=base_signals.gemini_circuit_open,
+                manual_override=base_signals.manual_override,
+            )
+        else:
+            effective_signals = base_signals
+
+        mode = degradation.decide(effective_signals)
+        metrics.MODE.set(degradation.mode_value(mode))
         policy = degradation.policy_for(mode)
 
         # ---- Tang bao ve dau vao: chan prompt injection / ngoai pham vi (EV-169) ----
@@ -126,7 +144,7 @@ class ChatConsumer:
         # Nguoi dan dau that bai hoac qua lau -> tu minh lam tiep.
 
         try:
-            answer, safe = await self._call_gemini(job, policy)
+            answer, safe, tokens_used = await self._call_gemini(job, policy)
         except Retry:
             raise
         except Exception:
@@ -138,13 +156,16 @@ class ChatConsumer:
         finally:
             await self._flight.release(key)
 
+        if self._budget is not None and tokens_used > 0:
+            await self._budget.record_usage(job.event_id, tokens_used)
+
         if safe:
             await self._cache.put(job.event_id, job.question, answer)
             await self._flight.publish(key, answer)
         await self._emit(job, answer, source="llm" if safe else "guardrail", mode=mode)
         return None
 
-    async def _call_gemini(self, job: ChatJob, policy: degradation.Policy) -> tuple[str, bool]:
+    async def _call_gemini(self, job: ChatJob, policy: degradation.Policy) -> tuple[str, bool, int]:
         # ---- L6: xin phep TRUOC khi goi ----
         grounded_numbers: frozenset[str] = frozenset()
         if hasattr(self._tools, "gather_grounded_context"):
@@ -154,7 +175,11 @@ class ChatConsumer:
         prompt = await self._gemini.build_prompt(job, self._tools)
         try:
             result = await guarded_generate(
-                self._limiter, self._gemini, prompt, max_output_tokens=policy.max_output_tokens,
+                self._limiter,
+                self._gemini,
+                prompt,
+                max_output_tokens=policy.max_output_tokens,
+                circuit_tracker=self._circuit_tracker,
             )
         except PermitDenied as exc:
             # KHONG sleep o day. Dua ve hang tre de consumer nay ranh tay xu ly job
@@ -165,10 +190,15 @@ class ChatConsumer:
             # co hiem, khong phai tai.
             raise Retry(0) from exc
 
+        tokens_used = (
+            result.total_tokens
+            if result.total_tokens is not None
+            else estimate_tokens(prompt, policy.max_output_tokens)
+        )
         out_verdict = guardrails.filter_output(result.text, grounded_numbers=grounded_numbers)
         if not out_verdict.allowed:
-            return out_verdict.replacement, False
-        return result.text, True
+            return out_verdict.replacement, False, tokens_used
+        return result.text, True, tokens_used
 
     async def give_up(self, raw: bytes) -> None:
         """Het luot thu: tra loi du phong thay vi im lang (goi sau khi handle da doc duoc job)."""

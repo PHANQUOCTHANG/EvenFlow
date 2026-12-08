@@ -86,7 +86,13 @@ def _enqueued_at(timestamp: Any, payload: Mapping[str, Any]) -> float | None:
     return None
 
 
-async def process(msg: Any, spec: PoolSpec, forward: Forward, stopping: Callable[[], bool]) -> str:
+async def process(
+    msg: Any,
+    spec: PoolSpec,
+    forward: Forward,
+    stopping: Callable[[], bool],
+    on_queue_lag: Callable[[str, float], Awaitable[None]] | None = None,
+) -> str:
     """Xu ly mot message va tra ve nhan ket qua. Khop handleDelivery cua libs/go/mq."""
     queue = spec.queue
     headers = dict(msg.headers or {})
@@ -106,7 +112,10 @@ async def process(msg: Any, spec: PoolSpec, forward: Forward, stopping: Callable
             return _done(queue, "requeue")
 
         if (enq := _enqueued_at(getattr(msg, "timestamp", None), payload)) is not None:
-            metrics.QUEUE_LAG.labels(queue).set(max(0.0, time.time() - enq))
+            lag = max(0.0, time.time() - enq)
+            metrics.QUEUE_LAG.labels(queue).set(lag)
+            if on_queue_lag is not None:
+                await on_queue_lag(queue, lag)
 
         delivery = Delivery(
             body=msg.body,
@@ -203,10 +212,18 @@ class _Pool:
 
 
 class ConsumerRuntime:
-    def __init__(self, connection: Any, specs: list[PoolSpec], *, grace_seconds: float) -> None:
+    def __init__(
+        self,
+        connection: Any,
+        specs: list[PoolSpec],
+        *,
+        grace_seconds: float,
+        on_queue_lag: Callable[[str, float], Awaitable[None]] | None = None,
+    ) -> None:
         self._connection = connection
         self._pools = [_Pool(s) for s in specs if s.concurrency > 0]
         self._grace = grace_seconds
+        self._on_queue_lag = on_queue_lag
         self._stopping = False
         self._sampler: asyncio.Task | None = None
         self._sample_channel: Any = None
@@ -240,7 +257,7 @@ class ConsumerRuntime:
                 return
             pool.in_flight += 1
             try:
-                await process(msg, pool.spec, forward, lambda: self._stopping)
+                await process(msg, pool.spec, forward, lambda: self._stopping, on_queue_lag=self._on_queue_lag)
             except Exception:
                 # process da tu xu ly loi handler; toi day la loi ack/nack (mat ket noi).
                 # Broker se giao lai message khi channel dong -- khong de mot worker chet.
@@ -267,6 +284,8 @@ class ConsumerRuntime:
             metrics.QUEUE_DEPTH.labels(pool.spec.queue).set(count)
             if count == 0 and pool.in_flight == 0 and pool.buffer.empty():
                 metrics.QUEUE_LAG.labels(pool.spec.queue).set(0)
+                if self._on_queue_lag is not None:
+                    await self._on_queue_lag(pool.spec.queue, 0.0)
         try:
             if self._sample_channel is None or self._sample_channel.is_closed:
                 self._sample_channel = await self._connection.channel()
