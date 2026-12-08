@@ -30,7 +30,7 @@ from app.api.assistant import AssistantDeps
 from app.api.assistant import router as assistant_router
 from app.api.quota import AssistantQuota
 from app.config import Settings, settings
-from app.consumers import chat, moderation, report, unsupported
+from app.consumers import anomaly, chat, moderation, report, unsupported
 from app.gemini.client import GeminiClient
 from app.gemini.limiter import GlobalRateLimiter, LimiterConfig
 from app.mq.publisher import JobPublisher
@@ -59,13 +59,14 @@ def build_specs(
     *,
     chat: Handler,
     moderation: Handler,
+    anomaly: Handler | None = None,
     report: Handler | None = None,
 ) -> list[PoolSpec]:
     """Moi hang doi mot pool rieng (BR-A3). Pool co concurrency 0 bi runtime bo qua."""
     return [
         PoolSpec("chat", s.chat_consumers, chat),
         PoolSpec("moderation", s.moderation_consumers, moderation),
-        PoolSpec("anomaly", s.anomaly_consumers, unsupported.make_handler("anomaly", "EV-167")),
+        PoolSpec("anomaly", s.anomaly_consumers, anomaly or unsupported.make_handler("anomaly", "EV-167")),
         PoolSpec("report", s.report_consumers, report or unsupported.make_handler("report", "EV-168")),
     ]
 
@@ -131,6 +132,12 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             circuit_tracker=circuit_tracker,
         )
         stack.push_async_callback(report_consumer.aclose)
+        anomaly_consumer = anomaly.AnomalyConsumer(
+            gemini,
+            redis=redis,
+            limiter=limiter,
+            circuit_tracker=circuit_tracker,
+        )
         chat_consumer = chat.ChatConsumer(
             limiter=limiter,
             cache=SemanticCache(redis, gemini),
@@ -154,6 +161,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 settings,
                 chat=chat.make_handler(chat_consumer),
                 moderation=moderation.make_handler(mod_consumer),
+                anomaly=anomaly.make_handler(anomaly_consumer),
                 report=report.make_handler(report_consumer),
             ),
             grace_seconds=settings.shutdown_grace_seconds,
