@@ -23,7 +23,9 @@ func NewRouter(h *EventHandler) http.Handler {
 	// Cong khai: su kien chua duyet chi chu su kien / moderator / ops thay (canSeeUnpublished).
 	mux.HandleFunc("GET /api/v1/events/public", h.ListPublicEvents)
 	mux.HandleFunc("GET /api/v1/events/{id}", h.GetEventByID)
-	mux.HandleFunc("GET /api/v1/events/slug/{slug}", h.GetEventBySlug)
+	// Go 1.22 ServeMux khong cho dang ky dong thoi "GET .../slug/{slug}" va "GET .../{id}/report"
+	// vi chung giao nhau tai "/api/v1/events/slug/report". Gop qua dispatcher giu nguyen ca 2 URL.
+	mux.Handle("GET /api/v1/events/{first}/{second}", h.dispatchEventSubGET())
 
 	// Organizer: tao/sua su kien cua minh.
 	mux.Handle("POST /api/v1/events", h.require(h.CreateEvent, roleOrganizer))
@@ -39,13 +41,18 @@ func NewRouter(h *EventHandler) http.Handler {
 	mux.Handle("POST /api/v1/events/{id}/reject", h.require(h.RejectEvent, roleModerator))
 	mux.Handle("GET /api/v1/moderation/queue", h.require(h.GetModerationQueue, roleModerator))
 
-	// Mo ban (SCHEDULED -> ON_SALE) la thao tac van hanh, khong phai cua organizer: chi Ops,
-	// cho toi khi co scheduler tu mo luc sale_start_at.
+	// Mo ban (SCHEDULED -> ON_SALE) va dong ban (ON_SALE/SOLD_OUT -> CLOSED, phat ai.report.q).
 	mux.Handle("POST /api/v1/events/{id}/publish", h.require(h.PublishEvent, roleOps))
+	mux.Handle("POST /api/v1/events/{id}/close", h.require(h.CloseEvent, roleOps))
 
-	// EV-120 / EV-192: callback & schedule noi bo. Gateway chan /internal/* tu ben ngoai.
+	// Bao cao sau ban 6 phan (EV-168): GET di qua dispatchEventSubGET; POST trigger tai day.
+	mux.Handle("POST /api/v1/events/{id}/report", h.require(h.RequestSaleReport, roleOrganizer, roleOps))
+
+	// EV-120 / EV-168 / EV-192: callback & du lieu noi bo. Gateway chan /internal/* tu ben ngoai.
 	mux.HandleFunc("PATCH /internal/v1/events/{id}/ai-verdict", h.HandleAiVerdict)
 	mux.HandleFunc("GET /internal/v1/events/prewarm-schedule", h.GetPrewarmSchedule)
+	mux.HandleFunc("GET /internal/v1/events/{id}/report-metrics", h.GetReportMetrics)
+	mux.HandleFunc("POST /internal/v1/events/{id}/sale-reports", h.SaveSaleReport)
 
 	return mux
 }

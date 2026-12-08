@@ -422,3 +422,54 @@ async def test_KiemDuyet_Callback404_VaoDLQNgayVaDoSauDLQ(connection) -> None:
     assert (REGISTRY.get_sample_value("ai_dlq_depth") or 0) >= 1
     assert (REGISTRY.get_sample_value("ai_dead_lettered_total",
                                       {"queue": "ai.moderation.q", "reason": "permanent"}) or 0) >= 1
+
+
+async def test_BaoCaoSauBan_AiReportQ_SinhVaLuu6Phan(connection) -> None:
+    import httpx
+
+    from app.consumers import report
+
+    event_id = str(uuid.uuid4())
+    saved_payloads: list[dict] = []
+
+    def event_service(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path == f"/internal/v1/events/{event_id}/report-metrics":
+            return httpx.Response(200, json={
+                "event_id": event_id,
+                "title": "Integration Concert",
+                "venue": "My Dinh",
+                "status": "CLOSED",
+                "commerce": {"gross_revenue_cents": 1000000, "currency": "VND", "paid_orders": 2, "tickets_sold": 2, "total_tickets_quota": 10, "overall_fill_rate_percent": 20.0, "average_order_value_cents": 500000, "tiers": []},
+                "funnel": {"lobby_count": 10, "admitted_count": 5, "hold_created_count": 3, "paid_orders_count": 2, "tickets_issued": 2, "biggest_drop_stage": "lobby_to_admitted", "biggest_drop_rate_percent": 50.0},
+                "technical": {"has_telemetry": False, "load_shedding_count": 0, "incident_count": 0},
+                "fraud": {"total_evaluated": 5, "allowed_count": 4, "challenged_count": 0, "slow_lane_count": 0, "blocked_count": 1, "blocked_queue_sessions": 1, "top_fired_rules": []},
+                "experience": {"has_chat_telemetry": False, "total_questions": 0, "token_used": 0},
+            })
+        if request.method == "POST" and request.url.path == f"/internal/v1/events/{event_id}/sale-reports":
+            saved_payloads.append(json.loads(request.content))
+            return httpx.Response(201, json={"id": "rep-int"})
+        return httpx.Response(404)
+
+    client = httpx.AsyncClient(transport=httpx.MockTransport(event_service))
+    consumer = report.ReportConsumer(GeminiClient(mock=True), "http://event", client=client)
+    rt = ConsumerRuntime(connection, [PoolSpec("report", 1, report.make_handler(consumer))], grace_seconds=5)
+    await rt.start()
+    try:
+        await _publish(connection, "report", {
+            "job_id": "rep-int-1",
+            "event_id": event_id,
+            "requested_by": "ops:test",
+            "enqueued_at": time.time(),
+        })
+        async def _saved() -> bool:
+            return len(saved_payloads) == 1
+
+        await _eventually(_saved, timeout=10)
+        await _eventually(lambda: _count_eq(connection, "ai.report.q", 0), timeout=5)
+    finally:
+        await rt.stop()
+        await client.aclose()
+
+    assert len(saved_payloads) == 1
+    for section in report.REQUIRED_SECTIONS:
+        assert section in saved_payloads[0]["narrative"]

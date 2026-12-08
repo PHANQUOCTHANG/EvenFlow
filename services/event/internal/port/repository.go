@@ -32,6 +32,13 @@ type PrewarmScheduleRepository interface {
 	ListPrewarmCandidates(ctx context.Context, earliestSaleStart time.Time) ([]domain.PrewarmEventCandidate, error)
 }
 
+// ReportRepository tổng hợp số liệu SQL sau bán và lưu/đọc bảng sale_reports (EV-168).
+type ReportRepository interface {
+	ComputePostSaleMetrics(ctx context.Context, eventID uuid.UUID) (*domain.PostSaleMetrics, error)
+	SaveReport(ctx context.Context, report *domain.SaleReport) error
+	GetLatestReportByEventID(ctx context.Context, eventID uuid.UUID) (*domain.SaleReport, error)
+}
+
 // ModerationRepository định nghĩa thao tác với bảng moderation_reviews (EV-120, EV-121).
 type ModerationRepository interface {
 	Create(ctx context.Context, review *domain.ModerationReview) error

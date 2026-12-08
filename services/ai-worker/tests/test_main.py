@@ -18,10 +18,14 @@ async def _mod(d: Delivery) -> None:
     return None
 
 
+async def _rep(d: Delivery) -> None:
+    return None
+
+
 def test_BonPoolDungSoConsumer() -> None:
     s = Settings(_env_file=None, chat_consumers=20, moderation_consumers=5,
                  anomaly_consumers=2, report_consumers=1)
-    specs = build_specs(s, chat=_chat, moderation=_mod)
+    specs = build_specs(s, chat=_chat, moderation=_mod, report=_rep)
 
     assert [(p.key, p.queue, p.concurrency) for p in specs] == [
         ("chat", "ai.chat.q", 20),
@@ -31,11 +35,12 @@ def test_BonPoolDungSoConsumer() -> None:
     ]
     assert specs[0].handler is _chat
     assert specs[1].handler is _mod
+    assert specs[3].handler is _rep
 
 
-@pytest.mark.parametrize(("key", "issue"), [("anomaly", "EV-167"), ("report", "EV-168")])
+@pytest.mark.parametrize(("key", "issue"), [("anomaly", "EV-167")])
 async def test_ChuaCoHandler_VaoDLQVoiLyDo(key, issue) -> None:
-    specs = {p.key: p for p in build_specs(Settings(_env_file=None), chat=_chat, moderation=_mod)}
+    specs = {p.key: p for p in build_specs(Settings(_env_file=None), chat=_chat, moderation=_mod, report=_rep)}
     d = Delivery(body=b"{}", headers={}, message_id=None, routing_key=key, attempt=1)
 
     with pytest.raises(PermanentError, match=issue):

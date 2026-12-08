@@ -28,6 +28,7 @@ type EventHandler struct {
 	modQueueUC  app.ListModerationQueueUseCase
 	modActionUC app.ModeratorActionUseCase
 	prewarmUC   app.GetPrewarmScheduleUseCase
+	reportUC    app.SaleReportUseCase
 
 	auditRepo port.AuditLogRepository
 }
@@ -69,6 +70,12 @@ func (h *EventHandler) WithModeration(
 // WithPrewarm gan use case tinh cua so pre-warm cho CronJob noi bo (EV-192).
 func (h *EventHandler) WithPrewarm(uc app.GetPrewarmScheduleUseCase) *EventHandler {
 	h.prewarmUC = uc
+	return h
+}
+
+// WithReport gan use case tinh so lieu va luu/doc bao cao sau ban 6 phan (EV-168).
+func (h *EventHandler) WithReport(uc app.SaleReportUseCase) *EventHandler {
+	h.reportUC = uc
 	return h
 }
 
@@ -571,6 +578,139 @@ func (h *EventHandler) GetPrewarmSchedule(w http.ResponseWriter, r *http.Request
 	httpx.WriteJSON(w, http.StatusOK, plan)
 }
 
+// dispatchEventSubGET dinh tuyen /api/v1/events/slug/{slug} va /api/v1/events/{id}/report ma khong xung dot ServeMux.
+func (h *EventHandler) dispatchEventSubGET() http.Handler {
+	reportHandler := h.require(h.GetSaleReport, roleOrganizer, roleModerator, roleOps)
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		first := r.PathValue("first")
+		second := r.PathValue("second")
+		if first == "slug" {
+			r.SetPathValue("slug", second)
+			h.GetEventBySlug(w, r)
+			return
+		}
+		if second == "report" {
+			r.SetPathValue("id", first)
+			reportHandler.ServeHTTP(w, r)
+			return
+		}
+		http.NotFound(w, r)
+	})
+}
+
+// POST /api/v1/events/{id}/close (EV-168: Ops dong ban va phat job ai.report.q)
+func (h *EventHandler) CloseEvent(w http.ResponseWriter, r *http.Request) {
+	evtID, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		httpx.WriteProblem(w, http.StatusBadRequest, "invalid event_id uuid")
+		return
+	}
+	c, _ := callerFrom(r.Context())
+	evt, err := h.transitionUC.CloseSale(r.Context(), evtID, time.Now().UTC(), c.Role+":"+c.ID.String())
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	httpx.WriteJSON(w, http.StatusOK, ToEventResponse(evt))
+}
+
+// GET /api/v1/events/{id}/report (EV-168: Organizer chi xem su kien cua minh; Moderator/Ops xem het)
+func (h *EventHandler) GetSaleReport(w http.ResponseWriter, r *http.Request) {
+	if h.reportUC == nil {
+		httpx.WriteProblem(w, http.StatusNotFound, domain.ErrSaleReportNotFound.Error())
+		return
+	}
+	evtID, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		httpx.WriteProblem(w, http.StatusBadRequest, "invalid event_id uuid")
+		return
+	}
+	c, _ := callerFrom(r.Context())
+	rep, err := h.reportUC.GetReport(r.Context(), evtID, c.ID, c.Role)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	httpx.WriteJSON(w, http.StatusOK, rep)
+}
+
+// POST /api/v1/events/{id}/report (EV-168: Organizer/Ops yeu cau sinh lai bao cao sau ban)
+func (h *EventHandler) RequestSaleReport(w http.ResponseWriter, r *http.Request) {
+	if h.reportUC == nil {
+		httpx.WriteProblem(w, http.StatusServiceUnavailable, "report usecase not configured")
+		return
+	}
+	evtID, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		httpx.WriteProblem(w, http.StatusBadRequest, "invalid event_id uuid")
+		return
+	}
+	c, _ := callerFrom(r.Context())
+	evt, err := h.reportUC.RequestReport(r.Context(), evtID, c.ID, c.Role)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	httpx.WriteJSON(w, http.StatusAccepted, map[string]any{
+		"status":   "queued",
+		"event_id": evt.ID,
+	})
+}
+
+// GET /internal/v1/events/{id}/report-metrics (EV-168 — noi bo cho ai-worker lay so lieu SQL)
+func (h *EventHandler) GetReportMetrics(w http.ResponseWriter, r *http.Request) {
+	if h.reportUC == nil {
+		httpx.WriteProblem(w, http.StatusServiceUnavailable, "report usecase not configured")
+		return
+	}
+	evtID, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		httpx.WriteProblem(w, http.StatusBadRequest, "invalid event_id uuid")
+		return
+	}
+	m, err := h.reportUC.ComputeMetrics(r.Context(), evtID)
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	httpx.WriteJSON(w, http.StatusOK, m)
+}
+
+// POST /internal/v1/events/{id}/sale-reports (EV-168 — callback tu ai-worker luu bao cao)
+func (h *EventHandler) SaveSaleReport(w http.ResponseWriter, r *http.Request) {
+	if h.reportUC == nil {
+		httpx.WriteProblem(w, http.StatusServiceUnavailable, "report usecase not configured")
+		return
+	}
+	evtID, err := uuid.Parse(r.PathValue("id"))
+	if err != nil {
+		httpx.WriteProblem(w, http.StatusBadRequest, "invalid event_id uuid")
+		return
+	}
+	var req struct {
+		Metrics     json.RawMessage `json:"metrics"`
+		Narrative   string          `json:"narrative"`
+		Model       string          `json:"model"`
+		GeneratedAt time.Time       `json:"generated_at"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+		httpx.WriteProblem(w, http.StatusBadRequest, "invalid request body")
+		return
+	}
+	rep, err := h.reportUC.SaveReport(r.Context(), app.SaveSaleReportInput{
+		EventID:     evtID,
+		Metrics:     req.Metrics,
+		Narrative:   req.Narrative,
+		Model:       req.Model,
+		GeneratedAt: req.GeneratedAt,
+	})
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+	httpx.WriteJSON(w, http.StatusCreated, rep)
+}
+
 // decodeOptional doc JSON body; body rong khong phai loi (truong trong body da tuy chon).
 func decodeOptional(r *http.Request, v any) error {
 	if err := json.NewDecoder(r.Body).Decode(v); err != nil && !errors.Is(err, io.EOF) {
@@ -583,7 +723,8 @@ func handleDomainError(w http.ResponseWriter, r *http.Request, err error) {
 	switch {
 	case errors.Is(err, domain.ErrEventNotFound) ||
 		errors.Is(err, domain.ErrTierNotFound) ||
-		errors.Is(err, domain.ErrModReviewNotFound):
+		errors.Is(err, domain.ErrModReviewNotFound) ||
+		errors.Is(err, domain.ErrSaleReportNotFound):
 		httpx.WriteProblem(w, http.StatusNotFound, err.Error())
 	case errors.Is(err, domain.ErrUnauthorizedOrganizer):
 		httpx.WriteProblem(w, http.StatusForbidden, err.Error())
