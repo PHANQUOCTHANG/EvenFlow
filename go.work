@@ -10,4 +10,5 @@ use (
 	./services/payment
 	./services/ticketing
 	./services/waitingroom
+	./tools
 )
