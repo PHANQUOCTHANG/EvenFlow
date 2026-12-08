@@ -60,6 +60,7 @@ jobs:
               - 'services/payment/**'
               - 'services/antibot/**'
               - 'services/notification/**'
+              - 'tools/**'
               - 'go.work'
               - '.golangci.yml'
               - '.github/scripts/check-domain-coverage.sh'
@@ -101,6 +102,8 @@ jobs:
             echo "== go vet $m =="
             (cd "$m" && go vet ./...)
           done
+      - name: kiem tra quy tac phu thuoc kien truc Go (EVF-8)
+        run: (cd tools && go vet ./... && go test -race -count=1 ./... && go run ./cmd/archlint -root ..)
       # `.golangci.yml` la dinh dang v2. action v6 tu choi golangci-lint v2, con
       # golangci-lint v1 khong doc duoc config v2 -- tuc v6 + `version: latest` khong co
       # to hop nao chay duoc. v9 la cap duoc README cua no ghi kem v2.12.
@@ -251,6 +254,8 @@ jobs:
           code=$?
           set -e
           if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then exit "$code"; fi
+      - name: prompt eval gate 200 cau (EVF-93)
+        run: uv run python -m app.eval.runner --strict
 
   # Gate C4.2 (.skip moi them), C4.3 (probe bi prerender), C4.5 (nhanh 503 con trong
   # bundle) chi ton tai trong gates.sh. Truoc day script nay chi chay tay -- C4.5 la

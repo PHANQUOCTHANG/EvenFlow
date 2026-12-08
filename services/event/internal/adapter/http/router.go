@@ -29,6 +29,8 @@ func NewRouter(h *EventHandler) http.Handler {
 	// Organizer: tao/sua su kien cua minh.
 	mux.Handle("POST /api/v1/events", h.require(h.CreateEvent, roleOrganizer))
 	mux.Handle("PUT /api/v1/events/{id}", h.require(h.UpdateEvent, roleOrganizer))
+	mux.Handle("POST /api/v1/events/{id}/image", h.require(h.UploadEventImage, roleOrganizer))
+	mux.Handle("POST /api/v1/events/{id}/image/presign", h.require(h.PresignEventImage, roleOrganizer))
 	mux.Handle("POST /api/v1/events/{id}/tiers", h.require(h.AddTier, roleOrganizer))
 	mux.Handle("PUT /api/v1/events/{id}/tiers/{tierId}", h.require(h.UpdateTierQuota, roleOrganizer))
 	mux.Handle("POST /api/v1/events/{id}/submit", h.require(h.SubmitEvent, roleOrganizer))

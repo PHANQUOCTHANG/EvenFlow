@@ -84,7 +84,10 @@ func run(log *slog.Logger) error {
 	// QUEUE_REQUIRE_DEVICE=false cho phep join khi phien chua gan thiet bi (chi dev / k6).
 	requireDevice := env("QUEUE_REQUIRE_DEVICE", "true") != "false"
 
-	h := httpadapter.New(store{queue}, nil, log).WithQueueTokens(queueSecret, requireDevice)
+	st := store{queue}
+	h := httpadapter.New(st, nil, log).
+		WithQueueTokens(queueSecret, requireDevice).
+		WithHeartbeater(st)
 
 	// Ops API (EVF-60, EVF-117). Postgres chi de ghi audit: thieu / hong DATABASE_URL thi lenh ghi de
 	// fail-closed, con doc trang thai, duong mua ve va readiness van chay (AC-12).
@@ -123,6 +126,19 @@ func (s store) Join(ctx context.Context, eventID, identityID, token string) (htt
 
 func (s store) Status(ctx context.Context, eventID, token string) (domain.Position, error) {
 	return s.q.Status(ctx, eventID, token)
+}
+
+func (s store) Heartbeat(ctx context.Context, eventID, token string) (httpadapter.HeartbeatResult, error) {
+	r, err := s.q.Heartbeat(ctx, eventID, token)
+	if err != nil {
+		return httpadapter.HeartbeatResult{}, err
+	}
+	return httpadapter.HeartbeatResult{
+		State:           r.State,
+		Rank:            r.Rank,
+		GraceDeadlineMs: r.GraceDeadlineMs,
+		HeartbeatMs:     domain.HeartbeatInterval.Milliseconds(),
+	}, nil
 }
 
 func env(k, def string) string {

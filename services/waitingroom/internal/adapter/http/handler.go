@@ -31,6 +31,19 @@ type JoinResult struct {
 	IsNew bool
 }
 
+// HeartbeatResult la ket qua cap nhat heartbeat giu cho (EVF-58).
+type HeartbeatResult struct {
+	State           domain.State `json:"state"`
+	Rank            int64        `json:"rank"`
+	GraceDeadlineMs int64        `json:"grace_deadline_ms,omitempty"`
+	HeartbeatMs     int64        `json:"heartbeat_ms"`
+}
+
+// Heartbeater la tuy chon luu moc heartbeat giu cho 5 phut khi mat ket noi.
+type Heartbeater interface {
+	Heartbeat(ctx context.Context, eventID, token string) (HeartbeatResult, error)
+}
+
 // BotGuard cham diem rui ro truoc khi cho ghi danh (E8).
 type BotGuard interface {
 	Check(ctx context.Context, eventID, identityID string, signals map[string]any) (allow bool, challenge bool, err error)
@@ -38,6 +51,7 @@ type BotGuard interface {
 
 type Handler struct {
 	store QueueStore
+	hb    Heartbeater
 	bots  BotGuard
 	log   *slog.Logger
 
@@ -61,10 +75,38 @@ func New(store QueueStore, bots BotGuard, log *slog.Logger) *Handler {
 	return &Handler{store: store, bots: bots, log: log, now: time.Now}
 }
 
+// WithHeartbeater bat endpoint POST /queue/heartbeat giu cho 5 phut khi rớt mạng (EVF-58).
+func (h *Handler) WithHeartbeater(hb Heartbeater) *Handler {
+	h.hb = hb
+	return h
+}
+
 func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/events/{eventID}/queue/join", h.join)
 	mux.HandleFunc("GET /v1/events/{eventID}/queue/status", h.status)
 	mux.HandleFunc("GET /v1/events/{eventID}/queue/stream", h.stream)
+	mux.HandleFunc("POST /v1/events/{eventID}/queue/heartbeat", h.heartbeat)
+}
+
+func (h *Handler) heartbeat(w http.ResponseWriter, r *http.Request) {
+	eventID := r.PathValue("eventID")
+	claims, ok := h.queueClaims(w, r, eventID)
+	if !ok {
+		return
+	}
+	if h.hb == nil {
+		httpx.WriteProblem(w, http.StatusServiceUnavailable, "phong cho chua bat heartbeat")
+		return
+	}
+	res, err := h.hb.Heartbeat(r.Context(), eventID, claims.JTI)
+	if err != nil {
+		httpx.WriteProblem(w, http.StatusServiceUnavailable, "khong cap nhat duoc heartbeat")
+		return
+	}
+	if res.HeartbeatMs <= 0 {
+		res.HeartbeatMs = domain.HeartbeatInterval.Milliseconds()
+	}
+	httpx.WriteJSON(w, http.StatusOK, res)
 }
 
 type joinRequest struct {

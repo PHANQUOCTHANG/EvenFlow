@@ -82,7 +82,7 @@ func (q *Queue) Join(ctx context.Context, eventID, identityID, newToken string) 
 func (q *Queue) Status(ctx context.Context, eventID, token string) (domain.Position, error) {
 	keys := []string{
 		k(eventID, "tok"), k(eventID, "queue"), k(eventID, "admitted"),
-		k(eventID, "lobby"), k(eventID, "meta"),
+		k(eventID, "lobby"), k(eventID, "meta"), k(eventID, "dropped"),
 	}
 	res, err := q.scripts.Run(ctx, "status", keys, token, time.Now().UnixMilli()).Slice()
 	if err != nil {
@@ -214,6 +214,64 @@ func (q *Queue) SaleStart(ctx context.Context, eventID string) (t time.Time, ok 
 // MarkSoldOut dung viec tha them nguoi vao checkout (BR-Q6).
 func (q *Queue) MarkSoldOut(ctx context.Context, eventID string) error {
 	return q.rdb.HSet(ctx, k(eventID, "meta"), "sold_out", "1").Err()
+}
+
+// HeartbeatResult la ket qua cap nhat tin hieu giu cho (EVF-58).
+type HeartbeatResult struct {
+	State           domain.State
+	Rank            int64
+	GraceDeadlineMs int64
+}
+
+// Heartbeat gia han moc giu cho 90s + 5 phut ke tu thoi diem hien tai.
+func (q *Queue) Heartbeat(ctx context.Context, eventID, token string) (HeartbeatResult, error) {
+	return q.HeartbeatAt(ctx, eventID, token, time.Now())
+}
+
+// HeartbeatAt giong Heartbeat nhung cho phep truyen moc thoi gian khi test.
+func (q *Queue) HeartbeatAt(ctx context.Context, eventID, token string, now time.Time) (HeartbeatResult, error) {
+	keys := []string{
+		k(eventID, "queue"), k(eventID, "admitted"), k(eventID, "lobby"),
+		k(eventID, "hb"), k(eventID, "dropped"),
+	}
+	res, err := q.scripts.Run(ctx, "heartbeat", keys, token, domain.GraceDeadlineMs(now), int(q.ttl.Seconds())).Slice()
+	if err != nil {
+		return HeartbeatResult{}, fmt.Errorf("queue heartbeat: %w", err)
+	}
+	if len(res) != 3 {
+		return HeartbeatResult{}, errors.New("heartbeat: script tra ve so truong khong dung")
+	}
+	return HeartbeatResult{
+		State:           domain.State(toString(res[0])),
+		Rank:            toInt64(res[1]),
+		GraceDeadlineMs: toInt64(res[2]),
+	}, nil
+}
+
+// SweepDroppedAt don cac phien qua han giu cho (90s + 5 phut) thanh DROPPED (dung epoch <= 0 khi test cuc bo).
+func (q *Queue) SweepDroppedAt(ctx context.Context, eventID string, now time.Time, limit int64) (int64, error) {
+	return q.sweepDropped(ctx, eventID, now, limit, 0)
+}
+
+// SweepDropped don cac phien qua han giu cho duoi quyen leader hien tai (EVF-58).
+func (f *FencedQueue) SweepDropped(ctx context.Context, eventID string, limit int64) (int64, error) {
+	return f.q.sweepDropped(ctx, eventID, time.Now(), limit, f.epoch)
+}
+
+func (q *Queue) sweepDropped(ctx context.Context, eventID string, now time.Time, limit, epoch int64) (int64, error) {
+	if limit <= 0 {
+		limit = 200
+	}
+	keys := []string{
+		k(eventID, "hb"), k(eventID, "queue"), k(eventID, "lobby"),
+		k(eventID, "admitted"), k(eventID, "tok"), k(eventID, "sess"),
+		k(eventID, "dropped"), epochKey(eventID),
+	}
+	n, err := q.scripts.Run(ctx, "sweep_dropped", keys, now.UnixMilli(), limit, int(q.ttl.Seconds()), epoch).Int64()
+	if err != nil {
+		return 0, fenceErr("sweep dropped", err)
+	}
+	return n, nil
 }
 
 func toString(v any) string {

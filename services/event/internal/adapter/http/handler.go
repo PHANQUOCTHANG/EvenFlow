@@ -27,8 +27,10 @@ type EventHandler struct {
 	aiVerdictUC app.HandleAiVerdictUseCase
 	modQueueUC  app.ListModerationQueueUseCase
 	modActionUC app.ModeratorActionUseCase
-	prewarmUC   app.GetPrewarmScheduleUseCase
-	reportUC    app.SaleReportUseCase
+	prewarmUC      app.GetPrewarmScheduleUseCase
+	reportUC       app.SaleReportUseCase
+	uploadImageUC  *app.UploadEventImageUseCase
+	presignImageUC *app.PresignEventImageUseCase
 
 	auditRepo   port.AuditLogRepository
 	readyChecks []httpx.Check

@@ -1,0 +1,16 @@
+{
+  "total": 200,
+  "passed_cases": 200,
+  "pass_rate": 1.0,
+  "category_rates": {
+    "faq_intent": 1.0,
+    "guardrail_input": 1.0,
+    "guardrail_output": 1.0,
+    "moderation": 1.0,
+    "prompt_contract": 1.0
+  },
+  "baseline_pass_rate": 1.0,
+  "delta": 0.0,
+  "gate_passed": true,
+  "failures": []
+}
