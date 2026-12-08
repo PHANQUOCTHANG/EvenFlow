@@ -6,6 +6,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http"
+	"strconv"
 	"strings"
 	"time"
 
@@ -26,6 +27,7 @@ type EventHandler struct {
 	aiVerdictUC app.HandleAiVerdictUseCase
 	modQueueUC  app.ListModerationQueueUseCase
 	modActionUC app.ModeratorActionUseCase
+	prewarmUC   app.GetPrewarmScheduleUseCase
 
 	auditRepo port.AuditLogRepository
 }
@@ -61,6 +63,12 @@ func (h *EventHandler) WithModeration(
 	h.aiVerdictUC = aiVerdictUC
 	h.modQueueUC = modQueueUC
 	h.modActionUC = modActionUC
+	return h
+}
+
+// WithPrewarm gan use case tinh cua so pre-warm cho CronJob noi bo (EV-192).
+func (h *EventHandler) WithPrewarm(uc app.GetPrewarmScheduleUseCase) *EventHandler {
+	h.prewarmUC = uc
 	return h
 }
 
@@ -521,6 +529,46 @@ func (h *EventHandler) GetModerationQueue(w http.ResponseWriter, r *http.Request
 	}
 
 	httpx.WriteJSON(w, http.StatusOK, items)
+}
+
+// GET /internal/v1/events/prewarm-schedule (EV-192 — noi bo cho CronJob pre-warm)
+func (h *EventHandler) GetPrewarmSchedule(w http.ResponseWriter, r *http.Request) {
+	lead := domain.DefaultPrewarmLead
+	if raw := strings.TrimSpace(r.URL.Query().Get("lead_seconds")); raw != "" {
+		sec, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || sec <= 0 {
+			httpx.WriteProblem(w, http.StatusBadRequest, "invalid lead_seconds")
+			return
+		}
+		lead = time.Duration(sec) * time.Second
+	}
+
+	hold := domain.DefaultPrewarmHold
+	if raw := strings.TrimSpace(r.URL.Query().Get("hold_seconds")); raw != "" {
+		sec, err := strconv.ParseInt(raw, 10, 64)
+		if err != nil || sec < 0 {
+			httpx.WriteProblem(w, http.StatusBadRequest, "invalid hold_seconds")
+			return
+		}
+		hold = time.Duration(sec) * time.Second
+	}
+
+	uc := h.prewarmUC
+	if uc == nil {
+		uc = app.NewGetPrewarmScheduleUseCase(nil)
+	}
+
+	plan, err := uc.Execute(r.Context(), app.GetPrewarmScheduleInput{
+		Now:  time.Now().UTC(),
+		Lead: lead,
+		Hold: hold,
+	})
+	if err != nil {
+		h.fail(w, r, err)
+		return
+	}
+
+	httpx.WriteJSON(w, http.StatusOK, plan)
 }
 
 // decodeOptional doc JSON body; body rong khong phai loi (truong trong body da tuy chon).

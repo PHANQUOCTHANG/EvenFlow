@@ -61,12 +61,14 @@ func main() {
 	repo := postgres.NewEventRepository(db)
 	modRepo := postgres.NewModerationRepository(db)
 	auditRepo := postgres.NewAuditLogRepository(db)
+	prewarmRepo := postgres.NewPrewarmRepository(db)
 
 	createUC := app.NewCreateEventUseCase(repo)
 	updateUC := app.NewUpdateEventUseCase(repo)
 	tiersUC := app.NewManageTiersUseCase(repo)
 	transitionUC := app.NewTransitionStateUseCase(repo)
 	getUC := app.NewGetEventUseCase(repo)
+	prewarmUC := app.NewGetPrewarmScheduleUseCase(prewarmRepo)
 
 	aiVerdictUC := app.NewHandleAiVerdictUseCase(repo, modRepo, auditRepo)
 	modQueueUC := app.NewListModerationQueueUseCase(repo, modRepo)
@@ -74,6 +76,7 @@ func main() {
 
 	handler := adapterHTTP.NewEventHandler(createUC, updateUC, tiersUC, transitionUC, getUC).
 		WithModeration(aiVerdictUC, modQueueUC, modActionUC).
+		WithPrewarm(prewarmUC).
 		WithAudit(auditRepo)
 	router := adapterHTTP.NewRouter(handler)
 
