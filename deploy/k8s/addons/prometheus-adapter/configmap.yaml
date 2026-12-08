@@ -1,0 +1,58 @@
+# EV-191 (EVF-121): Prometheus Adapter rules ánh xạ metric thật từ service EventFlow
+# sang Custom Metrics API (`custom.metrics.k8s.io`) và External Metrics API (`external.metrics.k8s.io`)
+# để HPA scale theo `rps` và `queue_depth` thay vì chờ CPU tăng trễ.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: prometheus-adapter-config
+  namespace: monitoring
+  labels:
+    app.kubernetes.io/name: prometheus-adapter
+    app.kubernetes.io/part-of: eventflow
+data:
+  config.yaml: |
+    rules:
+      # HTTP RPS theo tung pod cho gateway, waitingroom, ticketing (libs/go/otelx/http.go).
+      - seriesQuery: 'http_server_request_duration_seconds_count{kubernetes_namespace!="",kubernetes_pod_name!=""}'
+        resources:
+          overrides:
+            kubernetes_namespace:
+              resource: namespace
+            kubernetes_pod_name:
+              resource: pod
+        name:
+          matches: "^http_server_request_duration_seconds_count$"
+          as: "http_requests_per_second"
+        metricsQuery: 'sum(rate(<<.Series>>{<<.LabelMatchers>>}[1m])) by (<<.GroupBy>>)'
+
+      # Do sau hang cho AI theo tung pod ai-worker (services/ai-worker/app/metrics.py).
+      - seriesQuery: 'ai_queue_depth{kubernetes_namespace!="",kubernetes_pod_name!=""}'
+        resources:
+          overrides:
+            kubernetes_namespace:
+              resource: namespace
+            kubernetes_pod_name:
+              resource: pod
+        name:
+          matches: "^ai_queue_depth$"
+          as: "ai_queue_depth"
+        metricsQuery: 'sum(<<.Series>>{<<.LabelMatchers>>}) by (<<.GroupBy>>)'
+
+    externalRules:
+      # Tong do sau phong cho waitingroom do controller xuat ra (services/waitingroom/internal/adapter/metrics/prom.go).
+      - seriesQuery: 'waitingroom_queue_depth{kubernetes_namespace="eventflow"}'
+        resources:
+          template: "<<.Resource>>"
+        name:
+          matches: "^waitingroom_queue_depth$"
+          as: "waitingroom_queue_depth"
+        metricsQuery: 'sum(<<.Series>>{<<.LabelMatchers>>})'
+
+      # Tuoi message lon nhat tren hang doi AI (services/ai-worker/app/metrics.py).
+      - seriesQuery: 'ai_queue_lag_seconds{kubernetes_namespace="eventflow"}'
+        resources:
+          template: "<<.Resource>>"
+        name:
+          matches: "^ai_queue_lag_seconds$"
+          as: "ai_queue_lag_seconds"
+        metricsQuery: 'max(<<.Series>>{<<.LabelMatchers>>})'

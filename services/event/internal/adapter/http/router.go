@@ -43,8 +43,9 @@ func NewRouter(h *EventHandler) http.Handler {
 	// cho toi khi co scheduler tu mo luc sale_start_at.
 	mux.Handle("POST /api/v1/events/{id}/publish", h.require(h.PublishEvent, roleOps))
 
-	// EV-120: callback noi bo tu ai-worker. Gateway chan /internal/* tu ben ngoai.
+	// EV-120 / EV-192: callback & schedule noi bo. Gateway chan /internal/* tu ben ngoai.
 	mux.HandleFunc("PATCH /internal/v1/events/{id}/ai-verdict", h.HandleAiVerdict)
+	mux.HandleFunc("GET /internal/v1/events/prewarm-schedule", h.GetPrewarmSchedule)
 
 	return mux
 }

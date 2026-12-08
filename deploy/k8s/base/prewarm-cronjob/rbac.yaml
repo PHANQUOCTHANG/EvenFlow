@@ -1,0 +1,40 @@
+# EV-192: Quyen toi thieu cho CronJob pre-warm doc & dieu chinh spec.minReplicas cua HPA trong namespace eventflow.
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: eventflow-prewarm
+  namespace: eventflow
+  labels:
+    app.kubernetes.io/name: eventflow-prewarm
+    app.kubernetes.io/part-of: eventflow
+automountServiceAccountToken: false
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: Role
+metadata:
+  name: eventflow-prewarm
+  namespace: eventflow
+  labels:
+    app.kubernetes.io/name: eventflow-prewarm
+    app.kubernetes.io/part-of: eventflow
+rules:
+  - apiGroups: ["autoscaling"]
+    resources: ["horizontalpodautoscalers"]
+    verbs: ["get", "list", "patch"]
+---
+apiVersion: rbac.authorization.k8s.io/v1
+kind: RoleBinding
+metadata:
+  name: eventflow-prewarm
+  namespace: eventflow
+  labels:
+    app.kubernetes.io/name: eventflow-prewarm
+    app.kubernetes.io/part-of: eventflow
+roleRef:
+  apiGroup: rbac.authorization.k8s.io
+  kind: Role
+  name: eventflow-prewarm
+subjects:
+  - kind: ServiceAccount
+    name: eventflow-prewarm
+    namespace: eventflow
