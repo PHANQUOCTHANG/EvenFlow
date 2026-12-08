@@ -240,3 +240,65 @@ async def test_semantic_cache_put_pipeline():
     assert stored_payload["a"] == "Gia ve tu 500k"
     assert stored_payload["v"] == [1.0, 0.0, 0.0]
     assert redis.ttls[vec_hash] == TTL_SECONDS
+
+
+@pytest.mark.asyncio
+async def test_semantic_cache_redisearch_ft_search_knn():
+    class FakeRediSearch(FakeRedis):
+        def __init__(self) -> None:
+            super().__init__()
+            self.commands: list[tuple] = []
+
+        async def execute_command(self, *args):
+            self.commands.append(args)
+            if args[0] == "FT.CREATE":
+                return "OK"
+            if args[0] == "FT.SEARCH":
+                # cosine distance 0.03 => similarity 0.97 (>= 0.93)
+                return [1, "ai:vdoc:k1", [b"answer", b"Cau tra loi tu KNN", b"score", b"0.03"]]
+            return None
+
+    class MappingPipe(FakePipeline):
+        def hset(self, name: str, key: str | None = None, value: str | None = None, mapping=None):
+            if mapping is not None:
+                self.ops.append(("hset_map", name, mapping))
+                return self
+            return super().hset(name, key or "", value or "")
+
+        async def execute(self) -> list:
+            for op in self.ops:
+                if op[0] == "hset_map":
+                    self.redis.hashes[op[1]] = op[2]
+            return await super().execute()
+
+    class FullRediSearch(FakeRediSearch):
+        def pipeline(self):
+            return MappingPipe(self)
+
+    redis = FullRediSearch()
+    embedder = FakeEmbedder({"cau hoi moi": [0.5, 0.5, 0.707]})
+    cache = SemanticCache(redis, embedder)
+
+    await cache.put("evt-knn", "cau hoi cu", "Cau tra loi cu")
+    assert any(cmd[0] == "FT.CREATE" for cmd in redis.commands)
+    hit = await cache.get("evt-knn", "cau hoi moi")
+    assert hit == "Cau tra loi tu KNN"
+    assert any(cmd[0] == "FT.SEARCH" for cmd in redis.commands)
+
+
+@pytest.mark.asyncio
+async def test_semantic_cache_unknown_ft_command_falls_back_to_hash():
+    class PlainRedis(FakeRedis):
+        async def execute_command(self, *args):
+            raise RuntimeError("ERR unknown command 'FT.CREATE'")
+
+    redis = PlainRedis()
+    embedder = FakeEmbedder({"q": [1.0, 0.0, 0.0]})
+    cache = SemanticCache(redis, embedder)
+    redis.hashes["ai:vec:{evt-1}"] = {
+        "k1": json.dumps({"v": [1.0, 0.0, 0.0], "a": "Tu fallback hash"})
+    }
+
+    assert await cache.get("evt-1", "q") == "Tu fallback hash"
+    assert cache._vector_search_supported is False
+
