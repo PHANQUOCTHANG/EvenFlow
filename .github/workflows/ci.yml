@@ -254,6 +254,8 @@ jobs:
           code=$?
           set -e
           if [ "$code" -ne 0 ] && [ "$code" -ne 5 ]; then exit "$code"; fi
+      - name: prompt eval gate 200 cau (EVF-93)
+        run: uv run python -m app.eval.runner --strict
 
   # Gate C4.2 (.skip moi them), C4.3 (probe bi prerender), C4.5 (nhanh 503 con trong
   # bundle) chi ton tai trong gates.sh. Truoc day script nay chi chay tay -- C4.5 la
