@@ -106,6 +106,9 @@ func (s *StatusWriter) Flush() {
 // Unwrap cho http.ResponseController tim duoc writer goc.
 func (s *StatusWriter) Unwrap() http.ResponseWriter { return s.ResponseWriter }
 
+// StatusCode tra ve ma trang thai HTTP da ghi (mac dinh 200 neu chua ghi).
+func (s *StatusWriter) StatusCode() int { return s.status }
+
 // Track tra ve StatusWriter hien co, hoac boc moi neu chua co.
 func Track(w http.ResponseWriter) *StatusWriter {
 	if sw, ok := w.(*StatusWriter); ok {

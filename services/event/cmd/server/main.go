@@ -6,6 +6,7 @@ package main
 import (
 	"context"
 	"database/sql"
+	"errors"
 	"fmt"
 	"log/slog"
 	"net/http"
@@ -19,6 +20,7 @@ import (
 	"github.com/eventflow/eventflow/libs/go/mq"
 	"github.com/eventflow/eventflow/libs/go/otelx"
 	adapterHTTP "github.com/eventflow/eventflow/services/event/internal/adapter/http"
+	"github.com/eventflow/eventflow/services/event/internal/adapter/media"
 	"github.com/eventflow/eventflow/services/event/internal/adapter/postgres"
 	"github.com/eventflow/eventflow/services/event/internal/app"
 	"github.com/eventflow/eventflow/services/event/internal/domain"
@@ -61,12 +63,20 @@ func main() {
 	repo := postgres.NewEventRepository(db)
 	modRepo := postgres.NewModerationRepository(db)
 	auditRepo := postgres.NewAuditLogRepository(db)
+	prewarmRepo := postgres.NewPrewarmRepository(db)
+	reportRepo := postgres.NewReportRepository(db)
 
 	createUC := app.NewCreateEventUseCase(repo)
 	updateUC := app.NewUpdateEventUseCase(repo)
 	tiersUC := app.NewManageTiersUseCase(repo)
 	transitionUC := app.NewTransitionStateUseCase(repo)
 	getUC := app.NewGetEventUseCase(repo)
+	prewarmUC := app.NewGetPrewarmScheduleUseCase(prewarmRepo)
+	reportUC := app.NewSaleReportUseCase(repo, reportRepo, auditRepo)
+	mediaStorage := media.NewCDNObjectStorage(os.Getenv("CDN_BASE_URL"), os.Getenv("S3_PRESIGN_ENDPOINT"), []byte(os.Getenv("MEDIA_SIGNING_SECRET")))
+	mediaResizer := media.NewStdImageResizer()
+	uploadImageUC := app.NewUploadEventImageUseCase(repo, mediaStorage, mediaResizer)
+	presignImageUC := app.NewPresignEventImageUseCase(repo, mediaStorage)
 
 	aiVerdictUC := app.NewHandleAiVerdictUseCase(repo, modRepo, auditRepo)
 	modQueueUC := app.NewListModerationQueueUseCase(repo, modRepo)
@@ -74,7 +84,16 @@ func main() {
 
 	handler := adapterHTTP.NewEventHandler(createUC, updateUC, tiersUC, transitionUC, getUC).
 		WithModeration(aiVerdictUC, modQueueUC, modActionUC).
-		WithAudit(auditRepo)
+		WithPrewarm(prewarmUC).
+		WithReport(reportUC).
+		WithMedia(uploadImageUC, presignImageUC).
+		WithAudit(auditRepo).
+		WithReadiness(func(ctx context.Context) error {
+			if db == nil {
+				return errors.New("chua co ket noi database")
+			}
+			return db.PingContext(ctx)
+		})
 	router := adapterHTTP.NewRouter(handler)
 
 	// EV-103: noi tiep traceparent do gateway chuyen toi; OTEL_EXPORTER_OTLP_ENDPOINT trong thi khong xuat di dau.

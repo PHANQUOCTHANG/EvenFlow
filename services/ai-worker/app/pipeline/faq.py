@@ -49,8 +49,16 @@ INTENTS: tuple[Intent, ...] = (
     Intent("max_tickets",
            ("mua toi da", "mua duoc may ve", "gioi han ve"),
            needs_live_data=False),
+    Intent("checkin_guide",
+           ("check in", "quet ma qr", "vao cong", "giay to tuy than", "mang cccd",
+            "kiem tra ve o cong", "mo cua luc may gio"),
+           needs_live_data=False),
     Intent("refund_policy",
            ("hoan ve", "tra ve", "doi ve", "huy ve", "hoan tien"),
+           needs_live_data=False),
+    Intent("payment_failure",
+           ("thanh toan that bai", "loi thanh toan", "thanh toan khong thanh cong",
+            "bi tu choi the", "sao khong chuyen khoan duoc"),
            needs_live_data=False),
     Intent("payment_methods",
            ("thanh toan bang gi", "phuong thuc thanh toan", "the tin dung", "momo",
@@ -64,13 +72,20 @@ INTENTS: tuple[Intent, ...] = (
            ("dien ra o dau", "dia diem su kien", "khi nao bat dau", "gio mo cua",
             "su kien o dau", "ngay to chuc", "dia chi su kien", "to chuc o dau"),
            needs_live_data=True),
-    Intent("payment_failure",
-           ("thanh toan that bai", "loi thanh toan", "thanh toan khong thanh cong",
-            "bi tu choi the", "sao khong chuyen khoan duoc"),
-           needs_live_data=False),
     Intent("multiple_accounts",
            ("dung 2 tai khoan", "mua nhieu tai khoan", "ho nha toi mua", "chong toi mua",
             "2 nick", "nhieu tai khoan"),
+           needs_live_data=False),
+    Intent("ticket_delivery",
+           ("nhan ve o dau", "ve dien tu", "ma qr o dau", "khong thay ve", "tai ve",
+            "gui ve qua email", "xem ve da mua"),
+           needs_live_data=False),
+    Intent("ticket_transfer",
+           ("doi ten ve", "nhuong ve", "tang ve", "chuyen ve cho nguoi khac",
+            "doi thong tin nguoi mua"),
+           needs_live_data=False),
+    Intent("otp_issue",
+           ("khong nhan duoc otp", "ma otp", "xac thuc otp", "gui lai otp", "otp het han"),
            needs_live_data=False),
 )
 
@@ -104,6 +119,18 @@ STATIC_ANSWERS: dict[str, str] = {
         "He thong gioi han so ve tren moi ca nhan de dam bao cong bang. "
         "Viec dung nhieu tai khoan de gom ve vuot han muc co the bi he thong phat hien "
         "va huy ve theo dieu khoan su dung.",
+    "ticket_delivery":
+        "Ngay sau khi thanh toan thanh cong, ve dien tu kem ma QR se hien trong muc "
+        "Ve cua toi va duoc gui qua email da dang ky.",
+    "checkin_guide":
+        "Khi toi su kien, ban chi can mo ma QR ve dien tu trong ung dung hoac email "
+        "de nhan vien quet check-in. Moi ma QR chi dung duoc mot lan.",
+    "ticket_transfer":
+        "Ve gan dinh danh nguoi mua de han che phe ve, vi vay he thong khong ho tro "
+        "doi ten hoac chuyen nhuong truc tiep. Can ho tro dac biet vui long lien he CSKH.",
+    "otp_issue":
+        "Neu chua nhan duoc ma OTP qua SMS/email, ban hay cho 60 giay roi bam gui lai, "
+        "dong thoi kiem tra muc Spam/Quang cao trong hop thu.",
 }
 
 FALLBACK = (

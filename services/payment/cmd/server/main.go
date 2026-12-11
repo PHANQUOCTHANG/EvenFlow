@@ -121,17 +121,20 @@ func main() {
 	reconcileOrdersUC := app.NewReconcileStaleOrdersUseCase(repo, registry, clock, metrics, log)
 	refundCancelledEventUC := app.NewRefundCancelledEventUseCase(repo, registry, clock, log)
 
+	var readyChecks []httpx.Check
+	if dbPool != nil {
+		readyChecks = append(readyChecks, dbPool.Ping)
+	}
+
 	// Khoi tao HTTP handler va dang ky routes (bao gom webhook exactly-once BR-O6, inbox replay, doi soat EV-153 va hoan tien EV-154)
 	handler := httpadapter.NewHandler(initiatePaymentUC, getPaymentUC, listMethodsUC, processWebhookUC, log).
 		WithInboxReplayer(replayInboxUC).
 		WithOrderReconciler(reconcileOrdersUC).
-		WithEventRefunder(refundCancelledEventUC)
+		WithEventRefunder(refundCancelledEventUC).
+		WithReadiness(readyChecks...)
 
 	mux := http.NewServeMux()
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-		_, _ = w.Write([]byte("ok"))
-	})
+	handler.HealthRoutes(mux)
 	mux.Handle("GET /metrics", otelx.MetricsHandler())
 
 	var idemMiddleware httpx.Middleware

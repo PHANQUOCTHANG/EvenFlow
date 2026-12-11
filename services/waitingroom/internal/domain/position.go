@@ -15,6 +15,7 @@ const (
 	StateAdmitted State = "ADMITTED" // duoc vao mua ve
 	StateExpired  State = "EXPIRED"  // het TTL admit ma chua mua (BR-Q7)
 	StateSoldOut  State = "SOLD_OUT" // het ve han: khong con ai duoc vao mua nua (BR-Q6, EV-146)
+	StateDropped  State = "DROPPED"  // mat ket noi qua han giu cho 5 phut + 90s (EVF-58)
 	StateUnknown  State = "UNKNOWN"
 )
 
@@ -50,9 +51,8 @@ func PollInterval(state State, rank int64) time.Duration {
 		return pollLobby
 	case StateAdmitted, StateExpired:
 		return pollNear
-	case StateSoldOut:
-		// Trang thai cuoi: client dung polling. Neu kho co lai (hoan tien) thi trang thai tu doi o lan
-		// hoi ke tiep, nen van tra mot nhip dai thay vi 0.
+	case StateSoldOut, StateDropped:
+		// Trang thai cuoi: client dung polling (hoac phai join lai tu dau neu DROPPED).
 		return pollFar
 	case StateQueued:
 		switch {

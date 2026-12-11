@@ -34,7 +34,7 @@ spec:
         prometheus.io/port: "8083"
         prometheus.io/path: /metrics
     spec:
-      # AC-6: >= 5 s preStop + none (no SIGTERM handling, spec F7; 30 s default rule) app grace + 5 s margin.
+      # AC-6: >= 5 s preStop + 15 s app grace + 5 s margin.
       terminationGracePeriodSeconds: 30
       # AC-12: no process calls the Kubernetes API.
       automountServiceAccountToken: false
@@ -138,7 +138,6 @@ spec:
             limits:
               cpu: 1000m
               memory: 256Mi
-          # Spec F5/9 debt: no /readyz yet, so readiness = liveness.
           startupProbe:
             httpGet:
               path: /healthz
@@ -155,7 +154,7 @@ spec:
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /readyz
               port: http
             periodSeconds: 5
             timeoutSeconds: 2

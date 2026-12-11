@@ -7,7 +7,10 @@ import (
 	"log/slog"
 	"net/http"
 	"os"
+	"os/signal"
 	"strings"
+	"syscall"
+	"time"
 
 	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/libs/go/otelx"
@@ -71,6 +74,7 @@ func main() {
 		log.Error("khong the ping redis", "err", err)
 		os.Exit(1)
 	}
+	defer func() { _ = rawRedis.Close() }()
 
 	redisAdapterClient := redis.NewRedisClient(rawRedis)
 
@@ -142,10 +146,11 @@ func main() {
 	// 4. Khởi tạo Router và đăng ký API
 	mux := http.NewServeMux()
 
-	// API Health check (cho K8s/Docker)
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	})
+	// API Health check (cho K8s/Docker): /healthz liveness, /readyz kiem DB & Redis.
+	identityHttp.RegisterHealthRoutes(mux,
+		func(ctx context.Context) error { return db.PingContext(ctx) },
+		func(ctx context.Context) error { return rawRedis.Ping(ctx).Err() },
+	)
 
 	// Đăng ký API Đăng nhập / Đăng ký & RBAC
 	identityHttp.RegisterRoutes(mux, authHandler, cfg.JWTSecret, auditRepo)
@@ -175,10 +180,15 @@ func main() {
 	defer func() { _ = shutdownTrace(context.Background()) }()
 	handler := httpx.Chain(corsMiddleware(mux), otelx.HTTP("identity"))
 
-	// 5. Khởi chạy Server
+	// 5. Khởi chạy Server va lang nghe tin hieu tat em (EV-190)
+	sigCtx, stopSig := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stopSig()
+
+	srv := httpx.NewServer(cfg.HTTPAddr, handler)
 	log.Info("identity dang lang nghe", "addr", cfg.HTTPAddr)
-	if err := http.ListenAndServe(cfg.HTTPAddr, handler); err != nil {
+	if err := httpx.Run(sigCtx, srv, 15*time.Second); err != nil {
 		log.Error("server dung", "err", err)
 		os.Exit(1)
 	}
+	log.Info("identity server da tat an toan")
 }

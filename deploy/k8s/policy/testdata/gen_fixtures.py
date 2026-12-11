@@ -26,14 +26,14 @@ MON = {"namespaceSelector": {"matchLabels": {"eventflow.io/monitoring": "true"}}
 M = [
  ("web", "eventflow-web", None, [("http", 3000)], "/api/healthz", "/api/readyz", "/api/healthz", 30, (2, 6), None, ("100m", "256Mi"), ("500m", "512Mi")),
  ("gateway", "eventflow-gateway", None, [("http", 8080), ("metrics", 9094)], "/healthz", "/readyz", "/healthz", 35, (2, 10), None, ("200m", "128Mi"), ("1000m", "256Mi")),
- ("identity", "eventflow-identity", None, [("http", 8083)], "/healthz", "/healthz", "/healthz", 30, (2, 6), None, ("100m", "128Mi"), ("1000m", "256Mi")),
- ("event", "eventflow-event", None, [("http", 8084)], "/healthz", "/healthz", "/healthz", 30, (2, 6), None, ("100m", "128Mi"), ("500m", "256Mi")),
+ ("identity", "eventflow-identity", None, [("http", 8083)], "/healthz", "/readyz", "/healthz", 30, (2, 6), None, ("100m", "128Mi"), ("1000m", "256Mi")),
+ ("event", "eventflow-event", None, [("http", 8084)], "/healthz", "/readyz", "/healthz", 30, (2, 6), None, ("100m", "128Mi"), ("500m", "256Mi")),
  ("waitingroom", "eventflow-waitingroom", None, [("http", 8081)], "/healthz", "/readyz", "/healthz", 35, (2, 10), None, ("200m", "128Mi"), ("1000m", "256Mi")),
  ("waitingroom-controller", "eventflow-waitingroom", ["/controller"], [("metrics", 9091)], "/metrics", "/metrics", "/metrics", 30, None, 2, ("50m", "64Mi"), ("250m", "128Mi")),
  ("ticketing", "eventflow-ticketing", None, [("http", 8082)], "/healthz", "/readyz", "/healthz", 35, (2, 10), None, ("200m", "256Mi"), ("1000m", "512Mi")),
  ("ticketing-worker", "eventflow-ticketing", ["/worker"], [("metrics", 9092)], "/metrics", "/metrics", "/metrics", 30, None, 1, ("100m", "128Mi"), ("500m", "256Mi")),
- ("payment", "eventflow-payment", None, [("http", 8085)], "/healthz", "/healthz", "/healthz", 30, (2, 6), None, ("100m", "128Mi"), ("500m", "256Mi")),
- ("notification", "eventflow-notification", None, [("http", 8087)], "/healthz", "/healthz", "/healthz", 30, (2, 4), None, ("50m", "64Mi"), ("250m", "128Mi")),
+ ("payment", "eventflow-payment", None, [("http", 8085)], "/healthz", "/readyz", "/healthz", 30, (2, 6), None, ("100m", "128Mi"), ("500m", "256Mi")),
+ ("notification", "eventflow-notification", None, [("http", 8087)], "/healthz", "/readyz", "/healthz", 30, (2, 4), None, ("50m", "64Mi"), ("250m", "128Mi")),
  ("ai-worker", "eventflow-ai-worker", None, [("http", 8090)], "/healthz", "/readyz", "/healthz", 35, (2, 6), None, ("200m", "256Mi"), ("1000m", "512Mi")),
 ]
 SERVICES = {"web", "gateway", "identity", "event", "waitingroom", "ticketing", "payment", "ai-worker", "notification"}

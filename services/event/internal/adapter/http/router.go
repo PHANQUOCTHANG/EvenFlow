@@ -3,6 +3,7 @@ package http
 import (
 	"net/http"
 
+	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/libs/go/otelx"
 )
 
@@ -13,9 +14,7 @@ import (
 func NewRouter(h *EventHandler) http.Handler {
 	mux := http.NewServeMux()
 
-	mux.HandleFunc("GET /healthz", func(w http.ResponseWriter, _ *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	})
+	httpx.Health(mux, h.readyChecks...)
 
 	// Prometheus scrape trong mang noi bo; gateway chi dinh tuyen /api/v1/events... nen /metrics khong ra ngoai.
 	mux.Handle("GET /metrics", otelx.MetricsHandler())
@@ -23,11 +22,15 @@ func NewRouter(h *EventHandler) http.Handler {
 	// Cong khai: su kien chua duyet chi chu su kien / moderator / ops thay (canSeeUnpublished).
 	mux.HandleFunc("GET /api/v1/events/public", h.ListPublicEvents)
 	mux.HandleFunc("GET /api/v1/events/{id}", h.GetEventByID)
-	mux.HandleFunc("GET /api/v1/events/slug/{slug}", h.GetEventBySlug)
+	// Go 1.22 ServeMux khong cho dang ky dong thoi "GET .../slug/{slug}" va "GET .../{id}/report"
+	// vi chung giao nhau tai "/api/v1/events/slug/report". Gop qua dispatcher giu nguyen ca 2 URL.
+	mux.Handle("GET /api/v1/events/{first}/{second}", h.dispatchEventSubGET())
 
 	// Organizer: tao/sua su kien cua minh.
 	mux.Handle("POST /api/v1/events", h.require(h.CreateEvent, roleOrganizer))
 	mux.Handle("PUT /api/v1/events/{id}", h.require(h.UpdateEvent, roleOrganizer))
+	mux.Handle("POST /api/v1/events/{id}/image", h.require(h.UploadEventImage, roleOrganizer))
+	mux.Handle("POST /api/v1/events/{id}/image/presign", h.require(h.PresignEventImage, roleOrganizer))
 	mux.Handle("POST /api/v1/events/{id}/tiers", h.require(h.AddTier, roleOrganizer))
 	mux.Handle("PUT /api/v1/events/{id}/tiers/{tierId}", h.require(h.UpdateTierQuota, roleOrganizer))
 	mux.Handle("POST /api/v1/events/{id}/submit", h.require(h.SubmitEvent, roleOrganizer))
@@ -39,12 +42,18 @@ func NewRouter(h *EventHandler) http.Handler {
 	mux.Handle("POST /api/v1/events/{id}/reject", h.require(h.RejectEvent, roleModerator))
 	mux.Handle("GET /api/v1/moderation/queue", h.require(h.GetModerationQueue, roleModerator))
 
-	// Mo ban (SCHEDULED -> ON_SALE) la thao tac van hanh, khong phai cua organizer: chi Ops,
-	// cho toi khi co scheduler tu mo luc sale_start_at.
+	// Mo ban (SCHEDULED -> ON_SALE) va dong ban (ON_SALE/SOLD_OUT -> CLOSED, phat ai.report.q).
 	mux.Handle("POST /api/v1/events/{id}/publish", h.require(h.PublishEvent, roleOps))
+	mux.Handle("POST /api/v1/events/{id}/close", h.require(h.CloseEvent, roleOps))
 
-	// EV-120: callback noi bo tu ai-worker. Gateway chan /internal/* tu ben ngoai.
+	// Bao cao sau ban 6 phan (EV-168): GET di qua dispatchEventSubGET; POST trigger tai day.
+	mux.Handle("POST /api/v1/events/{id}/report", h.require(h.RequestSaleReport, roleOrganizer, roleOps))
+
+	// EV-120 / EV-168 / EV-192: callback & du lieu noi bo. Gateway chan /internal/* tu ben ngoai.
 	mux.HandleFunc("PATCH /internal/v1/events/{id}/ai-verdict", h.HandleAiVerdict)
+	mux.HandleFunc("GET /internal/v1/events/prewarm-schedule", h.GetPrewarmSchedule)
+	mux.HandleFunc("GET /internal/v1/events/{id}/report-metrics", h.GetReportMetrics)
+	mux.HandleFunc("POST /internal/v1/events/{id}/sale-reports", h.SaveSaleReport)
 
 	return mux
 }

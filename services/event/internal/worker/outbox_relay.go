@@ -24,6 +24,7 @@ type Publisher interface {
 func DefaultRoutes() map[string]string {
 	return map[string]string{
 		app.ModerationRoutingKey: "ai.direct", // EV-120 -> ai.moderation.q (libs/go/mq.AITopology)
+		app.ReportRoutingKey:     "ai.direct", // EV-168 -> ai.report.q (libs/go/mq.AITopology)
 	}
 }
 

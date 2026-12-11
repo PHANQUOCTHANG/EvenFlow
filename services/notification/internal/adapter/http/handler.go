@@ -6,6 +6,7 @@ import (
 	"net/http"
 	"strings"
 
+	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/services/notification/internal/app"
 	"github.com/eventflow/eventflow/services/notification/internal/domain"
 )
@@ -15,6 +16,7 @@ type NotificationHandler struct {
 	ticketIssuedUC *app.ProcessTicketIssuedUseCase
 	refundUC       *app.ProcessRefundUseCase
 	getHistoryUC   *app.GetNotificationHistoryUseCase
+	readyChecks    []httpx.Check
 }
 
 func NewNotificationHandler(
@@ -31,8 +33,15 @@ func NewNotificationHandler(
 	}
 }
 
+// WithReadiness gan danh sach kiem tra phu thuoc cho endpoint /readyz (EV-190).
+func (h *NotificationHandler) WithReadiness(checks ...httpx.Check) *NotificationHandler {
+	h.readyChecks = checks
+	return h
+}
+
 func (h *NotificationHandler) RegisterRoutes(mux *http.ServeMux) {
 	mux.HandleFunc("GET /healthz", h.HandleHealthz)
+	mux.HandleFunc("GET /readyz", httpx.ReadyHandler(h.readyChecks...))
 	mux.HandleFunc("POST /v1/notifications/send", h.HandleManualSend)
 	mux.HandleFunc("GET /v1/notifications/history/{order_id}", h.HandleGetHistory)
 }

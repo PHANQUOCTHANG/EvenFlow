@@ -8,11 +8,12 @@
 -- KEYS[3] = wr:{ev}:admitted   ZSET
 -- KEYS[4] = wr:{ev}:lobby      SET
 -- KEYS[5] = wr:{ev}:meta       HASH
+-- KEYS[6] = wr:{ev}:dropped    SET
 -- ARGV[1] = token
 -- ARGV[2] = now_ms
 --
 -- Tra ve: { state, rank, queue_depth, admit_rate, expire_at, lottery_size }
---   state: LOBBY | QUEUED | ADMITTED | EXPIRED | SOLD_OUT | UNKNOWN
+--   state: LOBBY | QUEUED | ADMITTED | EXPIRED | SOLD_OUT | DROPPED | UNKNOWN
 
 local token = ARGV[1]
 local now   = tonumber(ARGV[2])
@@ -44,6 +45,10 @@ end
 if redis.call('SISMEMBER', KEYS[4], token) == 1 then
   if sold_out then return { 'SOLD_OUT', -1, depth, admit_rate, 0, lottery } end
   return { 'LOBBY', -1, depth, admit_rate, 0, lottery }
+end
+
+if redis.call('SISMEMBER', KEYS[6], token) == 1 then
+  return { 'DROPPED', -1, depth, admit_rate, 0, lottery }
 end
 
 return { 'UNKNOWN', -1, depth, admit_rate, 0, lottery }

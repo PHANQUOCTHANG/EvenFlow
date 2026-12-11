@@ -6,8 +6,10 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/smtp"
+	"sync/atomic"
 	"testing"
 
+	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/services/notification/internal/domain"
 )
 
@@ -147,5 +149,34 @@ func TestWebhookSMSSender_Dispatch(t *testing.T) {
 	}
 	if receivedBody == "" {
 		t.Errorf("expected non-empty received body")
+	}
+}
+
+func TestWebhookSMSSender_CircuitBreakerTripsOnRepeated500(t *testing.T) {
+	var hits atomic.Int32
+	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+		hits.Add(1)
+		w.WriteHeader(http.StatusInternalServerError)
+	}))
+	defer ts.Close()
+
+	s := NewWebhookSMSSender(ts.URL, "secret-token")
+	msg := domain.SMSMessage{To: "0987654321", MessageBody: "Xin chao"}
+
+	for range 5 {
+		if err := s.SendSMS(context.Background(), msg); err == nil {
+			t.Fatal("expected error on 500")
+		}
+	}
+	if hits.Load() != 5 {
+		t.Fatalf("hits = %d, want 5", hits.Load())
+	}
+
+	err := s.SendSMS(context.Background(), msg)
+	if !errors.Is(err, httpx.ErrCircuitOpen) {
+		t.Fatalf("expected ErrCircuitOpen, got %v", err)
+	}
+	if hits.Load() != 5 {
+		t.Fatalf("open circuit called webhook again: hits=%d", hits.Load())
 	}
 }

@@ -23,7 +23,20 @@ type EventRepository interface {
 
 	AddTier(ctx context.Context, tier *domain.TicketTier) error
 	UpdateTier(ctx context.Context, tier *domain.TicketTier) error
+	// GetTiersByEventID lấy danh sách hạng vé của sự kiện.
 	GetTiersByEventID(ctx context.Context, eventID uuid.UUID) ([]domain.TicketTier, error)
+}
+
+// PrewarmScheduleRepository đọc danh sách sự kiện sắp mở bán / vừa mở bán để lập lịch pre-warm (EV-192).
+type PrewarmScheduleRepository interface {
+	ListPrewarmCandidates(ctx context.Context, earliestSaleStart time.Time) ([]domain.PrewarmEventCandidate, error)
+}
+
+// ReportRepository tổng hợp số liệu SQL sau bán và lưu/đọc bảng sale_reports (EV-168).
+type ReportRepository interface {
+	ComputePostSaleMetrics(ctx context.Context, eventID uuid.UUID) (*domain.PostSaleMetrics, error)
+	SaveReport(ctx context.Context, report *domain.SaleReport) error
+	GetLatestReportByEventID(ctx context.Context, eventID uuid.UUID) (*domain.SaleReport, error)
 }
 
 // ModerationRepository định nghĩa thao tác với bảng moderation_reviews (EV-120, EV-121).

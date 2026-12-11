@@ -114,7 +114,6 @@ spec:
             limits:
               cpu: 500m
               memory: 256Mi
-          # Spec F5/9 debt: no /readyz yet, so readiness = liveness.
           startupProbe:
             httpGet:
               path: /healthz
@@ -131,7 +130,7 @@ spec:
             failureThreshold: 3
           readinessProbe:
             httpGet:
-              path: /healthz
+              path: /readyz
               port: http
             periodSeconds: 5
             timeoutSeconds: 2

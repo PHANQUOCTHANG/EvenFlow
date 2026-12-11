@@ -3,8 +3,14 @@ package http
 import (
 	"net/http"
 
+	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/services/identity/internal/domain"
 )
+
+// RegisterHealthRoutes dang ky endpoint /healthz va /readyz cho identity-svc (EV-190).
+func RegisterHealthRoutes(mux *http.ServeMux, checks ...httpx.Check) {
+	httpx.Health(mux, checks...)
+}
 
 // RegisterRoutes cấu hình các đường dẫn API cho dịch vụ Identity
 func RegisterRoutes(mux *http.ServeMux, authHandler *AuthHandler, jwtSecret string, auditRepo domain.AuditRepository) {

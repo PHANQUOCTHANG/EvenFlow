@@ -17,6 +17,7 @@ import (
 	"github.com/jackc/pgx/v5/pgxpool"
 	amqp "github.com/rabbitmq/amqp091-go"
 
+	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/libs/go/mq"
 	"github.com/eventflow/eventflow/libs/go/otelx"
 	httpadapter "github.com/eventflow/eventflow/services/notification/internal/adapter/http"
@@ -92,6 +93,7 @@ func main() {
 	consumer := rabbitmq.NewNotificationEventConsumer(orderPaidUC, ticketIssuedUC, refundUC, log)
 	consumeCtx, stopConsume := context.WithCancel(context.Background())
 	defer stopConsume()
+	var readyChecks []httpx.Check
 	if cfg.DatabaseURL != "" {
 		pool, err := pgxpool.New(consumeCtx, cfg.DatabaseURL)
 		if err != nil {
@@ -100,23 +102,26 @@ func main() {
 		}
 		defer pool.Close()
 		consumer.WithDirectory(pgadapter.NewDirectory(pool))
+		readyChecks = append(readyChecks, pool.Ping)
 	} else {
 		log.Warn("khong co DATABASE_URL: chi gui duoc message da mang san recipient_email")
 	}
 	if os.Getenv("AMQP_URL") == "" {
 		log.Warn("khong co AMQP_URL: notification khong nghe RabbitMQ, chi nhan qua HTTP")
 	} else {
-		closeMQ, err := startConsumer(consumeCtx, cfg.AMQPURL, consumer, log)
+		mqCheck, closeMQ, err := startConsumer(consumeCtx, cfg.AMQPURL, consumer, log)
 		if err != nil {
 			log.Error("khoi dong consumer rabbitmq that bai", "err", err)
 			os.Exit(1)
 		}
 		defer closeMQ()
+		readyChecks = append(readyChecks, mqCheck)
 	}
 
 	// 7. Khoi tao HTTP Server
 	mux := http.NewServeMux()
-	handler := httpadapter.NewNotificationHandler(orderPaidUC, ticketIssuedUC, refundUC, getHistoryUC)
+	handler := httpadapter.NewNotificationHandler(orderPaidUC, ticketIssuedUC, refundUC, getHistoryUC).
+		WithReadiness(readyChecks...)
 	handler.RegisterRoutes(mux)
 	mux.Handle("GET /metrics", otelx.MetricsHandler())
 
@@ -158,14 +163,14 @@ func main() {
 // startConsumer ket noi RabbitMQ, khai bao topology (kem exchange nguon payment.events va
 // ticketing.events) va consume notification.events.q trong goroutine. Consumer dung hoac mat
 // ket noi thi thoat process de compose/k8s khoi dong lai.
-func startConsumer(ctx context.Context, url string, c *rabbitmq.NotificationEventConsumer, log *slog.Logger) (func(), error) {
+func startConsumer(ctx context.Context, url string, c *rabbitmq.NotificationEventConsumer, log *slog.Logger) (httpx.Check, func(), error) {
 	conn, err := amqp.Dial(url)
 	if err != nil {
-		return nil, fmt.Errorf("ket noi rabbitmq: %w", err)
+		return nil, nil, fmt.Errorf("ket noi rabbitmq: %w", err)
 	}
-	fail := func(what string, err error) (func(), error) {
+	fail := func(what string, err error) (httpx.Check, func(), error) {
 		_ = conn.Close()
-		return nil, fmt.Errorf("%s: %w", what, err)
+		return nil, nil, fmt.Errorf("%s: %w", what, err)
 	}
 	declCh, err := conn.Channel()
 	if err != nil {
@@ -203,5 +208,11 @@ func startConsumer(ctx context.Context, url string, c *rabbitmq.NotificationEven
 		}
 	}()
 	log.Info("consumer rabbitmq dang chay", "queue", cfg.Queue)
-	return func() { _ = conn.Close() }, nil
+	readyCheck := func(context.Context) error {
+		if conn.IsClosed() {
+			return errors.New("mat ket noi rabbitmq")
+		}
+		return nil
+	}
+	return readyCheck, func() { _ = conn.Close() }, nil
 }

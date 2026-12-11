@@ -40,6 +40,12 @@ ENV NEXT_MANUAL_SIG_HANDLE=1
 COPY --from=build /app/.next/standalone ./
 COPY --from=build /app/.next/static ./.next/static
 COPY --from=build /app/public ./public
+# Runtime chi chay `node server.js` (va `node -e` cho probe): xoa npm/corepack/yarn khoi
+# image cuoi de loai bo CVE trong dependency noi bo cua npm (vd cross-spawn CVE-2026-137199).
+RUN rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack \
+           /opt/yarn* /usr/local/bin/yarn /usr/local/bin/yarnpkg
 # `USER 1000` chu khong `USER node` — cung mot user (uid 1000 = node trong
 # node:22-alpine), nhung phai la DANG SO.
 #

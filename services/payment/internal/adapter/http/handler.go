@@ -51,14 +51,15 @@ type EventRefunder interface {
 }
 
 type Handler struct {
-	initiator  PaymentInitiator
-	getter     PaymentGetter
-	lister     MethodsLister
-	processor  WebhookProcessor
-	replayer   InboxReplayer
-	reconciler StaleOrderReconciler
-	refunder   EventRefunder
-	log        *slog.Logger
+	initiator   PaymentInitiator
+	getter      PaymentGetter
+	lister      MethodsLister
+	processor   WebhookProcessor
+	replayer    InboxReplayer
+	reconciler  StaleOrderReconciler
+	refunder    EventRefunder
+	readyChecks []httpx.Check
+	log         *slog.Logger
 }
 
 func NewHandler(
@@ -93,6 +94,17 @@ func (h *Handler) WithOrderReconciler(reconciler StaleOrderReconciler) *Handler 
 func (h *Handler) WithEventRefunder(refunder EventRefunder) *Handler {
 	h.refunder = refunder
 	return h
+}
+
+// WithReadiness gan danh sach kiem tra phu thuoc cho endpoint /readyz (EV-190).
+func (h *Handler) WithReadiness(checks ...httpx.Check) *Handler {
+	h.readyChecks = checks
+	return h
+}
+
+// HealthRoutes dang ky /healthz va /readyz dung chung checks da cau hinh.
+func (h *Handler) HealthRoutes(mux *http.ServeMux) {
+	httpx.Health(mux, h.readyChecks...)
 }
 
 // Routes dang ky cac endpoints REST cho payment service.

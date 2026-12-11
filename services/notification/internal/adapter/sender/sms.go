@@ -8,6 +8,8 @@ import (
 	"net/http"
 	"time"
 
+	"github.com/eventflow/eventflow/libs/go/httpx"
+	"github.com/eventflow/eventflow/libs/go/otelx"
 	"github.com/eventflow/eventflow/services/notification/internal/domain"
 	"github.com/eventflow/eventflow/services/notification/internal/port"
 )
@@ -22,11 +24,24 @@ type WebhookSMSSender struct {
 var _ port.SMSSender = (*WebhookSMSSender)(nil)
 
 func NewWebhookSMSSender(endpointURL, apiKey string) *WebhookSMSSender {
+	cb := httpx.NewCircuitBreaker(httpx.CircuitBreakerConfig{
+		Name:                "sms_webhook",
+		FailureThreshold:    5,
+		OpenTimeout:         15 * time.Second,
+		HalfOpenMaxRequests: 2,
+		OnStateChange: func(upstream string, _, to httpx.CircuitState) {
+			otelx.RecordCircuitState("notification", upstream, to)
+			if to == httpx.StateOpen {
+				otelx.RecordCircuitTrip("notification", upstream)
+			}
+		},
+	})
 	return &WebhookSMSSender{
 		EndpointURL: endpointURL,
 		APIKey:      apiKey,
 		Client: &http.Client{
-			Timeout: 5 * time.Second,
+			Timeout:   5 * time.Second,
+			Transport: httpx.NewCircuitBreakerTransport(http.DefaultTransport, cb),
 		},
 	}
 }

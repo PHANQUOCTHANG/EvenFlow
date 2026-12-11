@@ -56,9 +56,10 @@ git archive "$SHA" | tar -x -C "$SRC"
 
 docker build -f "$SRC/deploy/docker/web.Dockerfile" \
   --build-arg NEXT_PUBLIC_API_BASE=http://api.eventflow.localtest.me -t "$R/eventflow-web:$TAG" "$SRC"
-for s in gateway identity event payment notification; do
+for s in gateway identity payment notification; do
   docker build -f "$SRC/deploy/docker/go-service.Dockerfile" --build-arg SERVICE=$s -t "$R/eventflow-$s:$TAG" "$SRC"
 done
+docker build -f "$SRC/deploy/docker/event.Dockerfile"         -t "$R/eventflow-event:$TAG"         "$SRC"   # also /prewarm
 docker build -f "$SRC/deploy/docker/waitingroom.Dockerfile" -t "$R/eventflow-waitingroom:$TAG" "$SRC"   # also /controller
 docker build -f "$SRC/deploy/docker/ticketing.Dockerfile"   -t "$R/eventflow-ticketing:$TAG"   "$SRC"   # also /worker
 docker build -f "$SRC/deploy/docker/ai-worker.Dockerfile"   -t "$R/eventflow-ai-worker:$TAG"   "$SRC"
@@ -323,6 +324,23 @@ kubectl -n eventflow get events --sort-by=.lastTimestamp | tail -30
 New tag: build (section 1), recreate the temporary overlay with the new `TAG` (section 2), apply again.
 Local migrations run in the migrate Job; delete the finished Job before applying a new tag (section 3.2).
 
+### 5.1 Custom Metrics HPA (EV-191) & Pre-warm CronJob (EV-192)
+
+```bash
+# 1. Cai Prometheus Adapter (sau khi Prometheus da chay trong namespace monitoring)
+kubectl apply -k deploy/k8s/addons/prometheus-adapter
+kubectl get --raw "/apis/custom.metrics.k8s.io/v1beta1" | head -c 300
+kubectl get --raw "/apis/external.metrics.k8s.io/v1beta1" | head -c 300
+
+# 2. Kiem tra HPA custom metrics & trang thai CronJob pre-warm
+kubectl -n eventflow get hpa eventflow-gateway eventflow-waitingroom eventflow-ticketing eventflow-ai-worker
+kubectl -n eventflow get cronjob eventflow-prewarm
+kubectl -n eventflow create job --from=cronjob/eventflow-prewarm prewarm-manual-check
+kubectl -n eventflow logs job/prewarm-manual-check
+```
+
+`eventflow-prewarm` chay moi phut, hoi `eventflow-event:8084/internal/v1/events/prewarm-schedule` va tu dong nang `minReplicas` cua cac HPA chiu tai len muc dinh tai `T0 - 30 phut`, sau do tra ve baseline sau cua so hold de HPA tu scale-down theo `stabilizationWindowSeconds: 300`. Khi `sale_start_at` thay doi hoac su kien duoc duyet moi, lan chay ke tiep se tu cap nhat theo.
+
 ## 6. Rollback
 
 ### 6.1 One Deployment
@@ -396,7 +414,7 @@ NetworkPolicy lockout recovery: `kubectl -n eventflow delete networkpolicy --all
 - Docker Desktop: no metrics-server (HPA `<unknown>`, minReplicas still applied), no ingress controller, no
   NetworkPolicy enforcement; `hostpath` ignores `fsGroup` (section 3.4).
 - Only the web image is published to GHCR; other images are built locally.
-- HPA is CPU-only (EV-191 custom metrics stays open, D3).
+- Custom metric HPA (`EV-191`) & CronJob pre-warm (`EV-192`) da duoc khai bao (`addons/prometheus-adapter`, `base/*/hpa.yaml`, `base/prewarm-cronjob`); van can Prometheus + Adapter chay that trong cluster de HPA doc metric thuc te.
 - `ticketing-worker` is a singleton with `Recreate` (D5).
 - Staging Redis private and passwordless; SMTP must accept AUTH; `SMS_PROVIDER=mock`; MoMo needs a public notify
   host; Stripe disabled in staging with the webhook signature debt above.

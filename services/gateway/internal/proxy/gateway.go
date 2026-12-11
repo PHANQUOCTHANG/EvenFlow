@@ -33,11 +33,13 @@ const (
 	ProblemUpstream     = "/problems/upstream-unavailable"
 )
 
-// Gateway ghep bang route voi xac thuc, gioi han toc do va reverse proxy.
+// Gateway ghep bang route voi xac thuc, gioi han toc do, load shedding, circuit breaker va reverse proxy.
 type Gateway struct {
 	secret   []byte
 	proxies  map[string]http.Handler
 	limiters map[string]*ratelimit.Limiter
+	shedder  *httpx.LoadShedder
+	breakers map[string]*httpx.CircuitBreaker
 	maxBody  int64
 	ips      *clientip.Resolver
 	now      func() time.Time
@@ -47,7 +49,7 @@ type Gateway struct {
 // Option tuy chinh Gateway (cho test).
 type Option func(*Gateway)
 
-// WithClock thay dong ho dung de xac minh token va dem gioi han toc do.
+// WithClock thay dong ho dung de xac minh token, dem gioi han toc do va circuit breaker.
 func WithClock(now func() time.Time) Option {
 	return func(g *Gateway) { g.now = now }
 }
@@ -58,6 +60,7 @@ func New(cfg *config.Config, log *slog.Logger, opts ...Option) (http.Handler, er
 		secret:   []byte(cfg.JWTSecret),
 		proxies:  map[string]http.Handler{},
 		limiters: map[string]*ratelimit.Limiter{},
+		breakers: map[string]*httpx.CircuitBreaker{},
 		maxBody:  cfg.MaxBodyBytes,
 		ips:      clientip.New(cfg.TrustedProxies),
 		now:      time.Now,
@@ -66,8 +69,17 @@ func New(cfg *config.Config, log *slog.Logger, opts ...Option) (http.Handler, er
 	for _, o := range opts {
 		o(g)
 	}
+	if cfg.Shed.Enabled {
+		g.shedder = newLoadShedder(cfg.Shed, g.now)
+	}
 	for name, u := range cfg.Upstreams {
-		g.proxies[name] = newReverseProxy(u, log)
+		var cb *httpx.CircuitBreaker
+		if cfg.CircuitBreaker.Enabled {
+			cb = newUpstreamBreaker(name, cfg.CircuitBreaker, g.now, log)
+			g.breakers[name] = cb
+			otelx.RecordCircuitState("gateway", name, httpx.StateClosed)
+		}
+		g.proxies[name] = newReverseProxy(name, u, cb, log)
 	}
 	for class, r := range cfg.Rates {
 		g.limiters[class] = ratelimit.New(r.PerSecond, r.Burst, g.now)
@@ -113,6 +125,25 @@ func (g *Gateway) routeHandler(rt Route) (http.Handler, error) {
 	}
 
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		// 0. Load shedding theo muc uu tien (EV-193): shed endpoint phu (Low) truoc khi qua tai,
+		// giu luong Critical (queue/status, payment/webhook) va dung Track(w) de giu Flusher cho SSE.
+		if g.shedder != nil {
+			isStream := rt.IsStream || strings.HasSuffix(r.URL.Path, "/stream")
+			release, allowed, retryAfter := g.shedder.Acquire(rt.Priority, isStream)
+			if !allowed {
+				otelx.RecordLoadShed("gateway", rt.Priority.String(), rt.Pattern)
+				w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+				httpx.WriteProblemType(w, http.StatusServiceUnavailable, httpx.ProblemOverloaded, "he thong dang qua tai, vui long thu lai sau")
+				return
+			}
+			sw := httpx.Track(w)
+			w = sw
+			defer func() {
+				release(sw.StatusCode() < http.StatusBadGateway)
+				otelx.SetInFlight("gateway", rt.Priority.String(), g.shedder.InFlight())
+			}()
+		}
+
 		// 1. Khong tin bat ky danh tinh nao client tu khai, ke ca tren route cong khai.
 		authx.StripIdentityHeaders(r.Header)
 
@@ -217,10 +248,58 @@ type forwardedClientKey struct{}
 // clientIPHeaders la cac header mang IP client ma gateway khong dat; client gui thi bi xoa.
 var clientIPHeaders = []string{"Forwarded", "X-Real-IP", "True-Client-IP", "X-Original-Forwarded-For", "CF-Connecting-IP"}
 
-func newReverseProxy(target *url.URL, log *slog.Logger) *httputil.ReverseProxy {
-	transport := http.DefaultTransport.(*http.Transport).Clone()
-	transport.MaxIdleConnsPerHost = 256
-	transport.ResponseHeaderTimeout = 30 * time.Second
+func newLoadShedder(cfg config.ShedConfig, now func() time.Time) *httpx.LoadShedder {
+	var th map[httpx.Priority]float64
+	if cfg.LowRatio > 0 || cfg.NormalRatio > 0 || cfg.HighRatio > 0 {
+		th = map[httpx.Priority]float64{}
+		if cfg.LowRatio > 0 {
+			th[httpx.PriorityLow] = cfg.LowRatio
+		}
+		if cfg.NormalRatio > 0 {
+			th[httpx.PriorityNormal] = cfg.NormalRatio
+		}
+		if cfg.HighRatio > 0 {
+			th[httpx.PriorityHigh] = cfg.HighRatio
+		}
+	}
+	return httpx.NewLoadShedder(httpx.ShedConfig{
+		MaxInFlight:       cfg.MaxInFlight,
+		Thresholds:        th,
+		OverloadLatency:   cfg.OverloadLatency,
+		RetryAfterSeconds: cfg.RetryAfterSeconds,
+		Clock:             now,
+		OnDecision: func(p httpx.Priority, allowed bool, inFlight int) {
+			if allowed {
+				otelx.SetInFlight("gateway", p.String(), inFlight)
+			}
+		},
+	})
+}
+
+func newUpstreamBreaker(name string, cfg config.CircuitBreakerConfig, now func() time.Time, log *slog.Logger) *httpx.CircuitBreaker {
+	return httpx.NewCircuitBreaker(httpx.CircuitBreakerConfig{
+		Name:                name,
+		FailureThreshold:    cfg.FailureThreshold,
+		OpenTimeout:         cfg.OpenTimeout,
+		HalfOpenMaxRequests: cfg.HalfOpenMaxRequests,
+		Clock:               now,
+		OnStateChange: func(up string, from, to httpx.CircuitState) {
+			otelx.RecordCircuitState("gateway", up, to)
+			if to == httpx.StateOpen {
+				otelx.RecordCircuitTrip("gateway", up)
+				log.Warn("circuit breaker da mo", "upstream", up, "from", from.String(), "to", to.String())
+				return
+			}
+			log.Info("circuit breaker doi trang thai", "upstream", up, "from", from.String(), "to", to.String())
+		},
+	})
+}
+
+func newReverseProxy(name string, target *url.URL, cb *httpx.CircuitBreaker, log *slog.Logger) *httputil.ReverseProxy {
+	baseTransport := http.DefaultTransport.(*http.Transport).Clone()
+	baseTransport.MaxIdleConnsPerHost = 256
+	baseTransport.ResponseHeaderTimeout = 30 * time.Second
+	transport := httpx.NewCircuitBreakerTransport(baseTransport, cb)
 
 	return &httputil.ReverseProxy{
 		Rewrite: func(pr *httputil.ProxyRequest) {
@@ -253,6 +332,14 @@ func newReverseProxy(target *url.URL, log *slog.Logger) *httputil.ReverseProxy {
 		ErrorHandler: func(w http.ResponseWriter, r *http.Request, err error) {
 			if errors.Is(err, context.Canceled) {
 				return // client da ngat
+			}
+			var openErr *httpx.CircuitOpenError
+			if errors.As(err, &openErr) {
+				otelx.RecordCircuitRejected("gateway", name)
+				secs := max(int(math.Ceil(openErr.RetryAfter.Seconds())), 1)
+				w.Header().Set("Retry-After", strconv.Itoa(secs))
+				httpx.WriteProblemType(w, http.StatusServiceUnavailable, ProblemUpstream, "dich vu tam thoi khong san sang")
+				return
 			}
 			log.Error("upstream loi", "upstream", target.Host, "route", r.Pattern, "err", err,
 				"request_id", httpx.RequestIDFrom(r.Context()))

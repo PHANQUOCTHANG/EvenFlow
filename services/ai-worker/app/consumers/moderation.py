@@ -39,12 +39,17 @@ class ModerationConsumer:
         client: httpx.AsyncClient | None = None,
         callback_fn: Callable[[str, ModerationResult], Any] | None = None,
         limiter: Any = None,
+        circuit_tracker: Any = None,
     ) -> None:
         self._gemini = gemini
         self._api_base = api_base.rstrip("/")
         self._client = client or httpx.AsyncClient(timeout=10.0)
         self._callback_fn = callback_fn
-        self._generate = functools.partial(guarded_generate, limiter, gemini) if limiter is not None else None
+        self._generate = (
+            functools.partial(guarded_generate, limiter, gemini, circuit_tracker=circuit_tracker)
+            if limiter is not None
+            else None
+        )
 
     @staticmethod
     def parse(body: bytes) -> ModerationJob:

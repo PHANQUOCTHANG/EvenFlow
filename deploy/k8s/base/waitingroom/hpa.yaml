@@ -1,5 +1,5 @@
-# HPA for waitingroom (AC-9): CPU only (custom metrics stay in EV-191, spec D3).
-# Utilization is relative to `resources.requests.cpu` of the Deployment.
+# HPA for waitingroom (EV-191 + AC-9): scale theo queue_depth (controller) + HTTP RPS
+# qua Prometheus Adapter va giu CPU utilization 70 lam luoi an toan du phong.
 apiVersion: autoscaling/v2
 kind: HorizontalPodAutoscaler
 metadata:
@@ -16,6 +16,20 @@ spec:
   minReplicas: 2
   maxReplicas: 10
   metrics:
+    - type: External
+      external:
+        metric:
+          name: waitingroom_queue_depth
+        target:
+          type: AverageValue
+          averageValue: "2000"
+    - type: Pods
+      pods:
+        metric:
+          name: http_requests_per_second
+        target:
+          type: AverageValue
+          averageValue: "400"
     - type: Resource
       resource:
         name: cpu
@@ -23,6 +37,20 @@ spec:
           type: Utilization
           averageUtilization: 70
   behavior:
+    scaleUp:
+      stabilizationWindowSeconds: 15
+      selectPolicy: Max
+      policies:
+        - type: Percent
+          value: 100
+          periodSeconds: 30
+        - type: Pods
+          value: 4
+          periodSeconds: 30
     scaleDown:
       # No flapping between sale waves: hold for 5 minutes before removing pods.
       stabilizationWindowSeconds: 300
+      policies:
+        - type: Percent
+          value: 25
+          periodSeconds: 60

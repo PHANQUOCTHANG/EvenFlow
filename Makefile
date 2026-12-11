@@ -43,8 +43,16 @@ seed: ## Tao du lieu mau: 1 su kien ON_SALE, 20.000 ve
 
 ## ---------- Chat luong ----------
 
+.PHONY: new-service
+new-service: ## Tao service Go moi theo layout hexagonal-lite (name=<ten> [port=8089])
+	cd tools && go run ./cmd/newservice -name "$(name)" -out "../services/$(name)" -port "$(or $(port),8089)"
+
+.PHONY: lint-arch
+lint-arch: ## EVF-8 -- kiem tra quy tac phu thuoc adapter -> app -> domain
+	cd tools && go run ./cmd/archlint -root ..
+
 .PHONY: lint
-lint: ## Lint toan bo
+lint: lint-arch ## Lint toan bo
 	golangci-lint run ./...
 	cd apps/web && npm run lint
 	cd services/ai-worker && uv run ruff check .

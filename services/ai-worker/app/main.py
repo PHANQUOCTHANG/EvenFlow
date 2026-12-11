@@ -21,6 +21,7 @@ from typing import Any
 import aio_pika
 from fastapi import FastAPI, HTTPException, Request
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
+from pydantic import BaseModel, Field
 from redis.asyncio import Redis
 from starlette.responses import JSONResponse, Response
 
@@ -29,13 +30,13 @@ from app.api.assistant import AssistantDeps
 from app.api.assistant import router as assistant_router
 from app.api.quota import AssistantQuota
 from app.config import Settings, settings
-from app.consumers import chat, moderation, unsupported
+from app.consumers import anomaly, chat, moderation, report, unsupported
 from app.gemini.client import GeminiClient
 from app.gemini.limiter import GlobalRateLimiter, LimiterConfig
 from app.mq.publisher import JobPublisher
 from app.mq.runtime import ConsumerRuntime, Handler, PoolSpec
 from app.mq.topology import declare, load_ai_topology
-from app.pipeline import degradation
+from app.pipeline import budget, degradation
 from app.pipeline.faq import FaqMatcher
 from app.pipeline.results import RedisResultSink
 from app.pipeline.semantic_cache import SemanticCache
@@ -53,13 +54,20 @@ _state: dict[str, Any] = {
 }
 
 
-def build_specs(s: Settings, *, chat: Handler, moderation: Handler) -> list[PoolSpec]:
+def build_specs(
+    s: Settings,
+    *,
+    chat: Handler,
+    moderation: Handler,
+    anomaly: Handler | None = None,
+    report: Handler | None = None,
+) -> list[PoolSpec]:
     """Moi hang doi mot pool rieng (BR-A3). Pool co concurrency 0 bi runtime bo qua."""
     return [
         PoolSpec("chat", s.chat_consumers, chat),
         PoolSpec("moderation", s.moderation_consumers, moderation),
-        PoolSpec("anomaly", s.anomaly_consumers, unsupported.make_handler("anomaly", "EV-167")),
-        PoolSpec("report", s.report_consumers, unsupported.make_handler("report", "EV-168")),
+        PoolSpec("anomaly", s.anomaly_consumers, anomaly or unsupported.make_handler("anomaly", "EV-167")),
+        PoolSpec("report", s.report_consumers, report or unsupported.make_handler("report", "EV-168")),
     ]
 
 
@@ -71,6 +79,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         stack.push_async_callback(redis.aclose)
         await redis.ping()
         limiter = GlobalRateLimiter(redis, LimiterConfig(rpm=settings.gemini_rpm, tpm=settings.gemini_tpm))
+        signal_writer = degradation.SignalWriter(redis)
+        circuit_tracker = degradation.GeminiCircuitTracker(signal_writer)
+        token_budget = budget.EventTokenBudget(
+            redis,
+            default_limit=settings.default_event_token_budget,
+            signal_writer=signal_writer,
+        )
         signal_reader = degradation.SignalReader(redis)
         signal_cache = degradation.SignalCache(signal_reader)
         await signal_cache.refresh(default_override=_state.get("manual_override"))
@@ -79,7 +94,14 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             override_supplier=lambda: _state.get("manual_override"),
         )
         stack.push_async_callback(signal_cache.stop_background_refresh)
-        _state.update(redis=redis, limiter=limiter, signal_cache=signal_cache)
+        _state.update(
+            redis=redis,
+            limiter=limiter,
+            signal_cache=signal_cache,
+            signal_writer=signal_writer,
+            circuit_tracker=circuit_tracker,
+            budget=token_budget,
+        )
 
         connection = await aio_pika.connect_robust(settings.amqp_url)
         stack.push_async_callback(connection.close)
@@ -95,8 +117,27 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             embed_model=settings.gemini_embed_model,
         )
         tools = SystemTools(settings.internal_api_base)
-        mod_consumer = moderation.ModerationConsumer(gemini, settings.moderation_base, limiter=limiter)
+        mod_consumer = moderation.ModerationConsumer(
+            gemini,
+            settings.moderation_base,
+            limiter=limiter,
+            circuit_tracker=circuit_tracker,
+        )
         stack.push_async_callback(mod_consumer.aclose)
+        report_consumer = report.ReportConsumer(
+            gemini,
+            settings.moderation_base,
+            redis=redis,
+            limiter=limiter,
+            circuit_tracker=circuit_tracker,
+        )
+        stack.push_async_callback(report_consumer.aclose)
+        anomaly_consumer = anomaly.AnomalyConsumer(
+            gemini,
+            redis=redis,
+            limiter=limiter,
+            circuit_tracker=circuit_tracker,
+        )
         chat_consumer = chat.ChatConsumer(
             limiter=limiter,
             cache=SemanticCache(redis, gemini),
@@ -106,7 +147,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             tools=tools,
             signals=_signals_now,
             publish_result=RedisResultSink(redis).publish,
+            circuit_tracker=circuit_tracker,
+            budget=token_budget,
         )
+
+        async def _publish_chat_lag(queue: str, lag_seconds: float) -> None:
+            if queue == "ai.chat.q":
+                await signal_writer.publish_queue_lag(lag_seconds)
 
         runtime = ConsumerRuntime(
             connection,
@@ -114,8 +161,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
                 settings,
                 chat=chat.make_handler(chat_consumer),
                 moderation=moderation.make_handler(mod_consumer),
+                anomaly=anomaly.make_handler(anomaly_consumer),
+                report=report.make_handler(report_consumer),
             ),
             grace_seconds=settings.shutdown_grace_seconds,
+            on_queue_lag=_publish_chat_lag,
         )
         # Dang ky stop TRUOC start: pool thu hai mo loi thi worker cua pool dau van duoc don.
         stack.push_async_callback(runtime.stop)
@@ -136,7 +186,15 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         try:
             yield
         finally:
-            _state.update(runtime=None, connection=None, redis=None, limiter=None)
+            _state.update(
+                runtime=None,
+                connection=None,
+                redis=None,
+                limiter=None,
+                signal_writer=None,
+                circuit_tracker=None,
+                budget=None,
+            )
             log.info("ai-worker dang tat")
 
 
@@ -256,6 +314,35 @@ async def set_mode(mode: str) -> dict[str, str]:
         await _state["signal_cache"].refresh(default_override=chosen)
     log.warning("Ops ghi de nac suy bien thanh %s", chosen)
     return {"manual_override": str(chosen)}
+
+
+class BudgetConfigBody(BaseModel):
+    limit_tokens: int = Field(gt=0)
+
+
+@app.get("/admin/budget/{event_id}")
+async def get_event_budget(event_id: str) -> dict[str, Any]:
+    """Xem trang thai ngan sach token theo su kien cho Ops (EV-165)."""
+    tracker: budget.EventTokenBudget | None = _state.get("budget")
+    if tracker is None:
+        if (redis := _state.get("redis")) is None:
+            raise HTTPException(status_code=503, detail="chua ket noi redis")
+        tracker = budget.EventTokenBudget(redis, default_limit=settings.default_event_token_budget)
+    st = await tracker.status(event_id)
+    return st.to_dict()
+
+
+@app.put("/admin/budget/{event_id}")
+async def set_event_budget(event_id: str, body: BudgetConfigBody) -> dict[str, Any]:
+    """Cau hinh han muc token cho mot su kien cu the (EV-165)."""
+    tracker: budget.EventTokenBudget | None = _state.get("budget")
+    if tracker is None:
+        if (redis := _state.get("redis")) is None:
+            raise HTTPException(status_code=503, detail="chua ket noi redis")
+        tracker = budget.EventTokenBudget(redis, default_limit=settings.default_event_token_budget)
+    await tracker.set_limit(event_id, body.limit_tokens)
+    st = await tracker.status(event_id)
+    return st.to_dict()
 
 
 def _signals_now() -> degradation.Signals:

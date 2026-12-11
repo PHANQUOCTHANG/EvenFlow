@@ -14,6 +14,7 @@ type TransitionStateUseCase interface {
 	Approve(ctx context.Context, eventID uuid.UUID, now time.Time) (*domain.Event, error)
 	Reject(ctx context.Context, eventID uuid.UUID) (*domain.Event, error)
 	Publish(ctx context.Context, eventID uuid.UUID, now time.Time) (*domain.Event, error)
+	CloseSale(ctx context.Context, eventID uuid.UUID, now time.Time, requestedBy string) (*domain.Event, error)
 	Cancel(ctx context.Context, eventID, organizerID uuid.UUID) (*domain.Event, error)
 }
 
@@ -103,6 +104,48 @@ func (uc *transitionStateUseCase) Publish(ctx context.Context, eventID uuid.UUID
 	}
 
 	if err := uc.repo.Update(ctx, evt); err != nil {
+		return nil, err
+	}
+
+	return evt, nil
+}
+
+// ReportRoutingKey khop binding exchange ai.direct -> ai.report.q (libs/go/mq.AITopology).
+const ReportRoutingKey = "report"
+
+// ReportJobMessage tao OutboxMessage day job sinh bao cao sau ban 6 phan sang RabbitMQ (EV-168).
+func ReportJobMessage(evt *domain.Event, now time.Time, jobID uuid.UUID, requestedBy string) port.OutboxMessage {
+	return port.OutboxMessage{
+		AggregateType: OutboxAggregateEvent,
+		AggregateID:   evt.ID,
+		RoutingKey:    ReportRoutingKey,
+		Payload: map[string]any{
+			"job_id":       jobID.String(),
+			"event_id":     evt.ID.String(),
+			"requested_by": requestedBy,
+			"enqueued_at":  float64(now.UnixNano()) / 1e9,
+		},
+	}
+}
+
+// CloseSale dong dot mo ban (ON_SALE / SOLD_OUT -> CLOSED) va ghi outbox job bao cao trong cung transaction (EV-168).
+func (uc *transitionStateUseCase) CloseSale(
+	ctx context.Context,
+	eventID uuid.UUID,
+	now time.Time,
+	requestedBy string,
+) (*domain.Event, error) {
+	evt, err := uc.repo.GetByID(ctx, eventID)
+	if err != nil {
+		return nil, err
+	}
+
+	if err := evt.CloseSale(); err != nil {
+		return nil, err
+	}
+
+	msg := ReportJobMessage(evt, now.UTC(), uuid.New(), requestedBy)
+	if err := uc.repo.UpdateWithOutbox(ctx, evt, msg); err != nil {
 		return nil, err
 	}
 

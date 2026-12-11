@@ -29,6 +29,13 @@ def test_FaqMatcher_Detect_Intents() -> None:
     assert matcher.detect("dùng 2 tài khoản mua được không") .name == "multiple_accounts"
     assert matcher.detect("chồng tôi mua thêm có bị sao ko") .name == "multiple_accounts"
 
+    # Expanded EV-160 intents
+    assert matcher.detect("nhận vé ở đâu vậy shop") .name == "ticket_delivery"
+    assert matcher.detect("vào cổng check in cần mang cccd không") .name == "checkin_guide"
+    assert matcher.detect("đổi tên vé sang bạn mình được ko") .name == "ticket_transfer"
+    assert matcher.detect("tôi không nhận được otp") .name == "otp_issue"
+    assert sum(len(i.patterns) for i in matcher._intents.values()) >= 60
+
     # Unrecognized question
     assert matcher.detect("thời tiết hôm nay thế nào") is None
 
