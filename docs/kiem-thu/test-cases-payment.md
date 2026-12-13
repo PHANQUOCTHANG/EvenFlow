@@ -1,14 +1,14 @@
-# Bảng test case — Thanh toán: khởi tạo, webhook, payment_inbox, đối soát đơn treo (EV-151)
+# Bảng test case — Thanh toán: khởi tạo, webhook, payment_inbox, đối soát đơn treo, hoàn tiền (EV-151, EV-154)
 
 | Mục | Giá trị |
 |---|---|
-| Chức năng | Khởi tạo thanh toán (HELD → PAYMENT_PENDING), nhận webhook/IPN từ cổng (sandbox, VNPay, MoMo), webhook lặp lại, webhook đến trước khi có đơn, job đối soát đơn treo quá 15 phút |
-| Jira | EV-151 — webhook exactly-once. Liên quan: EV-150 (adapter cổng), EV-152 (`payment_inbox` + replay), EV-153 (job đối soát) |
+| Chức năng | Khởi tạo thanh toán (HELD → PAYMENT_PENDING), nhận webhook/IPN từ cổng (sandbox, VNPay, MoMo), webhook lặp lại, webhook đến trước khi có đơn, job đối soát đơn treo quá 15 phút, hoàn tiền khi sự kiện bị huỷ |
+| Jira | EV-151 — webhook exactly-once. Liên quan: EV-150 (adapter cổng), EV-152 (`payment_inbox` + replay), EV-153 (job đối soát), EV-154 (hoàn tiền khi huỷ sự kiện) |
 | Service | `services/payment` (Go + Postgres) |
-| Phiên bản kiểm thử | `develop` @ `d0d8b45` |
+| Phiên bản kiểm thử | `develop` @ `d0d8b45` (TC-PM-01 → 15); `feature/EV-151-fix-payment-webhooks` @ `9d84202` (TC-PM-16 → 21) |
 | Ngày chạy | 2026-12-13 |
 | Mức kiểm thử | Tích hợp: use case, repository Postgres và adapter cổng thanh toán **thật** trên Postgres thật (testcontainers, đủ migration). Trước lần này repository Postgres của payment (~1.100 dòng) **chưa có test nào** chạy trên Postgres thật; unit test chỉ chạy trên repository giả trong bộ nhớ |
-| Kỹ thuật | Kiểm thử chuyển trạng thái (HELD → PAYMENT_PENDING → PAID / CANCELLED), kiểm thử đồng thời (20 webhook trùng; webhook đua với job đối soát, 20 vòng), kiểm thử dựa trên đặc tả của cổng (IPN VNPay / MoMo đúng bộ trường cổng thật gửi, ký bằng hàm ký của adapter), kiểm thử đột biến |
+| Kỹ thuật | Kiểm thử chuyển trạng thái (HELD → PAYMENT_PENDING → PAID / CANCELLED), kiểm thử đồng thời (20 webhook trùng; webhook đua với job đối soát, 20 vòng; 5 lần hoàn tiền chạy cùng lúc), kiểm thử dựa trên đặc tả của cổng (IPN VNPay / MoMo đúng bộ trường cổng thật gửi, ký bằng hàm ký của adapter), kiểm thử đột biến |
 
 > Định dạng tạm thời. Khi có mẫu của môn học, chuyển nội dung sang đúng mẫu (xem `README.md` §8).
 
@@ -24,6 +24,7 @@ Nguồn: `docs/01-nghiep-vu.md` §2.3.
 | BR-O6 | Webhook exactly-once: `payments (provider, provider_txn_id)` UNIQUE, webhook lặp lại là no-op. Webhook đến trước khi đơn tồn tại → lưu `payment_inbox`, replay sau |
 | BR-O7 | Trả kho idempotent |
 | Đối soát | Quá 15 phút không có webhook → hỏi cổng: đã thu tiền → PAID (tự chữa); chưa thu → CANCELLED, trả kho |
+| Hoàn tiền | `ISSUED --organizer huỷ sự kiện--> REFUNDING --> REFUNDED` (`01-nghiep-vu.md` §2.3). Mỗi đơn hoàn đúng một lần; chỉ ghi `REFUNDED` khi cổng đã hoàn |
 
 ## 2. Môi trường và cách chạy lại
 
@@ -35,7 +36,7 @@ Nguồn: `docs/01-nghiep-vu.md` §2.3.
 
 ```bash
 cd services/payment
-go test -tags integration -count=1 -v ./test/paymentflow/               # test mới
+go test -tags integration -count=1 -v ./test/paymentflow/               # test mới (TC-PM-01 → 21)
 go test -tags integration -count=5 -race ./test/paymentflow/            # độ ổn định
 go test ./... -count=1                                                  # unit
 ```
@@ -46,6 +47,11 @@ với secret test; IPN được dựng **đúng bộ trường cổng thật g�
 lặp lại nguyên văn chuỗi ta gửi đi, `vnp_TransactionNo` / `transId` là mã giao dịch do cổng cấp (khác mã ta
 lưu lúc khởi tạo). Webhook sandbox mang đúng `provider_txn_id` mà sandbox cấp lúc khởi tạo.
 
+Hoàn tiền (TC-PM-16 → 21, `test/paymentflow/refund_test.go`): đơn được đưa tới PAID bằng đúng luồng thật
+(khởi tạo + webhook / IPN), rồi `UPDATE events SET status = 'CANCELLED'` giống event service huỷ sự kiện. Vé
+ISSUED được tạo trực tiếp trong bảng `tickets`, giống ticketing phát vé. TC-PM-18 bọc sandbox bằng một cổng
+đếm số lần gọi `RefundPayment` và làm chậm mỗi lần 50 ms như cổng thật.
+
 ## 3. Tổng hợp kết quả
 
 | Lần chạy | Số ca | Đạt | Không đạt |
@@ -54,13 +60,21 @@ lưu lúc khởi tạo). Webhook sandbox mang đúng `provider_txn_id` mà sandb
 | Độ ổn định: `paymentflow` × 5 lần, bật `-race` | 65 | 50 | 15 (đều là 3 ca trên, fail **mọi** lần; không có data race) |
 | Sau bản sửa DEF-PM-01/02/03 (nhánh `feature/EV-151-fix-payment-webhooks`): TC-PM-01 → TC-PM-15 × 5 lần, bật `-race` | 75 | 75 | 0 |
 | Unit payment (`go test ./...`, tính cả test con) | 107 | 107 | 0 |
+| Hoàn tiền **mới** (TC-PM-16 → TC-PM-21, TC-PM-20 gồm 2 ca con vnpay / momo) | 6 | 2 | **4** (TC-PM-18, 19, 20, 21) |
+| Sau bản sửa DEF-PM-04 → 07: TC-PM-01 → TC-PM-21 × 5 lần, bật `-race` | 105 | 105 | 0 |
+| Unit payment sau bản sửa (`go test -race ./...`) | 108 | 108 | 0 |
 
 Kết luận: **10/13 test case đạt**. Phát hiện **3 lỗi sản phẩm**, trong đó 2 lỗi làm thanh toán qua VNPay / MoMo
 **không bao giờ được ghi nhận qua webhook**, và 1 lỗi cho khách **nhận vé không trả tiền** (§6).
 
+Hoàn tiền: **2/6 test case đạt**. Phát hiện **4 lỗi sản phẩm** (DEF-PM-04 → 07): hoàn tiền hai lần ở phía cổng
+khi chạy trùng, hoàn sạch một sự kiện **chưa** bị huỷ, ghi "đã hoàn" cho đơn VNPay / MoMo mà khách **chưa nhận
+lại đồng nào**, và đơn lỗi chặn mãi các đơn sau.
+
 ## 4. Bảng test case tổng hợp
 
-Test tự động có tiền tố `TestThanhToan_`, trong `services/payment/test/paymentflow/paymentflow_test.go`.
+Test tự động có tiền tố `TestThanhToan_`, trong `services/payment/test/paymentflow/paymentflow_test.go`;
+riêng TC-PM-16 → 21 có tiền tố `TestHoanTien_`, trong `refund_test.go` cùng thư mục.
 
 | ID | Tên test case | Quy tắc | Ưu tiên | Test tự động | Kết quả |
 |---|---|---|---|---|---|
@@ -79,6 +93,12 @@ Test tự động có tiền tố `TestThanhToan_`, trong `services/payment/test
 | TC-PM-13 | Khách mở trang VNPay / MoMo rồi bỏ đi: đối soát không được chuyển đơn sang PAID; huỷ đơn và trả kho | EV-153 | **Rất cao** | `DoiSoatKhongChoPaidKhiKhachBoDi` (vnpay, momo) | **Không đạt** → DEF-PM-03 |
 | TC-PM-14 | VNPay gửi lại cùng IPN: lần hai là no-op, một payment mang mã giao dịch của VNPay | BR-O6 | Cao | `IPNVNPayLapLaiChiGhiMotLan` | Thêm sau bản sửa — Đạt |
 | TC-PM-15 | IPN VNPay báo thất bại (khách huỷ, mã 24) → payment FAILED, đơn không PAID | EV-151 | Cao | `IPNVNPayThatBai` | Thêm sau bản sửa — Đạt |
+| TC-PM-16 | Sự kiện bị huỷ → mọi đơn PAID / ISSUED: đơn, payment, vé sang REFUNDED, 1 outbox `payment.refunded`; chạy lại là no-op | EV-154, BR-O7 | **Rất cao** | `SuKienHuyHoanMoiDonMotLan` | Đạt |
+| TC-PM-17 | Cổng từ chối hoàn một đơn → đơn đó ở REFUNDING, tiền chưa ghi là đã hoàn, có `refund_last_error`; đơn khác vẫn hoàn; cổng nhận lại thì chạy lại hoàn nốt | EV-154 | Cao | `CongTuChoiGiuRefundingRoiThuLai` | Đạt |
+| TC-PM-18 | 5 lần kích hoạt hoàn tiền chạy cùng lúc → mỗi đơn chỉ gọi cổng hoàn **một** lần | EV-154 | **Rất cao** | `ChayDongThoiKhongHoanHaiLan` | **Không đạt** → DEF-PM-04 |
+| TC-PM-19 | Sự kiện **chưa** huỷ (ON_SALE) → từ chối, không hoàn đơn nào | EV-154 | **Rất cao** | `KhongHoanSuKienChuaHuy` | **Không đạt** → DEF-PM-05 |
+| TC-PM-20 | Đơn trả qua VNPay / MoMo → chưa gọi API hoàn tiền thật thì không được ghi REFUNDED | EV-154 | **Rất cao** | `VNPayMoMoKhongGhiHoanKhiChuaGoiCong` (vnpay, momo) | **Không đạt** → DEF-PM-06 |
+| TC-PM-21 | Đơn bị cổng từ chối liên tục không chặn các đơn sau (lô 2, 2 đơn đầu luôn lỗi, chạy 3 lần → đơn thứ 3 được hoàn) | EV-154 | Cao | `DonLoiKhongChanDonSau` | **Không đạt** → DEF-PM-07 |
 
 ## 5. Chi tiết test case
 
@@ -214,6 +234,66 @@ Test tự động có tiền tố `TestThanhToan_`, trong `services/payment/test
 | Kết quả thực tế | Đơn thành `PAID` ở cả VNPay và MoMo |
 | Trạng thái | **Không đạt** → DEF-PM-03 |
 
+### TC-PM-16 — Hoàn tiền khi sự kiện bị huỷ
+
+| | |
+|---|---|
+| Tiền điều kiện | Sự kiện có 2 đơn đã thanh toán qua sandbox: đơn A 1 vé (PAID), đơn B 2 vé đã phát vé (ISSUED, 2 vé ISSUED). Sự kiện chuyển CANCELLED |
+| Bước | 1. Chạy hoàn tiền cho sự kiện<br>2. Chạy lại lần nữa |
+| Kết quả mong đợi | Lần 1: hoàn 2 đơn, tổng 1.500.000 đ; mỗi đơn REFUNDED, payment REFUNDED có `refund_txn_id`, mọi vé REFUNDED, đúng 1 outbox `payment.refunded`. Lần 2: không hoàn thêm, outbox vẫn 1 |
+| Kết quả thực tế | Như mong đợi |
+| Trạng thái | **Đạt** |
+
+### TC-PM-17 — Cổng từ chối hoàn, thử lại
+
+| | |
+|---|---|
+| Tiền điều kiện | Sự kiện đã huỷ, 2 đơn PAID qua sandbox; sandbox cấu hình từ chối hoàn đơn X |
+| Bước | 1. Chạy hoàn tiền<br>2. Cho sandbox chấp nhận đơn X, chạy lại |
+| Kết quả mong đợi | Lần 1: 1 hoàn, 1 lỗi; đơn X ở REFUNDING, payment vẫn SUCCEEDED, có `refund_last_error`, không có outbox. Lần 2: đơn X REFUNDED |
+| Kết quả thực tế | Như mong đợi |
+| Trạng thái | **Đạt** |
+
+### TC-PM-18 — Hai lần hoàn tiền chạy cùng lúc
+
+| | |
+|---|---|
+| Tiền điều kiện | Sự kiện đã huỷ, 2 đơn PAID; cổng đếm số lần gọi hoàn, mỗi lần mất 50 ms |
+| Bước | Kích hoạt hoàn tiền 5 lần cùng lúc (ops bấm lại, client HTTP tự retry khi hết thời gian chờ) |
+| Kết quả mong đợi | Mỗi đơn chỉ được yêu cầu cổng hoàn **1** lần; DB REFUNDED, 1 outbox |
+| Kết quả thực tế | DB đúng (REFUNDED, 1 outbox), nhưng cổng bị gọi hoàn **5 lần cho mỗi đơn** |
+| Trạng thái | **Không đạt** → DEF-PM-04 |
+
+### TC-PM-19 — Không hoàn tiền sự kiện chưa huỷ
+
+| | |
+|---|---|
+| Tiền điều kiện | Sự kiện ON_SALE, 1 đơn PAID |
+| Bước | Gọi hoàn tiền với id sự kiện đó |
+| Kết quả mong đợi | Bị từ chối (`ErrEventNotCancelled`, HTTP 409); đơn vẫn PAID, payment SUCCEEDED, không outbox |
+| Kết quả thực tế | Đơn bị hoàn: REFUNDED, payment REFUNDED, có outbox `payment.refunded` |
+| Trạng thái | **Không đạt** → DEF-PM-05 |
+
+### TC-PM-20 — Đơn VNPay / MoMo: không ghi "đã hoàn" khi chưa gọi cổng
+
+| | |
+|---|---|
+| Tiền điều kiện | Đơn 1 vé trả qua VNPay (ca con thứ hai: MoMo) bằng IPN đúng bộ trường cổng thật gửi; sự kiện huỷ |
+| Bước | Chạy hoàn tiền |
+| Kết quả mong đợi | Adapter chưa gọi API hoàn tiền thật nên đơn **không** được ghi REFUNDED: đơn REFUNDING, payment SUCCEEDED, không outbox, báo 1 đơn lỗi để ops xử lý |
+| Kết quả thực tế | Đơn REFUNDED, payment REFUNDED, outbox `payment.refunded` phát đi (khách sẽ nhận thông báo "đã hoàn tiền") |
+| Trạng thái | **Không đạt** → DEF-PM-06 |
+
+### TC-PM-21 — Đơn lỗi không chặn đơn sau
+
+| | |
+|---|---|
+| Tiền điều kiện | Sự kiện huỷ, 3 đơn PAID (tạo theo thứ tự 1, 2, 3); cổng luôn từ chối đơn 1 và 2 |
+| Bước | Chạy hoàn tiền 3 lần, lô 2 đơn/lần |
+| Kết quả mong đợi | Đơn 3 được hoàn (REFUNDED) |
+| Kết quả thực tế | Đơn 3 vẫn PAID: lần nào cũng chỉ lấy lại đúng 2 đơn lỗi |
+| Trạng thái | **Không đạt** → DEF-PM-07 |
+
 ## 6. Lỗi phát hiện
 
 ### DEF-PM-01 — IPN VNPay lấy mã đơn từ `vnp_OrderInfo`, là một câu mô tả chứ không phải mã đơn
@@ -261,6 +341,54 @@ Test tự động có tiền tố `TestThanhToan_`, trong `services/payment/test
 Kiểm lại: tạm bỏ phần sửa trong mã sản phẩm thì TC-PM-07, 08, 13, 14, 15 đều đỏ; áp lại thì cả 15 ca đạt 5/5
 lần (bật `-race`), unit payment đều đạt.
 
+### DEF-PM-04 — Hoàn tiền chạy trùng gọi cổng hoàn nhiều lần cho cùng một đơn
+
+| | |
+|---|---|
+| Mức độ | **Nghiêm trọng**: hoàn tiền nhiều lần (thất thoát) nếu cổng không tự chặn trùng |
+| Phát hiện bởi | TC-PM-18 |
+| Vị trí | `services/payment/internal/app/refund_event.go` + `MarkOrderRefundingTx` (repository) |
+| Thực tế | `MarkOrderRefundingTx` trả "được" cả khi đơn **đã** REFUNDING, nên mọi lần chạy đang song song đều đi tiếp và gọi `RefundPayment`. Chỉ bước ghi DB là idempotent (khoá `FOR UPDATE`, lần sau thấy REFUNDED) |
+| Vì sao chưa ai thấy | Unit test `ConcurrentRetry_Safe` đếm số đơn **ghi** REFUNDED (luôn 1), không đếm số lần gọi cổng |
+
+### DEF-PM-05 — Hoàn tiền không kiểm sự kiện đã bị huỷ
+
+| | |
+|---|---|
+| Mức độ | **Nghiêm trọng**: một lần gọi nhầm id (hoặc gọi trước khi event service huỷ xong) hoàn sạch một sự kiện đang bán |
+| Phát hiện bởi | TC-PM-19 |
+| Vị trí | `refund_event.go`, `Execute`: chỉ nhận `event_id`, không đọc trạng thái sự kiện |
+| Ghi chú | Endpoint `/v1/events/{id}/refund` và `/internal/events/{id}/refund` **không** đi qua gateway (không có route), nên chỉ dịch vụ nội bộ gọi được; lỗi vẫn là thiếu một hàng rào nghiệp vụ |
+
+### DEF-PM-06 — Hoàn tiền VNPay / MoMo bằng hàm giả luôn trả "đã hoàn": khách không nhận lại tiền
+
+| | |
+|---|---|
+| Mức độ | **Nghiêm trọng**: sự kiện bị huỷ, hệ thống ghi đơn REFUNDED và phát `payment.refunded` (khách được báo đã hoàn) trong khi **không có lệnh hoàn nào gửi tới cổng** |
+| Phát hiện bởi | TC-PM-20 |
+| Vị trí | `gateway/vnpay.go` và `gateway/momo.go`, `RefundPayment`: tính chữ ký rồi trả `StatusRefunded`, không gọi API |
+| Liên quan | Cùng loại với DEF-PM-03 (`QueryPayment` giả). `stripe.go` cũng giả như vậy, nhưng Stripe không bật trong luồng mua vé (§7) |
+
+### DEF-PM-07 — Đơn bị cổng từ chối liên tục chặn mãi các đơn sau
+
+| | |
+|---|---|
+| Mức độ | Trung bình: sự kiện có nhiều đơn lỗi hơn kích thước lô (mặc định 50) thì các đơn còn lại không bao giờ được hoàn, dù chạy lại bao nhiêu lần |
+| Phát hiện bởi | TC-PM-21 |
+| Vị trí | `repository.go`, `GetPaidOrdersByEvent`: `ORDER BY o.created_at` và giữ đơn REFUNDING trong danh sách, nên đơn lỗi cũ nhất luôn đứng đầu lô |
+
+### Bản sửa DEF-PM-04 → 07 (cùng nhánh)
+
+| Lỗi | Cách sửa |
+|---|---|
+| DEF-PM-04 | Thay `MarkOrderRefundingTx` bằng `ClaimOrderRefundTx`: trong một transaction khoá đơn `FOR UPDATE`, chuyển REFUNDING và đặt lease `refund_lease_until` (5 phút) lên payment SUCCEEDED. Lần chạy thấy lease còn hạn thì **bỏ qua**, không gọi cổng. Cổng từ chối thì `ProcessRefundFailedTx` trả lease để lần sau thử lại (TC-PM-17). Tiến trình chết giữa chừng thì lease tự hết hạn; `RefundID` cố định theo đơn (`ref-<order>`) để cổng chặn trùng |
+| DEF-PM-05 | Use case đọc `events.status`: không phải `CANCELLED` → `ErrEventNotCancelled` (HTTP 409); không tồn tại → `ErrEventNotFound` (404). Không đụng đơn nào |
+| DEF-PM-06 | Áp **cùng nguyên tắc đã chốt cho DEF-PM-03**: chưa tích hợp API hoàn tiền thật thì `RefundPayment` của VNPay / MoMo trả **thất bại**. Đơn ở REFUNDING kèm `refund_last_error`, kết quả báo đơn lỗi, ops hoàn tay rồi xử lý tiếp. Hai unit test `TestVNPayGateway_RefundPayment`, `TestMoMoGateway_RefundPayment` và hai unit test use case (`ScanEligibleOrders`, `Success_FullLifecycle`) khẳng định hành vi cũ nên được đổi. **Cần chủ dự án xác nhận** cách xử lý này |
+| DEF-PM-07 | `GetPaidOrdersByEvent` sắp theo lần thử hoàn gần nhất (`refund_attempt_at`), đơn chưa thử đứng trước, rồi mới `created_at`: đơn lỗi xoay vòng xuống cuối lô |
+
+Kiểm lại: trước bản sửa TC-PM-18, 19, 20, 21 đỏ (kết quả thực tế ở §5); sau bản sửa cả 21 ca đạt 5/5 lần
+(bật `-race`), unit payment 108/108 (thêm `TestRefundCancelledEvent_RejectsEventNotCancelled`).
+
 ### Lỗi của chính bộ test (đã sửa)
 
 Bản đầu của TC-PM-06/07/08 dùng mã giao dịch của cổng **cố định** (`14000007`, …). Postgres dùng chung cả
@@ -272,8 +400,10 @@ liệu test. Đã đổi sang mã sinh mới mỗi lần (`gwTxn`).
 
 | Tình huống | Ghi chú |
 |---|---|
-| Luồng hoàn tiền khi sự kiện bị huỷ (EV-154) | `RefundPayment` của VNPay / MoMo cũng nên rà như DEF-PM-03 |
-| Stripe | Adapter có, nhưng không bật trong luồng mua vé hiện tại |
+| Tích hợp API hoàn tiền / tra cứu thật của VNPay, MoMo | Hiện cả hai trả "thất bại" có chủ đích (DEF-PM-03, DEF-PM-06); khi tích hợp phải viết lại TC-PM-13, TC-PM-20 |
+| Stripe | Adapter có, nhưng không bật trong luồng mua vé hiện tại. `QueryPayment` và `RefundPayment` của Stripe cũng là hàm giả luôn trả "thành công" như DEF-PM-03 / 06: phải sửa trước khi bật |
+| Hoàn tiền khi đơn có nhiều payment | `ProcessRefundSuccessTx` cập nhật **mọi** payment của đơn sang REFUNDED (`WHERE order_id = …`), kể cả lần thử FAILED trước đó. Luồng hiện tại không tạo được đơn như vậy (khởi tạo lại trả payment cũ) nên chưa có ca kiểm |
+| Endpoint hoàn tiền qua HTTP | Ở đây gọi thẳng use case; mã 404 / 409 mới thêm có unit test `TestHandler_RefundEvent_Errors` |
 | Chống replay theo cửa sổ thời gian của webhook | Đã có unit test `process_webhook_test.go` |
 | Gọi qua HTTP (`/webhooks/{provider}`, mã trả về cho cổng) | Ở đây gọi thẳng use case; mã HTTP đã có unit test `handler_test.go` |
 | Webhook thành công cho đơn đã `CANCELLED` (khách bị trừ tiền nhưng đơn đã huỷ) | Hệ thống giữ đơn `CANCELLED` (đúng, TC-PM-10), nhưng **không** ghi nhận khoản tiền để hoàn lại. Cần nghiệp vụ chốt quy trình |
