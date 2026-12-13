@@ -7,5 +7,10 @@
  *
  * Mac dinh "" = URL tuong doi tren chinh origin cua web — chi dung cho test/dev. */
 export function apiBase(): string {
+  // Phia server (SSR/ISR trong container web), "localhost" la chinh container web chu khong phai
+  // gateway. API_INTERNAL_BASE doc luc CHAY (khong inline) de tro toi gateway qua mang noi bo.
+  if (typeof window === "undefined" && process.env.API_INTERNAL_BASE) {
+    return process.env.API_INTERNAL_BASE;
+  }
   return process.env.NEXT_PUBLIC_API_BASE ?? "";
 }

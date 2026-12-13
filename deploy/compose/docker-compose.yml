@@ -377,6 +377,10 @@ services:
       # va nguoi doc se di tim loi o backend.
       args:
         NEXT_PUBLIC_API_BASE: "http://localhost:8080"
+    # NEXT_PUBLIC_API_BASE la URL cho TRINH DUYET. Code chay phia server (trang /events ISR)
+    # o trong container, noi localhost:8080 khong co gi -> phai goi gateway qua mang compose.
+    environment:
+      API_INTERNAL_BASE: "http://gateway:8080"
     ports: ["3000:3000"]
     # Goi /api/healthz (liveness) chu khong phai /api/readyz: compose coi
     # unhealthy la trang thai cua container, con readyz la trang thai "co nen

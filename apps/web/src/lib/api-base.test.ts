@@ -15,6 +15,25 @@ async function loadApiBase() {
 }
 
 describe("apiBase (EV-198, B2)", () => {
+  it("phía server ưu tiên API_INTERNAL_BASE (container web không gọi được localhost:8080)", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE", "http://localhost:8080");
+    vi.stubEnv("API_INTERNAL_BASE", "http://gateway:8080");
+    vi.stubGlobal("window", undefined);
+    try {
+      const apiBase = await loadApiBase();
+      expect(apiBase()).toBe("http://gateway:8080");
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("trình duyệt bỏ qua API_INTERNAL_BASE", async () => {
+    vi.stubEnv("NEXT_PUBLIC_API_BASE", "http://localhost:8080");
+    vi.stubEnv("API_INTERNAL_BASE", "http://gateway:8080");
+    const apiBase = await loadApiBase();
+    expect(apiBase()).toBe("http://localhost:8080");
+  });
+
   beforeEach(() => {
     vi.unstubAllEnvs();
   });
