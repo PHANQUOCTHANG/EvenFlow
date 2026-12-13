@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/eventflow/eventflow/services/payment/internal/domain"
+	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5"
 	"github.com/jackc/pgx/v5/pgxpool"
 )
@@ -317,46 +318,9 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		rawBytes = []byte("{}")
 	}
 
-	paymentID := params.PaymentID
-	if paymentID == "" {
-		if existingPaymentID != "" {
-			paymentID = existingPaymentID
-		}
-	}
-
-	upsertPaymentQuery := `
-		INSERT INTO payments (id, order_id, provider, provider_txn_id, amount_cents, status, raw_payload, created_at)
-		VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, 'SUCCEEDED', $6, now())
-		ON CONFLICT (provider, provider_txn_id)
-		DO UPDATE SET status = 'SUCCEEDED', raw_payload = EXCLUDED.raw_payload
-		RETURNING id;
-	`
-	var finalPaymentID string
-	err = tx.QueryRow(ctx, upsertPaymentQuery,
-		paymentID,
-		orderID,
-		string(params.Provider),
-		params.ProviderTxnID,
-		totalCents,
-		rawBytes,
-	).Scan(&finalPaymentID)
+	finalPaymentID, err := savePayment(ctx, tx, domain.StatusSucceeded, params, orderID, totalCents, rawBytes)
 	if err != nil {
-		// Neu co ban ghi payments theo order_id ma chua gan provider_txn_id
-		updateExistingPaymentQuery := `
-			UPDATE payments
-			SET status = 'SUCCEEDED', provider_txn_id = $1, raw_payload = $2
-			WHERE order_id = $3 AND provider = $4
-			RETURNING id;
-		`
-		uErr := tx.QueryRow(ctx, updateExistingPaymentQuery,
-			params.ProviderTxnID,
-			rawBytes,
-			orderID,
-			string(params.Provider),
-		).Scan(&finalPaymentID)
-		if uErr != nil {
-			return domain.WebhookProcessResult{}, fmt.Errorf("upsert ban ghi payments that bai: %w", err)
-		}
+		return domain.WebhookProcessResult{}, err
 	}
 
 	// 5. Ghi su kien outbox_events order.paid
@@ -416,31 +380,9 @@ func (r *Repository) ProcessPaymentFailedTx(ctx context.Context, params domain.P
 		rawBytes = []byte("{}")
 	}
 
-	query := `
-		INSERT INTO payments (id, order_id, provider, provider_txn_id, amount_cents, status, raw_payload, created_at)
-		VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, 'FAILED', $6, now())
-		ON CONFLICT (provider, provider_txn_id)
-		DO UPDATE SET status = 'FAILED', raw_payload = EXCLUDED.raw_payload
-		RETURNING id;
-	`
-	var paymentID string
-	err = tx.QueryRow(ctx, query,
-		params.PaymentID,
-		params.OrderID,
-		string(params.Provider),
-		params.ProviderTxnID,
-		params.AmountCents,
-		rawBytes,
-	).Scan(&paymentID)
+	paymentID, err := savePayment(ctx, tx, domain.StatusFailed, params, params.OrderID, params.AmountCents, rawBytes)
 	if err != nil {
-		// Thu cap nhat neu da ton tai theo order_id
-		updateQuery := `
-			UPDATE payments
-			SET status = 'FAILED', provider_txn_id = $1, raw_payload = $2
-			WHERE order_id = $3 AND provider = $4
-			RETURNING id;
-		`
-		_ = tx.QueryRow(ctx, updateQuery, params.ProviderTxnID, rawBytes, params.OrderID, string(params.Provider)).Scan(&paymentID)
+		return domain.WebhookProcessResult{}, err
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -456,6 +398,56 @@ func (r *Repository) ProcessPaymentFailedTx(ctx context.Context, params domain.P
 		Status:        domain.StatusFailed,
 		Message:       "da ghi nhan thanh toan that bai",
 	}, nil
+}
+
+// savePayment ghi ket qua webhook vao payments trong tx, tra ve id cua ban ghi.
+//
+// Luc khoi tao, payment duoc luu voi id = payment_id va provider_txn_id do ta tu dat (vnp_<id>,
+// momo_<id>). IPN that mang ma giao dich cua CONG (vnp_TransactionNo, transId), khac ma do. Vi vay neu
+// webhook mang payment_id khop mot payment cua dung don va dung cong thi CAP NHAT chinh ban ghi do,
+// ke ca provider_txn_id (de webhook lap lai sau do bi bat o buoc kiem exactly-once). Chi khi khong co
+// ban ghi nao moi chen moi, voi id do Postgres sinh.
+//
+// Ban cu chen voi id = payment_id va ON CONFLICT (provider, provider_txn_id): trung khoa chinh, va nhanh
+// UPDATE du phong phia sau khong bao gio chay duoc vi Postgres da huy ca transaction (DEF-PM-02).
+func savePayment(ctx context.Context, tx pgx.Tx, status domain.PaymentStatus, params domain.ProcessWebhookParams,
+	orderID string, amountCents int64, rawBytes []byte) (string, error) {
+	var id string
+	if validUUID(params.PaymentID) && validUUID(orderID) {
+		err := tx.QueryRow(ctx, `
+			UPDATE payments
+			   SET status = $1, provider_txn_id = $2, raw_payload = $3
+			 WHERE id = $4::uuid AND order_id = $5::uuid AND provider = $6
+			   -- IPN that bai den muon khong duoc ha payment da SUCCEEDED / REFUNDED.
+			   AND ($1 <> 'FAILED' OR status IN ('PENDING', 'FAILED'))
+			RETURNING id;`,
+			string(status), params.ProviderTxnID, rawBytes, params.PaymentID, orderID, string(params.Provider),
+		).Scan(&id)
+		if err == nil {
+			return id, nil
+		}
+		if !errors.Is(err, pgx.ErrNoRows) {
+			return "", fmt.Errorf("cap nhat ban ghi payments theo payment_id that bai: %w", err)
+		}
+	}
+
+	err := tx.QueryRow(ctx, `
+		INSERT INTO payments (order_id, provider, provider_txn_id, amount_cents, status, raw_payload, created_at)
+		VALUES ($1, $2, $3, $4, $5, $6, now())
+		ON CONFLICT (provider, provider_txn_id)
+		DO UPDATE SET status = EXCLUDED.status, raw_payload = EXCLUDED.raw_payload
+		RETURNING id;`,
+		orderID, string(params.Provider), params.ProviderTxnID, amountCents, string(status), rawBytes,
+	).Scan(&id)
+	if err != nil {
+		return "", fmt.Errorf("ghi ban ghi payments that bai: %w", err)
+	}
+	return id, nil
+}
+
+func validUUID(s string) bool {
+	_, err := uuid.Parse(s)
+	return err == nil
 }
 
 // SavePaymentInbox luu webhook vao bang payment_inbox khi don chua ton tai (BR-O6).

@@ -143,10 +143,9 @@ func (v *VNPayGateway) VerifyCallback(ctx context.Context, params map[string]str
 		amountCents = rawAmount / 100
 	}
 
+	// VNPay khong tra ma don. KHONG doc vnp_OrderInfo: do la cau mo ta ta gui di ("Thanh toan don hang
+	// ... su kien ..."), khong phai ma don (DEF-PM-01). Use case tra don theo payment_id (vnp_TxnRef).
 	orderID := params["order_id"]
-	if orderID == "" {
-		orderID = params["vnp_OrderInfo"]
-	}
 
 	paymentID := params["payment_id"]
 	if paymentID == "" {

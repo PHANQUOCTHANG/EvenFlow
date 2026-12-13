@@ -361,7 +361,7 @@ func TestThanhToan_ChuKySaiBiTuChoi(t *testing.T) {
 	e := setup(t)
 	o := e.newOrder(t, 1)
 	pay := e.initiate(t, o, domain.ProviderVNPay)
-	ipn := vnpayIPN(t, pay, price, "14000006")
+	ipn := vnpayIPN(t, pay, price, gwTxn("14000006"))
 	ipn["vnp_Amount"] = "100" // sua so tien sau khi ky
 
 	if _, err := e.webhook(domain.ProviderVNPay, ipn); err == nil {
@@ -378,7 +378,7 @@ func TestThanhToan_IPNVNPayThanhCong(t *testing.T) {
 	o := e.newOrder(t, 2)
 	pay := e.initiate(t, o, domain.ProviderVNPay)
 
-	res, err := e.webhook(domain.ProviderVNPay, vnpayIPN(t, pay, int64(price*2), "14000007"))
+	res, err := e.webhook(domain.ProviderVNPay, vnpayIPN(t, pay, int64(price*2), gwTxn("14000007")))
 	if err != nil {
 		t.Fatalf("IPN VNPay hop le bi loi: %v (order_id use case doc duoc: %q)", err, res.OrderID)
 	}
@@ -391,7 +391,7 @@ func TestThanhToan_IPNMoMoThanhCong(t *testing.T) {
 	o := e.newOrder(t, 1)
 	pay := e.initiate(t, o, domain.ProviderMoMo)
 
-	if _, err := e.webhook(domain.ProviderMoMo, momoIPN(o, pay, price, "4100000008")); err != nil {
+	if _, err := e.webhook(domain.ProviderMoMo, momoIPN(o, pay, price, gwTxn("4100000008"))); err != nil {
 		t.Fatalf("IPN MoMo hop le bi loi: %v", err)
 	}
 	e.requirePaid(t, o.ID)
@@ -554,4 +554,77 @@ func TestThanhToan_DoiSoatKhongChoPaidKhiKhachBoDi(t *testing.T) {
 			}
 		})
 	}
+}
+
+// resignVNPay ky lai IPN VNPay sau khi doi truong.
+func resignVNPay(p map[string]string) map[string]string {
+	v := url.Values{}
+	for k, val := range p {
+		if k != "vnp_SecureHash" {
+			v.Set(k, val)
+		}
+	}
+	p["vnp_SecureHash"] = gw.ComputeHmacSHA512(vnpSecret, gw.BuildVNPaySignData(v))
+	return p
+}
+
+// TC-PM-14 (BR-O6): VNPay gui lai cung IPN (VNPay thu lai khi khong nhan duoc phan hoi) -> lan hai la
+// no-op; chi mot payment, mang ma giao dich cua VNPay. IPN that bai den sau khong ha payment da thanh cong.
+func TestThanhToan_IPNVNPayLapLaiChiGhiMotLan(t *testing.T) {
+	e := setup(t)
+	o := e.newOrder(t, 1)
+	pay := e.initiate(t, o, domain.ProviderVNPay)
+	txn := gwTxn("14000014")
+	ipn := vnpayIPN(t, pay, price, txn)
+
+	if _, err := e.webhook(domain.ProviderVNPay, ipn); err != nil {
+		t.Fatal(err)
+	}
+	res, err := e.webhook(domain.ProviderVNPay, ipn)
+	if err != nil || !res.AlreadyDone {
+		t.Fatalf("IPN lan hai: already=%v err=%v", res.AlreadyDone, err)
+	}
+	e.requirePaid(t, o.ID)
+	if got := e.str(t, `SELECT string_agg(id::text || '/' || provider_txn_id, ',') FROM payments WHERE order_id = $1`, o.ID); got != pay.PaymentID+"/"+txn {
+		t.Fatalf("payments cua don = %s, muon %s/%s", got, pay.PaymentID, txn)
+	}
+
+	// IPN that bai (ma giao dich khac) den sau khong duoc ha payment da SUCCEEDED, don van PAID.
+	late := vnpayIPN(t, pay, price, gwTxn("14000114"))
+	late["vnp_ResponseCode"] = "24"
+	if _, err := e.webhook(domain.ProviderVNPay, resignVNPay(late)); err != nil {
+		t.Fatalf("IPN that bai den muon: %v", err)
+	}
+	e.requirePaid(t, o.ID)
+	if s := e.str(t, `SELECT status FROM payments WHERE id = $1`, pay.PaymentID); s != "SUCCEEDED" {
+		t.Fatalf("payment da thanh toan bi doi thanh %s", s)
+	}
+}
+
+// TC-PM-15: IPN VNPay bao that bai (khach huy o trang VNPay, vnp_ResponseCode = 24) -> payment FAILED,
+// don khong thanh PAID.
+func TestThanhToan_IPNVNPayThatBai(t *testing.T) {
+	e := setup(t)
+	o := e.newOrder(t, 1)
+	pay := e.initiate(t, o, domain.ProviderVNPay)
+	ipn := vnpayIPN(t, pay, price, gwTxn("14000015"))
+	ipn["vnp_ResponseCode"] = "24"
+	ipn["vnp_TransactionStatus"] = "02"
+
+	if _, err := e.webhook(domain.ProviderVNPay, resignVNPay(ipn)); err != nil {
+		t.Fatalf("IPN that bai: %v", err)
+	}
+	if s := e.status(t, o.ID); s != "PAYMENT_PENDING" {
+		t.Fatalf("trang thai don = %s, muon PAYMENT_PENDING", s)
+	}
+	if got := e.str(t, `SELECT string_agg(status, ',') FROM payments WHERE order_id = $1`, o.ID); got != "FAILED" {
+		t.Fatalf("payments cua don = %s, muon dung mot FAILED", got)
+	}
+}
+
+// gwTxn tao ma giao dich cua cong, duy nhat moi lan chay: Postgres dung chung ca tien trinh, nen chay lap
+// (-count=N) voi ma co dinh se va UNIQUE (provider, provider_txn_id) cua lan truoc. Cong that khong cap
+// trung ma.
+func gwTxn(prefix string) string {
+	return prefix + strconv.FormatInt(time.Now().UnixNano()%1_000_000_000, 10)
 }

@@ -135,9 +135,7 @@ func (uc *ProcessWebhookUseCase) Execute(ctx context.Context, in ProcessWebhookI
 	if orderID == "" && in.Params["orderId"] != "" {
 		orderID = in.Params["orderId"]
 	}
-	if orderID == "" && in.Params["vnp_OrderInfo"] != "" {
-		orderID = in.Params["vnp_OrderInfo"]
-	}
+	// Khong lay vnp_OrderInfo lam ma don: do la cau mo ta, khong phai ma don (DEF-PM-01).
 	if orderID == "" {
 		return domain.WebhookProcessResult{}, fmt.Errorf("%w: thieu order_id trong du lieu webhook", domain.ErrInvalidInput)
 	}
