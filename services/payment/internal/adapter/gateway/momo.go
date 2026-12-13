@@ -193,16 +193,14 @@ func (m *MoMoGateway) QueryPayment(ctx context.Context, req domain.PaymentQueryR
 		return domain.PaymentQueryResult{}, fmt.Errorf("%w: thieu order_id hoac provider_txn_id de tra cuu momo", domain.ErrInvalidInput)
 	}
 
+	// Chua tich hop API tra cuu that cua MoMo (/query) (DEF-PM-03). Ban cu luon tra "da thu tien", nen job doi
+	// soat chuyen moi don treo -- ke ca khach bo trang thanh toan -- sang PAID va phat ve mien phi. Den day
+	// la da qua 15 phut khong co IPN thanh cong (IPN that ve trong vai giay den vai phut), nen bao THAT BAI:
+	// doi soat huy don, tra kho va khach giu ghe lai duoc. IPN den sau khi huy khong hoi sinh don.
 	return domain.PaymentQueryResult{
 		ProviderTxnID: req.ProviderTxnID,
-		Status:        domain.StatusSucceeded,
-		Message:       "momo query transaction thanh cong",
-		RawResponse: map[string]any{
-			"resultCode": 0,
-			"orderId":    req.OrderID,
-			"transId":    req.ProviderTxnID,
-			"message":    "Thành công.",
-		},
+		Status:        domain.StatusFailed,
+		Message:       "momo: chua tich hop /query, khong co IPN thanh cong trong 15 phut -> coi la chua thu tien",
 	}, nil
 }
 

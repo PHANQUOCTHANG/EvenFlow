@@ -160,8 +160,10 @@ func TestVNPayGateway_QueryPayment(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if res.Status != domain.StatusSucceeded {
-		t.Errorf("expected StatusSucceeded, got %s", res.Status)
+	// DEF-PM-03: chua tich hop API tra cuu that, khong duoc bao "da thu tien" -- neu khong job doi soat
+	// chuyen don cua khach bo trang thanh toan sang PAID.
+	if res.Status != domain.StatusFailed {
+		t.Errorf("expected StatusFailed, got %s", res.Status)
 	}
 
 	// Invalid empty query

@@ -539,7 +539,8 @@ func TestThanhToan_WebhookDuaVoiDoiSoat(t *testing.T) {
 }
 
 // TC-PM-13: khach mo trang VNPay / MoMo roi bo di (khong tra tien, khong co IPN). Qua 15 phut, doi soat
-// hoi cong; chua xac minh duoc la da thu tien thi KHONG duoc chuyen don sang PAID (se phat ve mien phi).
+// hoi cong; chua xac minh duoc la da thu tien thi KHONG duoc chuyen don sang PAID (se phat ve mien phi),
+// ma huy don va tra kho de khach giu ghe lai duoc (chot sau DEF-PM-03).
 func TestThanhToan_DoiSoatKhongChoPaidKhiKhachBoDi(t *testing.T) {
 	for _, method := range []domain.Provider{domain.ProviderVNPay, domain.ProviderMoMo} {
 		t.Run(string(method), func(t *testing.T) {
@@ -548,9 +549,14 @@ func TestThanhToan_DoiSoatKhongChoPaidKhiKhachBoDi(t *testing.T) {
 			e.initiate(t, o, method)
 			e.staleBy(t, o.ID, 16*time.Minute)
 
+			before := e.available(t, o.TicketTypeID)
+
 			e.reconcile(t)
-			if s := e.status(t, o.ID); s == "PAID" {
-				t.Fatalf("khach chua tra tien nhung don thanh PAID sau doi soat (%s)", method)
+			if s := e.status(t, o.ID); s != "CANCELLED" {
+				t.Fatalf("khach chua tra tien, don sau doi soat = %s, muon CANCELLED (%s)", s, method)
+			}
+			if got := e.available(t, o.TicketTypeID); got != before+2 {
+				t.Fatalf("ton kho = %d, muon %d (tra 2 ve)", got, before+2)
 			}
 		})
 	}

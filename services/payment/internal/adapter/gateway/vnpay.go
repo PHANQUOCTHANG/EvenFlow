@@ -201,15 +201,14 @@ func (v *VNPayGateway) QueryPayment(ctx context.Context, req domain.PaymentQuery
 		return domain.PaymentQueryResult{}, fmt.Errorf("%w: thieu order_id hoac provider_txn_id de tra cuu vnpay", domain.ErrInvalidInput)
 	}
 
+	// Chua tich hop API tra cuu that cua VNPay (QueryDR) (DEF-PM-03). Ban cu luon tra "da thu tien", nen job doi
+	// soat chuyen moi don treo -- ke ca khach bo trang thanh toan -- sang PAID va phat ve mien phi. Den day
+	// la da qua 15 phut khong co IPN thanh cong (IPN that ve trong vai giay den vai phut), nen bao THAT BAI:
+	// doi soat huy don, tra kho va khach giu ghe lai duoc. IPN den sau khi huy khong hoi sinh don.
 	return domain.PaymentQueryResult{
 		ProviderTxnID: req.ProviderTxnID,
-		Status:        domain.StatusSucceeded,
-		Message:       "vnpay querydr tra cuu thanh cong",
-		RawResponse: map[string]any{
-			"vnp_ResponseCode":      "00",
-			"vnp_TransactionStatus": "00",
-			"vnp_TxnRef":            req.OrderID,
-		},
+		Status:        domain.StatusFailed,
+		Message:       "vnpay: chua tich hop QueryDR, khong co IPN thanh cong trong 15 phut -> coi la chua thu tien",
 	}, nil
 }
 
