@@ -53,6 +53,7 @@ là identity `00000000-0000-4000-8000-00000000950N` và đã được phòng ch�
 | Lần chạy | Số ca | Đạt | Không đạt |
 |---|---|---|---|
 | Tích hợp **mới** `order_lifecycle_test.go` (TC-OL-01 → TC-OL-10) | 10 | 9 | **1** (TC-OL-09, lỗi DEF-OL-01) |
+| Sau bản sửa DEF-OL-01 (nhánh `feature/EV-133-fix-ticket-qr-expiry`): test mới + `TestOrderAPI_*` × 3 lần, bật `-race` | 51 | 51 | 0 |
 | Độ ổn định: test mới + `TestOrderAPI_*` × 5 lần, bật `-race` | 85 | 80 | 5 (đều là TC-OL-09, fail **mọi** lần; không có data race) |
 | Unit ticketing (`go test ./...`) | 276 | 276 | 0 |
 | Toàn bộ tích hợp ticketing (`-tags integration ./...`) | 351 | 349 | 2: TC-OL-09 và `TestNoOversell_UnderExtremeConcurrency` (do môi trường, xem §7) |
@@ -169,7 +170,7 @@ Tên test tự động đều có tiền tố `TestVongDoiDon_`, trong `services
 | Kết quả mong đợi | `exp` bằng 0 (không giới hạn) hoặc không sớm hơn giờ bắt đầu sự kiện. Check-in thành công |
 | Kết quả thực tế | `exp` = **10:28:56**, tức đúng 10 phút sau lúc giữ ghế, trong khi sự kiện bắt đầu 2027-01-12. Check-in bị từ chối: `valid=false`, "ma QR da het han su dung" (`ErrTicketExpired`) |
 | Trạng thái | **Không đạt** → DEF-OL-01 |
-| Ghi chú | Fail 5/5 lần lặp, giống hệt nhau |
+| Ghi chú | Fail 5/5 lần lặp, giống hệt nhau. Sau bản sửa DEF-OL-01: đạt 3/3 lần |
 
 ### TC-OL-10 — Idempotency-Key khi giữ ghế
 
@@ -195,8 +196,9 @@ Tên test tự động đều có tiền tố `TestVongDoiDon_`, trong `services
 | Thực tế | `ErrTicketExpired` — "ma QR da het han su dung" |
 | Nguyên nhân | `orders.expires_at` là **hạn giữ ghế** (BR-O2: T + 10 phút, ghi ở `PersistHold`). Không service nào cập nhật cột này khi đơn sang `PAID` / `ISSUED` (đã rà mọi câu `UPDATE orders` của ticketing và payment). Khi phát vé, hạn đó bị chép nguyên vào claim `exp` của QR, và `QREngine.Verify` từ chối mọi lần quét sau T + 10 phút |
 | Vì sao unit test không thấy | `issue_tickets_test.go` dùng repository giả, `ExpiresAt` là giá trị tuỳ ý; không test nào nối "giữ ghế thật → phát vé → quét ở thời điểm khác" |
-| Đề xuất sửa | Không lấy hạn hold làm hạn vé. Hoặc để `exp = 0` (chống dùng lại đã có trạng thái `CHECKED_IN` và `jti` trong DB), hoặc lấy theo giờ của sự kiện (`events.starts_at` cộng một khoảng cho phép). Cần chốt với nghiệp vụ |
-| Trạng thái | **Mở**, chưa sửa. TC-OL-09 là test hồi quy cho lỗi này |
+| Cách sửa | Đã chốt phương án A: QR **không đặt hạn** (`exp = 0`). Chống dùng lại vé dựa vào trạng thái vé trong DB: check-in đổi `ISSUED → CHECKED_IN` đúng một lần theo `jti` (BR-O8). Ba chỗ dựng claims được gom vào hàm `ticketClaims` để không đường ký nào lệch nhau |
+| Kiểm lại | Unit test mới `issue_tickets_qr_expiry_test.go` phủ cả ba đường ký QR (phát mới, đơn đã `ISSUED`, thua cuộc đua trong transaction): đỏ trên code cũ, xanh sau khi sửa. TC-OL-09 đạt 3/3 lần; unit ticketing và các test tích hợp vòng đời đơn đều đạt |
+| Trạng thái | **Đã sửa** trên nhánh `feature/EV-133-fix-ticket-qr-expiry`, chờ merge. TC-OL-09 là test hồi quy cho lỗi này |
 
 ## 7. Ghi chú môi trường
 
