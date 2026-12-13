@@ -52,6 +52,7 @@ lưu lúc khởi tạo). Webhook sandbox mang đúng `provider_txn_id` mà sandb
 |---|---|---|---|
 | Tích hợp **mới** `test/paymentflow` (TC-PM-01 → TC-PM-13) | 13 | 10 | **3** (TC-PM-07, 08, 13) |
 | Độ ổn định: `paymentflow` × 5 lần, bật `-race` | 65 | 50 | 15 (đều là 3 ca trên, fail **mọi** lần; không có data race) |
+| Sau bản sửa DEF-PM-01/02/03 (nhánh `feature/EV-151-fix-payment-webhooks`): TC-PM-01 → TC-PM-15 × 5 lần, bật `-race` | 75 | 75 | 0 |
 | Unit payment (`go test ./...`, tính cả test con) | 107 | 107 | 0 |
 
 Kết luận: **10/13 test case đạt**. Phát hiện **3 lỗi sản phẩm**, trong đó 2 lỗi làm thanh toán qua VNPay / MoMo
@@ -75,7 +76,9 @@ Test tự động có tiền tố `TestThanhToan_`, trong `services/payment/test
 | TC-PM-10 | Đơn treo > 15 phút, cổng báo chưa thu → CANCELLED, trả kho một lần; đơn mới không bị đụng; webhook muộn không hồi sinh đơn | EV-153, BR-O7 | Cao | `DoiSoatHuyDonTreoTraKhoMotLan` | Đạt |
 | TC-PM-11 | Đơn treo, cổng báo đã thu → tự chữa thành PAID, không trả kho | EV-153 | Cao | `DoiSoatTuChuaThanhPaid` | Đạt |
 | TC-PM-12 | Webhook thành công đua với job đối soát huỷ (20 vòng): không bao giờ "PAID mà kho đã trả" | BR-O1, BR-O7 | Cao | `WebhookDuaVoiDoiSoat` | Đạt |
-| TC-PM-13 | Khách mở trang VNPay / MoMo rồi bỏ đi: đối soát không được chuyển đơn sang PAID | EV-153 | **Rất cao** | `DoiSoatKhongChoPaidKhiKhachBoDi` (vnpay, momo) | **Không đạt** → DEF-PM-03 |
+| TC-PM-13 | Khách mở trang VNPay / MoMo rồi bỏ đi: đối soát không được chuyển đơn sang PAID; huỷ đơn và trả kho | EV-153 | **Rất cao** | `DoiSoatKhongChoPaidKhiKhachBoDi` (vnpay, momo) | **Không đạt** → DEF-PM-03 |
+| TC-PM-14 | VNPay gửi lại cùng IPN: lần hai là no-op, một payment mang mã giao dịch của VNPay | BR-O6 | Cao | `IPNVNPayLapLaiChiGhiMotLan` | Thêm sau bản sửa — Đạt |
+| TC-PM-15 | IPN VNPay báo thất bại (khách huỷ, mã 24) → payment FAILED, đơn không PAID | EV-151 | Cao | `IPNVNPayThatBai` | Thêm sau bản sửa — Đạt |
 
 ## 5. Chi tiết test case
 
@@ -207,7 +210,7 @@ Test tự động có tiền tố `TestThanhToan_`, trong `services/payment/test
 |---|---|
 | Tiền điều kiện | Đơn 2 vé đã khởi tạo thanh toán VNPay (và MoMo); khách không trả tiền, cổng không gửi IPN; đơn treo 16 phút |
 | Bước | Chạy job đối soát |
-| Kết quả mong đợi | Đơn **không** thành `PAID` (chưa xác minh được tiền) |
+| Kết quả mong đợi | Đơn **không** thành `PAID` (chưa xác minh được tiền). Sau khi chốt cách sửa DEF-PM-03: đơn `CANCELLED`, tồn kho tăng đúng 2 |
 | Kết quả thực tế | Đơn thành `PAID` ở cả VNPay và MoMo |
 | Trạng thái | **Không đạt** → DEF-PM-03 |
 
@@ -247,7 +250,23 @@ Test tự động có tiền tố `TestThanhToan_`, trong `services/payment/test
 | Liên quan | Lỗi này cũng "che" DEF-PM-01 / 02: khách trả tiền thật qua VNPay / MoMo vẫn nhận được vé sau ~15 phút, nhưng chỉ vì **mọi** đơn VNPay / MoMo treo đều bị coi là đã trả |
 | Đề xuất sửa | Chưa có tích hợp API tra cứu thật (QueryDR của VNPay, `/query` của MoMo) thì `QueryPayment` phải trả **lỗi** (job đối soát hiện coi lỗi là "bỏ qua, thử lại sau") chứ không trả "thành công". Khi tích hợp thật, phải tra cứu bằng mã ta gửi đi (`vnp_TxnRef`, `orderId`/`requestId`) |
 
-Ba lỗi đều **mở**, chưa sửa. TC-PM-07, 08, 13 là test hồi quy tương ứng.
+### Bản sửa (nhánh `feature/EV-151-fix-payment-webhooks`)
+
+| Lỗi | Cách sửa |
+|---|---|
+| DEF-PM-01 | Adapter VNPay và use case webhook không còn đọc `vnp_OrderInfo` làm mã đơn; use case tra đơn theo `payment_id` (`vnp_TxnRef`) |
+| DEF-PM-02 | Hàm `savePayment` dùng chung cho nhánh thành công và thất bại: webhook mang `payment_id` khớp payment của đúng đơn, đúng cổng thì **cập nhật** bản ghi đó (kể cả `provider_txn_id` = mã của cổng); không có thì chèn mới với id do Postgres sinh. Bỏ nhánh "UPDATE sau khi INSERT lỗi" vốn không chạy được. Nhánh thất bại có cùng lỗi trùng khoá nên được sửa cùng (TC-PM-15). IPN thất bại đến muộn không được hạ payment đã SUCCEEDED / REFUNDED (TC-PM-14; bỏ điều kiện này thì test đỏ) |
+| DEF-PM-03 | Đã chốt với chủ dự án: chưa tích hợp API tra cứu thật thì `QueryPayment` của VNPay / MoMo trả **thất bại**. Đến lúc job hỏi là đã quá 15 phút không có IPN thành công, nên đơn bị huỷ và trả kho, khách giữ ghế lại được. Rủi ro còn lại: IPN thành công về **sau** khi huỷ thì đơn vẫn huỷ (đúng, ghế đã trả) nhưng khách đã mất tiền; chưa có quy trình ghi nhận để hoàn (xem §7). Hai unit test `TestVNPayGateway_QueryPayment`, `TestMoMoGateway_QueryPayment` khẳng định hành vi cũ ("thành công") nên được đổi theo yêu cầu mới |
+
+Kiểm lại: tạm bỏ phần sửa trong mã sản phẩm thì TC-PM-07, 08, 13, 14, 15 đều đỏ; áp lại thì cả 15 ca đạt 5/5
+lần (bật `-race`), unit payment đều đạt.
+
+### Lỗi của chính bộ test (đã sửa)
+
+Bản đầu của TC-PM-06/07/08 dùng mã giao dịch của cổng **cố định** (`14000007`, …). Postgres dùng chung cả
+tiến trình, nên khi chạy lặp (`-count=5`), từ lần thứ hai mã đó đã thuộc đơn của lần trước và vấp
+`UNIQUE (provider, provider_txn_id)`: test chỉ đạt lần đầu. Cổng thật không cấp trùng mã, nên đây là lỗi dữ
+liệu test. Đã đổi sang mã sinh mới mỗi lần (`gwTxn`).
 
 ## 7. Chưa kiểm trong lần này
 
