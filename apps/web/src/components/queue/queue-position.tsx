@@ -13,6 +13,18 @@ export interface QueuePositionProps {
   className?: string;
 }
 
+/** ProgressRing tự ẩn khi thiếu dữ liệu; kiểm tra trước để không chừa chỗ trống cho nó. */
+function hasProgress(rank: number | null, initialRank: number | null): boolean {
+  return (
+    typeof initialRank === "number" &&
+    Number.isInteger(initialRank) &&
+    initialRank > 0 &&
+    typeof rank === "number" &&
+    Number.isInteger(rank) &&
+    rank >= 0
+  );
+}
+
 /** Component hiển thị thứ hạng, ETA và tiến trình người dùng trong hàng đợi (EV-182 / AC-5).
  *
  * Tuân thủ triệt để:
@@ -30,12 +42,12 @@ export function QueuePosition({
     return (
       <div
         className={cn(
-          "flex flex-col items-center justify-center p-lg rounded-container border border-border bg-surface text-center gap-sm",
+          "flex flex-col items-center justify-center gap-sm rounded-panel border border-border bg-surface p-lg text-center",
           className
         )}
       >
-        <span className="text-display-xs text-primary font-bold">Phòng chờ chung</span>
-        <p className="text-body-md text-fg-muted max-w-md">
+        <span className="text-headline-md text-primary">Phòng chờ chung</span>
+        <p className="max-w-md text-body-md text-fg-muted">
           Bạn chưa có số thứ tự. Khi đến giờ mở bán, hệ thống sẽ xáo trộn ngẫu nhiên để đảm bảo công bằng.
         </p>
       </div>
@@ -43,33 +55,35 @@ export function QueuePosition({
   }
 
   const showRank = state === "QUEUED" && rank !== null;
+  const showRing = state === "QUEUED" && hasProgress(rank, initialRank);
   const validEta = typeof etaSeconds === "number" && etaSeconds >= 0 ? etaSeconds : null;
 
   return (
     <div
       className={cn(
-        "flex flex-col sm:flex-row items-center justify-around gap-lg p-lg rounded-container border border-border bg-surface shadow-card",
+        "flex flex-col items-center gap-lg rounded-panel border border-border bg-surface p-lg shadow-card",
+        showRing ? "sm:flex-row sm:justify-center sm:gap-xl" : "justify-center text-center",
         className
       )}
     >
-      {/* Vòng tiến trình */}
-      <div className="flex flex-col items-center gap-xs">
-        <ProgressRing rank={rank} initialRank={initialRank} size={130} />
-      </div>
+      {showRing ? <ProgressRing rank={rank} initialRank={initialRank} size={130} /> : null}
 
       {/* Thông số vị trí và ETA */}
-      <div className="flex flex-col items-center sm:items-start text-center sm:text-left gap-sm">
+      <div
+        className={cn(
+          "flex flex-col items-center gap-sm text-center",
+          showRing && "sm:items-start sm:text-left"
+        )}
+      >
         {showRank ? (
           <div>
-            <span className="text-label-md text-fg-muted block">Số thứ tự của bạn</span>
-            <span className="text-numeric-metric font-extrabold text-primary tabular-nums">
-              {rank}
-            </span>
+            <span className="block text-label-md text-fg-muted">Số thứ tự của bạn</span>
+            <span className="text-numeric-metric text-primary tabular-nums">{rank}</span>
           </div>
         ) : (
           <div>
-            <span className="text-label-md text-fg-muted block">Trạng thái</span>
-            <span className="text-headline-md font-bold text-fg">
+            <span className="block text-label-md text-fg-muted">Trạng thái</span>
+            <span className="text-headline-md text-fg">
               {state === "ADMITTED" ? "Đã tới lượt bạn" : "Đang cập nhật vị trí..."}
             </span>
           </div>
