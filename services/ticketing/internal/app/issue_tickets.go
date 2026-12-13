@@ -78,6 +78,25 @@ func (uc *IssueTicketsUseCase) WithClock(clock func() time.Time) *IssueTicketsUs
 	return uc
 }
 
+// ticketClaims dung noi dung QR cua mot ve. Moi duong ky QR (phat moi, phat lai, thua cuoc dua) deu di
+// qua day de khong duong nao lech nhau.
+//
+// KHONG dat ExpiresAt (exp = 0, khong gioi han). order.ExpiresAt la han GIU GHE (BR-O2, gio giu + 10
+// phut) chu khong phai han vao cua: dung no lam exp thi moi ve bi cong soat tu choi tu phut thu 10 sau
+// khi giu ghe, tuc la khong ve nao vao duoc ngay su kien (DEF-OL-01, TC-OL-09). Chong dung lai ve da co
+// trang thai ve trong DB: check-in doi ISSUED -> CHECKED_IN dung mot lan theo jti (BR-O8).
+func ticketClaims(order port.OrderIssuanceInfo, ticketID, ticketTypeID, jti string, issuedAt time.Time) authx.TicketClaims {
+	return authx.TicketClaims{
+		TicketID:     ticketID,
+		OrderID:      order.OrderID,
+		EventID:      order.EventID,
+		TicketTypeID: ticketTypeID,
+		IdentityID:   order.IdentityID,
+		JTI:          jti,
+		IssuedAt:     issuedAt.Unix(),
+	}
+}
+
 // Execute thuc thi quy trinh phat hanh ve:
 // 1. Kiem tra don hang ton tai va co trang thai PAID (hoac ISSUED).
 // 2. Tinh toan so luong ve can tao tu tung order_items.
@@ -104,18 +123,7 @@ func (uc *IssueTicketsUseCase) Execute(ctx context.Context, in port.IssueTickets
 			resTickets := make([]domain.TicketWithQR, 0, len(existingTickets))
 			for _, t := range existingTickets {
 				// Tai tao QR payload bang cach ky lai claims
-				claims := authx.TicketClaims{
-					TicketID:     t.ID,
-					OrderID:      t.OrderID,
-					EventID:      order.EventID,
-					TicketTypeID: t.TicketTypeID,
-					IdentityID:   order.IdentityID,
-					JTI:          t.JTI,
-					IssuedAt:     t.CreatedAt.Unix(),
-				}
-				if !order.ExpiresAt.IsZero() {
-					claims.ExpiresAt = order.ExpiresAt.Unix()
-				}
+				claims := ticketClaims(order, t.ID, t.TicketTypeID, t.JTI, t.CreatedAt)
 				qrPayload, _, _ := uc.signer.Sign(claims)
 				resTickets = append(resTickets, domain.TicketWithQR{
 					Ticket:    t,
@@ -160,18 +168,7 @@ func (uc *IssueTicketsUseCase) Execute(ctx context.Context, in port.IssueTickets
 			ticketID := uuid.New().String()
 			jti := domain.NewJTI()
 
-			claims := authx.TicketClaims{
-				TicketID:     ticketID,
-				OrderID:      order.OrderID,
-				EventID:      order.EventID,
-				TicketTypeID: item.TicketTypeID,
-				IdentityID:   order.IdentityID,
-				JTI:          jti,
-				IssuedAt:     now.Unix(),
-			}
-			if !order.ExpiresAt.IsZero() {
-				claims.ExpiresAt = order.ExpiresAt.Unix()
-			}
+			claims := ticketClaims(order, ticketID, item.TicketTypeID, jti, now)
 
 			qrPayload, signature, signErr := uc.signer.Sign(claims)
 			if signErr != nil {
@@ -220,18 +217,7 @@ func (uc *IssueTicketsUseCase) Execute(ctx context.Context, in port.IssueTickets
 		if gErr == nil && len(existing) > 0 {
 			resTickets = make([]domain.TicketWithQR, 0, len(existing))
 			for _, t := range existing {
-				claims := authx.TicketClaims{
-					TicketID:     t.ID,
-					OrderID:      t.OrderID,
-					EventID:      order.EventID,
-					TicketTypeID: t.TicketTypeID,
-					IdentityID:   order.IdentityID,
-					JTI:          t.JTI,
-					IssuedAt:     t.CreatedAt.Unix(),
-				}
-				if !order.ExpiresAt.IsZero() {
-					claims.ExpiresAt = order.ExpiresAt.Unix()
-				}
+				claims := ticketClaims(order, t.ID, t.TicketTypeID, t.JTI, t.CreatedAt)
 				qrPayload, _, _ := uc.signer.Sign(claims)
 				resTickets = append(resTickets, domain.TicketWithQR{
 					Ticket:    t,
