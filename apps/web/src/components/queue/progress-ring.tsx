@@ -86,7 +86,7 @@ export function ProgressRing({
       </svg>
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         <span className="text-headline-sm font-bold text-fg tabular-nums">{percent}%</span>
-        <span className="text-body-xs text-fg-muted">tiến trình</span>
+        <span className="text-label-sm text-fg-muted">tiến trình</span>
       </div>
     </div>
   );

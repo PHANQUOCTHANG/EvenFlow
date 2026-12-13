@@ -58,6 +58,9 @@ class SystemTools:
     Tro ly AI khong duoc phep thay doi trang thai he thong -- khong huy don,
     khong giu ve, khong dieu chinh hang cho. Quyen ghi khong nam o day de
     mot cu prompt injection thanh cong cung khong lam duoc gi nguy hiem.
+
+    Duong dan phai khop bang route cua gateway (services/gateway/internal/proxy/routes.go):
+    event-service nam duoi /api/v1/events/{id}; queue va availability van o /v1.
     """
 
     def __init__(self, base_url: str, client: httpx.AsyncClient | None = None) -> None:

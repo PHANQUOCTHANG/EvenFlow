@@ -36,6 +36,11 @@ jobs:
       # bao mat -> tro ly AI -> het ve. Mat ~2 phut vi cho gio mo ban.
       - name: make demo
         run: make demo
+      # Khong chay Playwright (tests/e2e) o day: bo spec do gia lap backend (page.route + stub-api.mjs
+      # chiem :8080) va can su kien mau trong fixtures/events.json luc SSR, ma web cua compose SSR qua
+      # gateway that (API_INTERNAL_BASE) -> trung cong 8080 va 404 su kien mau. Bo spec gia lap da chay
+      # moi PR o e2e-web.yml; luong that qua gateway duoc kiem boi make smoke + make demo phia tren.
+      # Buoc nay chi xac nhan container web len duoc tren stack that.
       - name: cho web san sang
         run: |
           for _ in $(seq 1 30); do
@@ -43,17 +48,6 @@ jobs:
             sleep 2
           done
           echo "web khong san sang sau 60s"; exit 1
-      - uses: actions/setup-node@v4
-        with:
-          node-version: "22"
-          # tests/e2e chua co package-lock.json nen khong bat cache npm o day
-      - name: cai playwright
-        working-directory: tests/e2e
-        run: |
-          npm install
-          npm run install-browsers
-      - name: make test-e2e
-        run: make test-e2e
       - name: log service khi fail
         if: failure()
         run: docker compose -f deploy/compose/docker-compose.yml logs --tail=200

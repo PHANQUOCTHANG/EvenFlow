@@ -140,7 +140,7 @@ export function WaitingRoom({
   // Loading ban đầu lúc gọi join
   if (isJoining) {
     return (
-      <div className={cn("flex flex-col items-center justify-center p-2xl gap-md", className)}>
+      <div className={cn("flex flex-col items-center justify-center p-xl gap-md", className)}>
         <Spinner size="lg" />
         <p className="text-body-lg text-fg font-medium">Đang đăng ký vào phòng chờ...</p>
       </div>
@@ -153,7 +153,7 @@ export function WaitingRoom({
       <div
         role="alert"
         className={cn(
-          "flex flex-col items-center justify-center p-xl gap-md rounded-container border border-danger bg-danger-soft text-center",
+          "flex flex-col items-center justify-center p-xl gap-md rounded-panel border border-danger bg-danger-soft text-center",
           className
         )}
       >
@@ -174,7 +174,7 @@ export function WaitingRoom({
       <div
         role="alert"
         className={cn(
-          "flex flex-col items-center justify-center p-xl gap-md rounded-container border border-danger bg-danger-soft text-center",
+          "flex flex-col items-center justify-center p-xl gap-md rounded-panel border border-danger bg-danger-soft text-center",
           className
         )}
       >
@@ -219,7 +219,7 @@ export function WaitingRoom({
       <div
         role="alert"
         className={cn(
-          "flex flex-col items-center justify-center p-xl gap-md rounded-container border border-danger bg-danger-soft text-center",
+          "flex flex-col items-center justify-center p-xl gap-md rounded-panel border border-danger bg-danger-soft text-center",
           className
         )}
       >
@@ -246,7 +246,7 @@ export function WaitingRoom({
       <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-md border-b border-border pb-md">
         <div>
           <span className="text-label-md text-fg-muted block">Phòng chờ trực tuyến</span>
-          <h1 className="text-heading-xl font-bold text-fg">
+          <h1 className="text-headline-lg text-fg">
             {eventTitle || "Sự kiện EvenFlow"}
           </h1>
         </div>
@@ -300,6 +300,22 @@ export function WaitingRoom({
         {state === "SOLD_OUT" ? (
           // BR-Q6: hết vé hẳn thì không còn vị trí để hiển thị; dùng nội dung chuẩn của panel trạng thái.
           <QueueStatusPanel state="SOLD_OUT" connectionState={connection} offsetMs={offsetMs} />
+        ) : state === "EXPIRED" || state === "DROPPED" || state === "UNKNOWN" || state === "RECONNECTING" ? (
+          // Các trạng thái không còn vị trí để hiển thị: dùng thông điệp chuẩn, không giả "đang cập nhật".
+          <div className="flex flex-col items-center gap-md">
+            <QueueStatusPanel state={state} connectionState={connection} offsetMs={offsetMs} className="w-full" />
+            {state !== "RECONNECTING" ? (
+              <Button
+                variant="secondary"
+                onClick={() => {
+                  clearQueueToken(eventId);
+                  window.location.reload();
+                }}
+              >
+                Xếp hàng lại
+              </Button>
+            ) : null}
+          </div>
         ) : (
           <QueuePosition
             state={state}
