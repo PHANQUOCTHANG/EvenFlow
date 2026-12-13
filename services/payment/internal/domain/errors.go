@@ -55,6 +55,12 @@ var (
 	// ErrRefundFailed tra ve khi giao dich hoan tien qua cong thanh toan that bai.
 	ErrRefundFailed = errors.New("hoàn tiền qua cổng thanh toán thất bại")
 
+	// ErrEventNotFound tra ve khi ma su kien khong ton tai.
+	ErrEventNotFound = errors.New("không tìm thấy sự kiện")
+
+	// ErrEventNotCancelled tra ve khi yeu cau hoan tien cho su kien chua bi huy (DEF-PM-05).
+	ErrEventNotCancelled = errors.New("sự kiện chưa bị hủy, không hoàn tiền")
+
 	// ErrAlreadyRefunded tra ve khi don hang da duoc hoan tien truoc do.
 	ErrAlreadyRefunded = errors.New("đơn hàng đã được hoàn tiền trước đó")
 )

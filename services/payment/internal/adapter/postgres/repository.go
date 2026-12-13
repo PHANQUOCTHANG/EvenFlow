@@ -861,7 +861,7 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 		FROM orders o
 		LEFT JOIN payments p ON p.order_id = o.id AND p.status IN ('SUCCEEDED', 'REFUNDED')
 		WHERE o.event_id = $1::uuid AND o.status IN ('PAID', 'ISSUED', 'REFUNDING')
-		ORDER BY o.created_at ASC
+		ORDER BY (p.raw_payload->>'refund_attempt_at')::timestamptz ASC NULLS FIRST, o.created_at ASC
 		LIMIT $2;
 	`
 
@@ -913,36 +913,83 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 	return results, nil
 }
 
-// MarkOrderRefundingTx cap nhat trang thai don hang sang REFUNDING trong transaction rieng biet (Quy tac bat bien 1).
-func (r *Repository) MarkOrderRefundingTx(ctx context.Context, orderID string) error {
-	query := `
-		UPDATE orders
-		SET status = 'REFUNDING', updated_at = now()
-		WHERE id = $1::uuid AND status IN ('PAID', 'ISSUED');
-	`
-	cmdTag, err := r.pool.Exec(ctx, query, orderID)
+// GetEventStatus tra ve trang thai cua su kien.
+func (r *Repository) GetEventStatus(ctx context.Context, eventID string) (string, error) {
+	var status string
+	err := r.pool.QueryRow(ctx, `SELECT status FROM events WHERE id = $1::uuid`, eventID).Scan(&status)
 	if err != nil {
-		return fmt.Errorf("cap nhat don hang sang REFUNDING that bai: %w", err)
+		if errors.Is(err, pgx.ErrNoRows) {
+			return "", domain.ErrEventNotFound
+		}
+		return "", fmt.Errorf("doc trang thai su kien that bai: %w", err)
 	}
-	if cmdTag.RowsAffected() == 0 {
-		// Kiem tra xem don co ton tai hoac da o REFUNDED chua
-		var status string
-		err := r.pool.QueryRow(ctx, "SELECT status FROM orders WHERE id = $1::uuid", orderID).Scan(&status)
-		if err != nil {
-			if errors.Is(err, pgx.ErrNoRows) {
-				return domain.ErrOrderNotFound
-			}
-			return fmt.Errorf("kiem tra trang thai don hang that bai: %w", err)
-		}
-		if status == "REFUNDED" {
-			return nil // Da duoc hoan tien truoc do
-		}
-		if status == "REFUNDING" {
-			return nil // Dang o trang thai REFUNDING
-		}
-		return domain.ErrOrderNotRefundable
+	return status, nil
+}
+
+// ClaimOrderRefundTx chuyen don sang REFUNDING va dat lease hoan tien (refund_lease_until) tren payment
+// SUCCEEDED trong mot transaction. Khoa don bang FOR UPDATE nen hai lan chay cung luc chi mot lan nhan
+// duoc lease; lan con lai nhan claimed = false va khong goi cong (DEF-PM-04).
+func (r *Repository) ClaimOrderRefundTx(ctx context.Context, orderID string, lease time.Duration) (bool, error) {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return false, fmt.Errorf("khoi tao transaction claim hoan tien that bai: %w", err)
 	}
-	return nil
+	defer func() {
+		_ = tx.Rollback(ctx)
+	}()
+
+	var status string
+	if err := tx.QueryRow(ctx, `SELECT status FROM orders WHERE id = $1::uuid FOR UPDATE`, orderID).Scan(&status); err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return false, domain.ErrOrderNotFound
+		}
+		return false, fmt.Errorf("khoa don hang de claim hoan tien that bai: %w", err)
+	}
+	switch status {
+	case "REFUNDED":
+		return false, nil
+	case "PAID", "ISSUED", "REFUNDING":
+	default:
+		return false, domain.ErrOrderNotRefundable
+	}
+
+	var (
+		succeeded int
+		leased    bool
+	)
+	if err := tx.QueryRow(ctx, `
+		SELECT count(*)::int,
+		       COALESCE(bool_or((raw_payload->>'refund_lease_until')::timestamptz > now()), false)
+		FROM payments
+		WHERE order_id = $1::uuid AND status = 'SUCCEEDED';
+	`, orderID).Scan(&succeeded, &leased); err != nil {
+		return false, fmt.Errorf("doc payment de claim hoan tien that bai: %w", err)
+	}
+	if succeeded == 0 {
+		return false, fmt.Errorf("%w: don khong co payment SUCCEEDED", domain.ErrOrderNotRefundable)
+	}
+	if leased {
+		return false, nil // lan chay khac dang hoan don nay
+	}
+
+	if _, err := tx.Exec(ctx, `
+		UPDATE payments
+		SET raw_payload = COALESCE(raw_payload, '{}'::jsonb) || jsonb_build_object(
+		    'refund_lease_until', (now() + make_interval(secs => $2))::text)
+		WHERE order_id = $1::uuid AND status = 'SUCCEEDED';
+	`, orderID, lease.Seconds()); err != nil {
+		return false, fmt.Errorf("dat lease hoan tien that bai: %w", err)
+	}
+	if _, err := tx.Exec(ctx, `
+		UPDATE orders SET status = 'REFUNDING', updated_at = now()
+		WHERE id = $1::uuid AND status <> 'REFUNDING';
+	`, orderID); err != nil {
+		return false, fmt.Errorf("cap nhat don hang sang REFUNDING that bai: %w", err)
+	}
+	if err := tx.Commit(ctx); err != nil {
+		return false, fmt.Errorf("commit claim hoan tien that bai: %w", err)
+	}
+	return true, nil
 }
 
 // ProcessRefundSuccessTx cap nhat trang thai orders -> REFUNDED, payments -> REFUNDED, tickets -> REFUNDED
@@ -1073,11 +1120,11 @@ func (r *Repository) ProcessRefundSuccessTx(ctx context.Context, params domain.P
 	}, nil
 }
 
-// ProcessRefundFailedTx ghi nhan trang thai hoan tien that bai hoac can retry vao payments table.
+// ProcessRefundFailedTx ghi nhan lan hoan tien that bai vao payments va tra lease de lan chay sau thu lai.
 func (r *Repository) ProcessRefundFailedTx(ctx context.Context, orderID string, paymentID string, reason string) error {
 	query := `
 		UPDATE payments
-		SET raw_payload = COALESCE(raw_payload, '{}'::jsonb) || jsonb_build_object(
+		SET raw_payload = (COALESCE(raw_payload, '{}'::jsonb) - 'refund_lease_until') || jsonb_build_object(
 		    'refund_last_error', $2::text,
 		    'refund_attempt_at', now()::text
 		)

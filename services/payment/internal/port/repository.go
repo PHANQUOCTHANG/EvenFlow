@@ -54,18 +54,27 @@ type PaymentRepository interface {
 	// ProcessOrderCancellationTx huy don hang treo, giai phong kho ve va ban ghi payment trong CUNG MOT TRANSACTION (Quy tac bat bien 1, BR-O7).
 	ProcessOrderCancellationTx(ctx context.Context, params domain.CancelOrderParams) (domain.CancelOrderResult, error)
 
+	// GetEventStatus tra ve trang thai cua su kien, domain.ErrEventNotFound neu khong ton tai.
+	GetEventStatus(ctx context.Context, eventID string) (string, error)
+
 	// GetPaidOrdersByEvent lay danh sach cac don hang o trang thai PAID, ISSUED hoac REFUNDING cua mot su kien de hoan tien (EV-154 / EVF-74).
+	// Don chua tung thu hoan dung truoc, roi den don co lan thu hoan cu nhat: don bi cong tu choi lien tuc
+	// khong chiem het lo va chan cac don sau (DEF-PM-07).
 	GetPaidOrdersByEvent(ctx context.Context, eventID string, limit int) ([]domain.RefundOrderInfo, error)
 
-	// MarkOrderRefundingTx cap nhat trang thai don hang sang REFUNDING trong transaction rieng biet (Quy tac bat bien 1).
-	MarkOrderRefundingTx(ctx context.Context, orderID string) error
+	// ClaimOrderRefundTx chuyen don sang REFUNDING va giu quyen hoan tien don trong thoi gian lease. Chi lan
+	// chay nhan claimed = true moi duoc goi cong hoan tien: hai lan chay cung luc khong hoan hai lan
+	// (DEF-PM-04). Lease het han (tien trinh chet giua chung) thi lan chay sau nhan lai duoc.
+	// ProcessRefundFailedTx tra lease.
+	ClaimOrderRefundTx(ctx context.Context, orderID string, lease time.Duration) (claimed bool, err error)
 
 	// ProcessRefundSuccessTx cap nhat trang thai orders -> REFUNDED, payments -> REFUNDED, tickets -> REFUNDED
 	// va ghi nhan outbox_events 'payment.refunded' trong CUNG MOT TRANSACTION (Quy tac bat bien 1, BR-O4).
 	// Neu don da o trang thai REFUNDED truoc do, ham tra ve AlreadyDone = true ma khong gay loi (Idempotent / BR-O7).
 	ProcessRefundSuccessTx(ctx context.Context, params domain.ProcessRefundParams) (domain.ProcessRefundResult, error)
 
-	// ProcessRefundFailedTx ghi nhan trang thai hoan tien that bai hoac can retry.
+	// ProcessRefundFailedTx ghi nhan trang thai hoan tien that bai (refund_last_error, refund_attempt_at) va
+	// tra lease de lan chay sau thu lai.
 	ProcessRefundFailedTx(ctx context.Context, orderID string, paymentID string, reason string) error
 }
 

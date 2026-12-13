@@ -140,8 +140,12 @@ func (m *memoryRepo) GetPaidOrdersByEvent(_ context.Context, eventID string, lim
 	return nil, nil
 }
 
-func (m *memoryRepo) MarkOrderRefundingTx(_ context.Context, orderID string) error {
-	return nil
+func (m *memoryRepo) GetEventStatus(_ context.Context, eventID string) (string, error) {
+	return "CANCELLED", nil
+}
+
+func (m *memoryRepo) ClaimOrderRefundTx(_ context.Context, orderID string, lease time.Duration) (bool, error) {
+	return true, nil
 }
 
 func (m *memoryRepo) ProcessRefundSuccessTx(_ context.Context, params domain.ProcessRefundParams) (domain.ProcessRefundResult, error) {

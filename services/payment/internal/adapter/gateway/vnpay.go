@@ -227,38 +227,13 @@ func (v *VNPayGateway) RefundPayment(ctx context.Context, req domain.PaymentRefu
 		return domain.PaymentRefundResult{}, fmt.Errorf("%w: thieu order_id de hoan tien vnpay", domain.ErrInvalidInput)
 	}
 
-	requestId := fmt.Sprintf("vnp_req_%d", time.Now().UnixNano())
-	createDate := time.Now().Format("20060102150405")
-	refundTxnID := fmt.Sprintf("vnp_ref_%s_%d", req.OrderID, time.Now().UnixNano()%1000000)
-
-	// Xay dung du lieu goi API refund cua VNPay
-	signData := fmt.Sprintf("%s|%s|%s|%s|%s|%s|%s|%s|%s",
-		requestId,
-		"2.1.0",
-		"refund",
-		v.cfg.TmnCode,
-		"02", // Hoan toan phan
-		req.OrderID,
-		strconv.FormatInt(req.AmountCents, 10),
-		req.ProviderTxnID,
-		createDate,
-	)
-	secureHash := ComputeHmacSHA512(v.cfg.HashSecret, signData)
-
+	// Chua tich hop API hoan tien that (DEF-PM-06). Ban cu khong goi cong ma van tra "hoan tien thanh cong",
+	// nen don bi ghi REFUNDED, phat payment.refunded, trong khi khach chua nhan lai dong nao. Bao THAT BAI:
+	// don o lai REFUNDING kem refund_last_error de ops xu ly; khong bao gio ghi la da hoan khi chua hoan.
 	return domain.PaymentRefundResult{
-		RefundTxnID: refundTxnID,
-		Status:      domain.StatusRefunded,
+		Status:      domain.StatusFailed,
 		AmountCents: req.AmountCents,
-		Message:     "vnpay hoan tien thanh cong",
-		RawResponse: map[string]any{
-			"vnp_ResponseCode": "00",
-			"vnp_Message":      "Hoàn tiền thành công",
-			"vnp_RequestId":    requestId,
-			"vnp_SecureHash":   secureHash,
-			"vnp_TxnRef":       req.OrderID,
-			"vnp_Amount":       req.AmountCents,
-			"vnp_RefundTxnID":  refundTxnID,
-		},
+		Message:     "vnpay: chua tich hop API hoan tien (merchant_webapi refund), chua hoan tien -- ops hoan tay roi chay lai",
 	}, nil
 }
 

@@ -15,6 +15,7 @@ import (
 type MemoryRepository struct {
 	mu          sync.RWMutex
 	orders      map[string]domain.OrderView
+	events      map[string]string
 	payments    map[string]domain.Payment
 	outbox      []map[string]any
 	inbox       map[int64]domain.PaymentInboxItem
@@ -25,6 +26,7 @@ type MemoryRepository struct {
 func NewMemoryRepository() *MemoryRepository {
 	return &MemoryRepository{
 		orders:   make(map[string]domain.OrderView),
+		events:   make(map[string]string),
 		payments: make(map[string]domain.Payment),
 		outbox:   make([]map[string]any, 0),
 		inbox:    make(map[int64]domain.PaymentInboxItem),
@@ -50,6 +52,24 @@ func (m *MemoryRepository) SeedOrder(order domain.OrderView) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.orders[order.ID] = order
+}
+
+// SeedEvent dat trang thai cho su kien (vi du CANCELLED truoc khi hoan tien).
+func (m *MemoryRepository) SeedEvent(eventID, status string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.events[eventID] = status
+}
+
+// GetEventStatus tra ve trang thai su kien da seed.
+func (m *MemoryRepository) GetEventStatus(_ context.Context, eventID string) (string, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	status, ok := m.events[eventID]
+	if !ok {
+		return "", domain.ErrEventNotFound
+	}
+	return status, nil
 }
 
 func (m *MemoryRepository) SeedPayment(payment domain.Payment) {
@@ -553,7 +573,25 @@ func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID strin
 		}
 	}
 
-	sort.Slice(results, func(i, j int) bool {
+	// Giong Postgres: don chua thu hoan truoc, roi lan thu hoan cu nhat, roi created_at (DEF-PM-07).
+	attempt := func(r domain.RefundOrderInfo) (time.Time, bool) {
+		p, ok := m.payments[r.PaymentID]
+		if !ok || p.RawPayload == nil {
+			return time.Time{}, false
+		}
+		s, _ := p.RawPayload["refund_attempt_at"].(string)
+		at, err := time.Parse(time.RFC3339Nano, s)
+		return at, err == nil
+	}
+	sort.SliceStable(results, func(i, j int) bool {
+		ai, okI := attempt(results[i])
+		aj, okJ := attempt(results[j])
+		if okI != okJ {
+			return !okI
+		}
+		if okI && !ai.Equal(aj) {
+			return ai.Before(aj)
+		}
 		return results[i].CreatedAt.Before(results[j].CreatedAt)
 	})
 
@@ -564,27 +602,52 @@ func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID strin
 	return results, nil
 }
 
-// MarkOrderRefundingTx cap nhat trang thai don hang sang REFUNDING.
-func (m *MemoryRepository) MarkOrderRefundingTx(_ context.Context, orderID string) error {
+// ClaimOrderRefundTx chuyen don sang REFUNDING va dat lease hoan tien tren payment SUCCEEDED (DEF-PM-04).
+func (m *MemoryRepository) ClaimOrderRefundTx(_ context.Context, orderID string, lease time.Duration) (bool, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	order, exists := m.orders[orderID]
 	if !exists {
-		return domain.ErrOrderNotFound
+		return false, domain.ErrOrderNotFound
+	}
+	switch order.Status {
+	case "REFUNDED":
+		return false, nil
+	case "PAID", "ISSUED", "REFUNDING":
+	default:
+		return false, domain.ErrOrderNotRefundable
 	}
 
-	if order.Status == "REFUNDED" {
-		return nil // Already refunded
+	now := m.now()
+	var ids []string
+	for id, p := range m.payments {
+		if p.OrderID != orderID || p.Status != domain.StatusSucceeded {
+			continue
+		}
+		if s, _ := p.RawPayload["refund_lease_until"].(string); s != "" {
+			if until, err := time.Parse(time.RFC3339Nano, s); err == nil && until.After(now) {
+				return false, nil
+			}
+		}
+		ids = append(ids, id)
 	}
-	if order.Status != "PAID" && order.Status != "ISSUED" && order.Status != "REFUNDING" {
-		return domain.ErrOrderNotRefundable
+	if len(ids) == 0 {
+		return false, fmt.Errorf("%w: don khong co payment SUCCEEDED", domain.ErrOrderNotRefundable)
+	}
+	for _, id := range ids {
+		p := m.payments[id]
+		if p.RawPayload == nil {
+			p.RawPayload = make(map[string]any)
+		}
+		p.RawPayload["refund_lease_until"] = now.Add(lease).Format(time.RFC3339Nano)
+		m.payments[id] = p
 	}
 
 	order.Status = "REFUNDING"
-	order.UpdatedAt = m.now()
+	order.UpdatedAt = now
 	m.orders[orderID] = order
-	return nil
+	return true, nil
 }
 
 // ProcessRefundSuccessTx cap nhat trang thai orders -> REFUNDED, payments -> REFUNDED trong mot transaction (Quy tac 1).
@@ -670,8 +733,9 @@ func (m *MemoryRepository) ProcessRefundFailedTx(_ context.Context, orderID stri
 			if p.RawPayload == nil {
 				p.RawPayload = make(map[string]any)
 			}
+			delete(p.RawPayload, "refund_lease_until")
 			p.RawPayload["refund_last_error"] = reason
-			p.RawPayload["refund_attempt_at"] = m.now().Format(time.RFC3339)
+			p.RawPayload["refund_attempt_at"] = m.now().Format(time.RFC3339Nano)
 			m.payments[id] = p
 		}
 	}

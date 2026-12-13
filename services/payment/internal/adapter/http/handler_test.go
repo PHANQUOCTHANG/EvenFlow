@@ -905,8 +905,13 @@ func TestHandler_RefundEvent_Errors(t *testing.T) {
 	// When refunder is configured but returns errors:
 	refunder := &mockRefunder{
 		executeFn: func(_ context.Context, in app.RefundCancelledEventInput) (app.RefundCancelledEventOutput, error) {
-			if in.EventID == "evt-invalid" {
+			switch in.EventID {
+			case "evt-invalid":
 				return app.RefundCancelledEventOutput{}, domain.ErrInvalidInput
+			case "evt-missing":
+				return app.RefundCancelledEventOutput{}, domain.ErrEventNotFound
+			case "evt-on-sale":
+				return app.RefundCancelledEventOutput{}, fmt.Errorf("%w (trang thai ON_SALE)", domain.ErrEventNotCancelled)
 			}
 			return app.RefundCancelledEventOutput{}, errors.New("database failure")
 		},
@@ -922,6 +927,18 @@ func TestHandler_RefundEvent_Errors(t *testing.T) {
 	mux.ServeHTTP(wInvalid, reqInvalid)
 	if wInvalid.Code != http.StatusBadRequest {
 		t.Errorf("expected 400 on invalid input, got %d", wInvalid.Code)
+	}
+
+	// 404 / 409: su kien khong ton tai / chua bi huy (DEF-PM-05)
+	for path, want := range map[string]int{
+		"/v1/events/evt-missing/refund": http.StatusNotFound,
+		"/v1/events/evt-on-sale/refund": http.StatusConflict,
+	} {
+		w := httptest.NewRecorder()
+		mux.ServeHTTP(w, httptest.NewRequest("POST", path, nil))
+		if w.Code != want {
+			t.Errorf("%s: expected %d, got %d", path, want, w.Code)
+		}
 	}
 
 	// 500 Internal Server Error

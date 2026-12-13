@@ -219,35 +219,13 @@ func (m *MoMoGateway) RefundPayment(ctx context.Context, req domain.PaymentRefun
 		return domain.PaymentRefundResult{}, fmt.Errorf("%w: thieu order_id de hoan tien momo", domain.ErrInvalidInput)
 	}
 
-	requestId := fmt.Sprintf("momo_ref_req_%d", time.Now().UnixNano())
-	refundTxnID := fmt.Sprintf("momo_ref_%d", time.Now().UnixNano()%10000000)
-
-	rawSignData := fmt.Sprintf("accessKey=%s&amount=%d&description=%s&orderId=%s&partnerCode=%s&requestId=%s&transId=%s",
-		m.cfg.AccessKey,
-		req.AmountCents,
-		req.Reason,
-		req.OrderID,
-		m.cfg.PartnerCode,
-		requestId,
-		req.ProviderTxnID,
-	)
-	signature := ComputeHmacSHA256(m.cfg.SecretKey, rawSignData)
-
+	// Chua tich hop API hoan tien that (DEF-PM-06). Ban cu khong goi cong ma van tra "hoan tien thanh cong",
+	// nen don bi ghi REFUNDED, phat payment.refunded, trong khi khach chua nhan lai dong nao. Bao THAT BAI:
+	// don o lai REFUNDING kem refund_last_error de ops xu ly; khong bao gio ghi la da hoan khi chua hoan.
 	return domain.PaymentRefundResult{
-		RefundTxnID: refundTxnID,
-		Status:      domain.StatusRefunded,
+		Status:      domain.StatusFailed,
 		AmountCents: req.AmountCents,
-		Message:     "momo hoan tien thanh cong",
-		RawResponse: map[string]any{
-			"partnerCode": m.cfg.PartnerCode,
-			"orderId":     req.OrderID,
-			"requestId":   requestId,
-			"amount":      req.AmountCents,
-			"transId":     refundTxnID,
-			"resultCode":  0,
-			"message":     "Thành công.",
-			"signature":   signature,
-		},
+		Message:     "momo: chua tich hop Refund API (/v2/gateway/api/refund), chua hoan tien -- ops hoan tay roi chay lai",
 	}, nil
 }
 

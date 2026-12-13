@@ -458,6 +458,14 @@ func (h *Handler) handleRefundEvent(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteProblem(w, http.StatusBadRequest, err.Error())
 			return
 		}
+		if errors.Is(err, domain.ErrEventNotFound) {
+			httpx.WriteProblem(w, http.StatusNotFound, err.Error())
+			return
+		}
+		if errors.Is(err, domain.ErrEventNotCancelled) {
+			httpx.WriteProblem(w, http.StatusConflict, err.Error())
+			return
+		}
 		h.log.Error("loi khi thuc thi hoan tien su kien bi huy", "event_id", eventID, "err", err)
 		httpx.WriteProblem(w, http.StatusInternalServerError, "lỗi khi thực thi hoàn tiền sự kiện")
 		return

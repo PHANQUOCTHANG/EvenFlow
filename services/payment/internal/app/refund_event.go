@@ -3,6 +3,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -10,6 +11,10 @@ import (
 	"github.com/eventflow/eventflow/services/payment/internal/domain"
 	"github.com/eventflow/eventflow/services/payment/internal/port"
 )
+
+// RefundLease la thoi gian mot lan chay giu quyen hoan mot don. Du dai cho mot lan goi cong; tien trinh chet
+// giua chung thi het lease lan chay sau nhan lai (RefundID co dinh theo don de cong chong hoan trung).
+const RefundLease = 5 * time.Minute
 
 // RefundCancelledEventInput chua tham so dau vao cho use case hoan tien su kien bi huy (EV-154 / EVF-74).
 type RefundCancelledEventInput struct {
@@ -89,6 +94,21 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 		"batch_size", in.BatchSize,
 	)
 
+	// 0. Chi hoan tien cho su kien DA bi huy (DEF-PM-05): endpoint chi nhan event_id, goi nham id hay goi
+	// truoc khi event service huy xong se hoan sach mot su kien dang ban.
+	eventStatus, err := uc.repo.GetEventStatus(ctx, in.EventID)
+	if err != nil {
+		if errors.Is(err, domain.ErrEventNotFound) {
+			return RefundCancelledEventOutput{}, err
+		}
+		return RefundCancelledEventOutput{}, fmt.Errorf("doc trang thai su kien that bai: %w", err)
+	}
+	if eventStatus != "CANCELLED" {
+		uc.log.Warn("tu choi hoan tien: su kien chua bi huy",
+			"event_id", in.EventID, "event_status", eventStatus, "trace_id", in.TraceID)
+		return RefundCancelledEventOutput{}, fmt.Errorf("%w (trang thai %s)", domain.ErrEventNotCancelled, eventStatus)
+	}
+
 	// 1. Quet danh sach cac don hang can hoan tien (PAID, ISSUED, REFUNDING)
 	orders, err := uc.repo.GetPaidOrdersByEvent(ctx, in.EventID, in.BatchSize)
 	if err != nil {
@@ -130,16 +150,26 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 			continue
 		}
 
-		// Danh dau trang thai REFUNDING
-		if order.Status != "REFUNDING" {
-			if mErr := uc.repo.MarkOrderRefundingTx(ctx, order.OrderID); mErr != nil {
-				uc.log.Warn("danh dau don hang REFUNDING that bai, bo qua de giu an toan",
-					"order_id", order.OrderID,
-					"err", mErr,
-				)
-				out.FailedCount++
-				continue
-			}
+		// Nhan quyen hoan don (REFUNDING + lease). Lan chay khac dang giu lease thi bo qua: khong goi cong
+		// hoan tien lan hai (DEF-PM-04).
+		claimed, cErr := uc.repo.ClaimOrderRefundTx(ctx, order.OrderID, RefundLease)
+		if cErr != nil {
+			uc.log.Warn("nhan quyen hoan tien don hang that bai, bo qua de giu an toan",
+				"order_id", order.OrderID,
+				"err", cErr,
+			)
+			out.FailedCount++
+			continue
+		}
+		if !claimed {
+			out.SkippedCount++
+			out.OrderResults = append(out.OrderResults, domain.ProcessRefundResult{
+				OrderID:   order.OrderID,
+				PaymentID: order.PaymentID,
+				Status:    "REFUNDING",
+				Message:   "don dang duoc hoan boi lan chay khac hoac da hoan",
+			})
+			continue
 		}
 
 		// Xac dinh cong thanh toan

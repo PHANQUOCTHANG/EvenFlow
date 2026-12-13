@@ -196,14 +196,13 @@ func TestVNPayGateway_RefundPayment(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if res.Status != domain.StatusRefunded {
-		t.Errorf("expected StatusRefunded, got %s", res.Status)
+	// DEF-PM-06: chua tich hop API hoan tien that, khong duoc bao "da hoan" -- neu khong don bi ghi REFUNDED
+	// trong khi khach chua nhan lai tien.
+	if res.Status != domain.StatusFailed {
+		t.Errorf("expected StatusFailed, got %s", res.Status)
 	}
-	if res.AmountCents != 500000 {
-		t.Errorf("expected amount 500000, got %d", res.AmountCents)
-	}
-	if !strings.HasPrefix(res.RefundTxnID, "vnp_ref_ord-vnp-1") {
-		t.Errorf("expected refundTxnID to start with vnp_ref_ord-vnp-1, got %s", res.RefundTxnID)
+	if res.RefundTxnID != "" {
+		t.Errorf("expected no refund txn id, got %s", res.RefundTxnID)
 	}
 
 	// 2. Invalid amount <= 0

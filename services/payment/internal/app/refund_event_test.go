@@ -2,6 +2,7 @@ package app_test
 
 import (
 	"context"
+	"errors"
 	"io"
 	"log/slog"
 	"sync"
@@ -53,6 +54,7 @@ func TestRefundCancelledEvent_ScanEligibleOrders(t *testing.T) {
 	ctx := context.Background()
 	eventID := "evt-scan-1"
 	now := time.Now().UTC()
+	repo.SeedEvent(eventID, "CANCELLED")
 
 	// Seed 1 PAID, 1 ISSUED, 1 REFUNDING, 1 CANCELLED, 1 EXPIRED, 1 other event
 	repo.SeedOrder(domain.OrderView{
@@ -122,11 +124,12 @@ func TestRefundCancelledEvent_ScanEligibleOrders(t *testing.T) {
 	if out.TotalOrders != 2 {
 		t.Fatalf("expected 2 eligible orders scanned, got %d", out.TotalOrders)
 	}
-	if out.RefundedCount != 2 {
-		t.Errorf("expected 2 orders refunded, got %d", out.RefundedCount)
+	// ord-2 tra qua VNPay: adapter chua goi API hoan tien that nen bao that bai (DEF-PM-06).
+	if out.RefundedCount != 1 || out.FailedCount != 1 {
+		t.Errorf("expected 1 refunded + 1 failed, got %d + %d", out.RefundedCount, out.FailedCount)
 	}
-	if out.TotalAmount != 300000 {
-		t.Errorf("expected total amount 300000, got %d", out.TotalAmount)
+	if out.TotalAmount != 100000 {
+		t.Errorf("expected total amount 100000, got %d", out.TotalAmount)
 	}
 }
 
@@ -135,6 +138,7 @@ func TestRefundCancelledEvent_MarkRefunding_CallsGatewayOutsideTx(t *testing.T) 
 	ctx := context.Background()
 	eventID := "evt-mark-1"
 	now := time.Now().UTC()
+	repo.SeedEvent(eventID, "CANCELLED")
 
 	repo.SeedOrder(domain.OrderView{
 		ID:         "ord-mark-1",
@@ -176,6 +180,7 @@ func TestRefundCancelledEvent_Success_FullLifecycle(t *testing.T) {
 	ctx := context.Background()
 	eventID := "evt-lifecycle-1"
 	now := time.Now().UTC()
+	repo.SeedEvent(eventID, "CANCELLED")
 
 	// Seed 4 orders with 4 different providers: Sandbox, VNPay, MoMo, Stripe
 	providers := []struct {
@@ -219,22 +224,27 @@ func TestRefundCancelledEvent_Success_FullLifecycle(t *testing.T) {
 		t.Fatalf("unexpected error: %v", err)
 	}
 
-	if out.RefundedCount != 4 {
-		t.Errorf("expected 4 refunds across 4 providers, got %d", out.RefundedCount)
+	// VNPay / MoMo chua tich hop API hoan tien that: bao that bai, khong ghi REFUNDED (DEF-PM-06).
+	notIntegrated := map[domain.Provider]bool{domain.ProviderVNPay: true, domain.ProviderMoMo: true}
+	if out.RefundedCount != 2 || out.FailedCount != 2 {
+		t.Errorf("expected 2 refunded + 2 failed, got %d + %d", out.RefundedCount, out.FailedCount)
 	}
-	if out.TotalAmount != 1000000 {
-		t.Errorf("expected total amount 1,000,000 VND, got %d", out.TotalAmount)
+	if out.TotalAmount != 500000 {
+		t.Errorf("expected total amount 500,000 VND, got %d", out.TotalAmount)
 	}
 
-	// Verify all orders are REFUNDED and payments are REFUNDED
 	for _, p := range providers {
+		wantOrder, wantPay := "REFUNDED", domain.StatusRefunded
+		if notIntegrated[p.provider] {
+			wantOrder, wantPay = "REFUNDING", domain.StatusSucceeded
+		}
 		o, _ := repo.GetOrder(ctx, p.orderID)
-		if o.Status != "REFUNDED" {
-			t.Errorf("expected order %s to be REFUNDED, got %s", p.orderID, o.Status)
+		if o.Status != wantOrder {
+			t.Errorf("expected order %s to be %s, got %s", p.orderID, wantOrder, o.Status)
 		}
 		pm, _ := repo.GetPayment(ctx, "pay-"+p.orderID)
-		if pm.Status != domain.StatusRefunded {
-			t.Errorf("expected payment %s to be REFUNDED, got %s", pm.ID, pm.Status)
+		if pm.Status != wantPay {
+			t.Errorf("expected payment %s to be %s, got %s", pm.ID, wantPay, pm.Status)
 		}
 	}
 
@@ -246,8 +256,8 @@ func TestRefundCancelledEvent_Success_FullLifecycle(t *testing.T) {
 			countPaymentRefunded++
 		}
 	}
-	if countPaymentRefunded != 4 {
-		t.Errorf("expected 4 payment.refunded outbox events, got %d", countPaymentRefunded)
+	if countPaymentRefunded != 2 {
+		t.Errorf("expected 2 payment.refunded outbox events, got %d", countPaymentRefunded)
 	}
 }
 
@@ -256,6 +266,7 @@ func TestRefundCancelledEvent_Idempotent_AlreadyRefunded(t *testing.T) {
 	ctx := context.Background()
 	eventID := "evt-idem-1"
 	now := time.Now().UTC()
+	repo.SeedEvent(eventID, "CANCELLED")
 
 	repo.SeedOrder(domain.OrderView{
 		ID:         "ord-idem-1",
@@ -303,6 +314,7 @@ func TestRefundCancelledEvent_ConcurrentRetry_Safe(t *testing.T) {
 	ctx := context.Background()
 	eventID := "evt-concurrent-1"
 	now := time.Now().UTC()
+	repo.SeedEvent(eventID, "CANCELLED")
 
 	repo.SeedOrder(domain.OrderView{
 		ID:         "ord-conc-1",
@@ -355,6 +367,7 @@ func TestRefundCancelledEvent_GatewayError_Resilience(t *testing.T) {
 	ctx := context.Background()
 	eventID := "evt-resilience-1"
 	now := time.Now().UTC()
+	repo.SeedEvent(eventID, "CANCELLED")
 
 	// 1 good order, 1 failing order (custom fail status)
 	sbx, _ := registry.Get(domain.ProviderSandbox)
@@ -426,6 +439,7 @@ func TestRefundCancelledEvent_RestoresBuyerQuota(t *testing.T) {
 	ctx := context.Background()
 	eventID := "evt-quota-1"
 	now := time.Now().UTC()
+	repo.SeedEvent(eventID, "CANCELLED")
 
 	repo.SeedOrder(domain.OrderView{
 		ID:         "ord-quota-1",
@@ -471,6 +485,7 @@ func TestRefundCancelledEvent_ContextCancellation(t *testing.T) {
 	uc, repo, _ := setupRefundUseCase()
 	eventID := "evt-cancel-ctx"
 	now := time.Now().UTC()
+	repo.SeedEvent(eventID, "CANCELLED")
 
 	repo.SeedOrder(domain.OrderView{
 		ID:         "ord-ctx-1",
@@ -490,5 +505,26 @@ func TestRefundCancelledEvent_ContextCancellation(t *testing.T) {
 	})
 	if err == nil {
 		t.Errorf("expected context cancelled error, got nil")
+	}
+}
+
+// DEF-PM-05: su kien chua bi huy (hoac khong ton tai) thi khong hoan don nao.
+func TestRefundCancelledEvent_RejectsEventNotCancelled(t *testing.T) {
+	uc, repo, _ := setupRefundUseCase()
+	ctx := context.Background()
+	repo.SeedEvent("evt-on-sale", "ON_SALE")
+	repo.SeedOrder(domain.OrderView{ID: "ord-live", EventID: "evt-on-sale", IdentityID: "u1", Status: "PAID",
+		TotalCents: 100000, Currency: "VND", CreatedAt: time.Now().UTC()})
+	repo.SeedPayment(domain.Payment{ID: "pay-live", OrderID: "ord-live", Provider: domain.ProviderSandbox,
+		ProviderTxnID: "txn-live", AmountCents: 100000, Status: domain.StatusSucceeded})
+
+	if _, err := uc.Execute(ctx, app.RefundCancelledEventInput{EventID: "evt-on-sale"}); !errors.Is(err, domain.ErrEventNotCancelled) {
+		t.Errorf("ON_SALE event: err = %v, want ErrEventNotCancelled", err)
+	}
+	if _, err := uc.Execute(ctx, app.RefundCancelledEventInput{EventID: "evt-missing"}); !errors.Is(err, domain.ErrEventNotFound) {
+		t.Errorf("missing event: err = %v, want ErrEventNotFound", err)
+	}
+	if o, _ := repo.GetOrder(ctx, "ord-live"); o.Status != "PAID" {
+		t.Errorf("order of live event changed to %s", o.Status)
 	}
 }

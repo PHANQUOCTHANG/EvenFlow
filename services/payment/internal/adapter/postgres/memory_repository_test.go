@@ -497,20 +497,30 @@ func TestMemoryRepository_RefundOperations(t *testing.T) {
 		t.Errorf("unexpected providers in refund orders: %+v", refundOrders)
 	}
 
-	// 3. Test MarkOrderRefundingTx
-	err = repo.MarkOrderRefundingTx(ctx, "ord-paid-1")
-	if err != nil {
-		t.Fatalf("MarkOrderRefundingTx failed: %v", err)
+	// 3. Test ClaimOrderRefundTx
+	claimed, err := repo.ClaimOrderRefundTx(ctx, "ord-paid-1", time.Minute)
+	if err != nil || !claimed {
+		t.Fatalf("ClaimOrderRefundTx: claimed=%v err=%v", claimed, err)
 	}
 	order1, _ := repo.GetOrder(ctx, "ord-paid-1")
 	if order1.Status != "REFUNDING" {
 		t.Errorf("expected status REFUNDING, got %s", order1.Status)
 	}
+	// Lease dang giu: lan claim thu hai khong duoc (DEF-PM-04)
+	if again, err := repo.ClaimOrderRefundTx(ctx, "ord-paid-1", time.Minute); err != nil || again {
+		t.Errorf("second claim while leased: claimed=%v err=%v, want false/nil", again, err)
+	}
+	// That bai tra lease: claim lai duoc
+	if err := repo.ProcessRefundFailedTx(ctx, "ord-paid-1", "pay-1", "cong loi"); err != nil {
+		t.Fatal(err)
+	}
+	if again, err := repo.ClaimOrderRefundTx(ctx, "ord-paid-1", time.Minute); err != nil || !again {
+		t.Errorf("claim after failure: claimed=%v err=%v, want true/nil", again, err)
+	}
 
-	// Ineligible order fails MarkOrderRefundingTx
-	err = repo.MarkOrderRefundingTx(ctx, "ord-cancelled-3")
-	if err == nil {
-		t.Errorf("expected error marking CANCELLED order as REFUNDING")
+	// Ineligible order fails ClaimOrderRefundTx
+	if _, err = repo.ClaimOrderRefundTx(ctx, "ord-cancelled-3", time.Minute); err == nil {
+		t.Errorf("expected error claiming CANCELLED order for refund")
 	}
 
 	// 4. Test ProcessRefundSuccessTx
