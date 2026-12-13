@@ -307,7 +307,7 @@ fail đúng lúc cần fail**.
 - [ ] Nhận **mẫu tài liệu** của môn học rồi chuyển toàn bộ nội dung sang đúng mẫu
 - [ ] Viết test plan tổng theo mẫu (phạm vi, chiến lược, tiêu chí vào/ra, rủi ro)
 - [ ] Bảng test case dạng nộp được (ID, tiền điều kiện, bước, kết quả mong đợi, kết quả thực tế)
-      — đã có cho **luồng mua vé**: [`test-cases-buy-flow.md`](test-cases-buy-flow.md) (15 ca, chạy 2026-12-13, 15/15 đạt);
+      — đã có cho **luồng mua vé**: [`test-cases-buy-flow.md`](test-cases-buy-flow.md) (29 ca, chạy 2026-12-13: 15 ca luồng chính + 14 ca tình huống lỗi G-1 → G-8; 2 lỗi phát hiện DEF-BF-01, 02, đã sửa);
       còn các chức năng khác
 - [x] Kịch bản E2E trong `tests/e2e` cho luồng mua vé (EV-198, backend giả lập)
 - [ ] Chạy cùng kịch bản đó trên compose thật khi có gateway + payment + order backend

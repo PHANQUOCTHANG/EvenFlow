@@ -4,10 +4,10 @@
 |---|---|
 | Chức năng | Luồng mua vé: trang sự kiện → phòng chờ → chọn vé, giữ vé → thanh toán → nhận vé điện tử |
 | Jira | EV-198 — E2E Playwright luồng đầy đủ (mã backlog EVF-128) |
-| Phiên bản kiểm thử | `develop` @ `13c11a7` |
+| Phiên bản kiểm thử | `develop` @ `13c11a7` (TC-BF-01 → 15); `develop` @ `d0d8b45` + nhánh `feature/EV-198-buy-flow-error-e2e` (TC-BF-16 → 29) |
 | Ngày chạy | 2026-12-13 |
 | Mức kiểm thử | E2E (hệ thống, qua trình duyệt) + unit/component ở tầng dưới (mục 6) |
-| Kỹ thuật | Kiểm thử hộp đen theo kịch bản (use-case), phân vùng tương đương (thành công / 401 / 409), kiểm thử hợp đồng API, kiểm thử khả năng truy cập (axe-core) |
+| Kỹ thuật | Kiểm thử hộp đen theo kịch bản (use-case), phân vùng tương đương (thành công / 401 / 403 / 409 / 422 / 503), kiểm thử chuyển trạng thái (hàng đợi, giữ vé, đơn), kiểm thử hợp đồng API, kiểm thử thời gian (giả lập đồng hồ máy khách bằng `page.clock`), kiểm thử khả năng truy cập (axe-core) |
 
 > Định dạng tạm thời. Khi có mẫu tài liệu của môn học, chuyển nguyên nội dung sang đúng mẫu
 > (xem `README.md` §8).
@@ -83,11 +83,20 @@ BASE_URL=http://127.0.0.1:3000 npx playwright test specs/buy-flow.spec.ts --repe
 | Lần chạy | Số ca | Đạt | Không đạt | Thời gian |
 |---|---|---|---|---|
 | Toàn bộ bộ E2E (`tests/e2e`, 6 spec) | 39 | 39 | 0 | 46,9 s |
+| Tình huống lỗi **mới** `buy-flow-errors.spec.ts` (G-1 → G-8, TC-BF-16 → 29), lần chạy đầu | 18 | 15 | **3** (TC-BF-28 EXPIRED: lỗi locator của test; TC-BF-28 DROPPED, TC-BF-29: lỗi sản phẩm) | 42 s |
+| Sau bản sửa DEF-BF-01, 02: toàn bộ bộ E2E (7 spec), web build lại | 57 | 57 | 0 | 1,3 phút |
+| Độ ổn định: `buy-flow-errors.spec.ts` × 20 lần, `retries: 0` | 360 | 360 | 0 | 7,2 phút |
+| Unit web sau bản sửa (`npx vitest run`, thêm 3 test) | 2732 | 2732 | 0 | — |
 | Riêng các test của luồng mua vé (bảng mục 4) | 10 test Playwright → 15 test case | 15 | 0 | — |
 | Độ ổn định: `buy-flow.spec.ts` × 20 lần, `retries: 0` | 100 | 100 | 0 | 3,1 phút |
 | Unit/component tầng dưới (Vitest, mục 6) | 525 (39 file) | 525 | 0 | — |
 
 Kết luận: **toàn bộ 15 test case đạt**. Chưa phát hiện lỗi sản phẩm mới trong lần chạy này.
+
+Tình huống lỗi (G-1 → G-8): **12/14 test case đạt** ở lần chạy đầu. Phát hiện **2 lỗi sản phẩm** (mục 7):
+chỉnh lùi giờ máy khi đang giữ vé thì đồng hồ giữ vé **dài thêm** đúng bằng số phút chỉnh (DEF-BF-01), và khách
+**mất chỗ** trong hàng đợi (DROPPED) thì không được báo, trang cứ hỏi trạng thái mãi (DEF-BF-02). Cả hai lỗi
+nằm giữa các tầng: unit test của từng phần đều xanh.
 
 ## 4. Bảng test case tổng hợp
 
@@ -110,6 +119,24 @@ Mức ưu tiên: **Cao** = chặn luồng mua vé hoặc sai tiền; **TB** = sa
 | TC-BF-13 | Bộ giả lập ghi vi phạm khi request đi sai địa chỉ hoặc không có handler | Kiểm tra công cụ kiểm thử | Cao | AC-7 | `buy-flow.spec.ts:157` | Đạt |
 | TC-BF-14 | Có vi phạm thì teardown làm test fail kèm URL | Kiểm tra công cụ kiểm thử | Cao | AC-7 | `buy-flow.spec.ts:182` | Đạt |
 | TC-BF-15 | Bộ test luồng mua vé ổn định qua 20 lần chạy liên tiếp | Độ ổn định | Cao | AC-8 | `buy-flow.spec.ts` × 20 | Đạt (100/100) |
+| TC-BF-16 | G-1: hết giờ giữ vé ngay trên trang chọn vé → báo hết hạn, mất nút tiếp tục; "Chọn lại vé" về trạng thái đầu | Chức năng – ngoại lệ | Cao | BR-O2 | `buy-flow-errors.spec.ts:97` | Đạt |
+| TC-BF-17 | G-1: hết giờ giữ vé khi đang ở trang thanh toán → khoá form và nút, không gửi thanh toán | Chức năng – ngoại lệ | Cao | BR-O2 | `buy-flow-errors.spec.ts:113` | Đạt |
+| TC-BF-18 | G-1: server báo hold hết hạn lúc bấm thanh toán (409) → báo hết hạn, ở lại trang, đúng 1 request | Chức năng – ngoại lệ | Cao | BR-O2 | `buy-flow-errors.spec.ts:128` | Đạt |
+| TC-BF-19 | G-2: thanh toán thất bại → báo thất bại kèm lý do của cổng, không có vé, "Thử thanh toán lại" mang đúng đơn | Chức năng – ngoại lệ | Cao | AC-6 | `buy-flow-errors.spec.ts:161` | Đạt |
+| TC-BF-20 | G-2: đơn EXPIRED / CANCELLED → thông báo riêng từng trạng thái, không báo đã thanh toán, không có vé | Chức năng – ngoại lệ | Cao | AC-6 | `buy-flow-errors.spec.ts:186` × 2 | Đạt |
+| TC-BF-21 | G-3: vào thẳng trang chọn vé khi chưa xếp hàng → chặn ngay ở trình duyệt, không gọi giữ vé | Chức năng – ngoại lệ | Cao | BR-Q4 | `buy-flow-errors.spec.ts:200` | Đạt |
+| TC-BF-22 | G-3: server trả 403 (chưa được gọi lượt) → banner quay lại phòng chờ | Chức năng – ngoại lệ | Cao | BR-Q4 | `buy-flow-errors.spec.ts:215` | Đạt |
+| TC-BF-23 | G-3: token phòng chờ hết hạn (403 `/problems/queue-token-expired`) → xoá token cũ, link về phòng chờ | Chức năng – ngoại lệ | Cao | AC-10 | `buy-flow-errors.spec.ts:228` | Đạt |
+| TC-BF-24 | G-4: vượt giới hạn (422 `per-identity-limit` / `quantity-not-allowed`) → báo đúng lý do, cho chọn lại | Chức năng – ngoại lệ | Cao | BR-O4 | `buy-flow-errors.spec.ts:248` × 2 | Đạt |
+| TC-BF-25 | G-4: giao diện không cho chọn quá `max_per_order` (4) | Giá trị biên | TB | BR-O4 | `buy-flow-errors.spec.ts:261` | Đạt |
+| TC-BF-26 | G-5: giữ vé trả 503 → "chưa xác định được kết quả", không mời bấm lại; tải lại trang và giữ lại thì dùng **cùng** `Idempotency-Key` | Chức năng – ngoại lệ | Cao | BR-O5 | `buy-flow-errors.spec.ts:273` | Đạt |
+| TC-BF-27 | G-6: bấm đúp nút giữ vé và nút thanh toán → mỗi loại đúng 1 request | Chức năng – ngoại lệ | Cao | BR-O5 | `buy-flow-errors.spec.ts:304` | Đạt |
+| TC-BF-28 | G-7: suất mua EXPIRED / mất chỗ DROPPED / hết vé SOLD_OUT → thông điệp riêng, không vào checkout; "Xếp hàng lại" vào lại hàng | Chuyển trạng thái | Cao | BR-Q6, BR-Q7, EVF-58 | `buy-flow-errors.spec.ts:353` × 2, `:384` | **Không đạt** (DROPPED) → DEF-BF-02; sau bản sửa: Đạt |
+| TC-BF-29 | G-8: máy khách lệch giờ khi mở trang, rồi bị chỉnh lùi 5 phút khi đang giữ vé → đồng hồ vẫn theo giờ server | Thời gian / bảo mật | Cao | BR-O2 | `buy-flow-errors.spec.ts:412` | **Không đạt** → DEF-BF-01; sau bản sửa: Đạt |
+
+TC-BF-16 → 29 nằm trong `tests/e2e/specs/buy-flow-errors.spec.ts`. Mã lỗi giả lập lấy đúng theo backend:
+ticketing trả 403 kèm `/problems/queue-token-*` hoặc 403 không kèm type, 422 kèm `/problems/per-identity-limit` /
+`/problems/quantity-not-allowed`; `GET /v1/orders/{id}` trả trạng thái đã dịch cho web (`orderStatusForClient`).
 
 TC-BF-01 đến TC-BF-07 là các bước (`test.step`) nối tiếp nhau trong **một** test Playwright. Bước trước
 fail thì các bước sau không chạy, nên chúng được ghi là test case riêng nhưng có tiền điều kiện là bước liền trước.
@@ -270,21 +297,44 @@ fail thì các bước sau không chạy, nên chúng được ghi là test case
 | Trạng thái | **Đạt** |
 | Ghi chú | CI đã chạy cùng phép thử trước đó: 120/120, 0 flaky (run `38299195317`, xem `README.md` §1) |
 
+### TC-BF-28 — Hàng đợi kết thúc (G-7)
+
+| | |
+|---|---|
+| Tiền điều kiện | Đã vào phòng chờ (QUEUED, số thứ tự 42). Lần hỏi trạng thái thứ hai trả về trạng thái kết thúc; giống waitingroom thật, trạng thái đó giữ nguyên tới khi khách vào lại hàng |
+| Bước | 1. Chờ trang nhận trạng thái kết thúc<br>2. Bấm "Xếp hàng lại" |
+| Kết quả mong đợi | EXPIRED: "Suất mua đã hết hạn"; DROPPED: "Chỗ của bạn đã được trả lại"; SOLD_OUT (ngay từ lúc join): "Đã hết vé", không hỏi trạng thái. Không chuyển sang trang chọn vé. "Xếp hàng lại" gọi join lần hai và thấy lại số thứ tự |
+| Kết quả thực tế (lần đầu) | EXPIRED, SOLD_OUT đúng. DROPPED: trang hiện "Chưa xác định được trạng thái — vui lòng thử lại sau một lát" và tiếp tục hỏi trạng thái mỗi 3,5 giây |
+| Trạng thái | **Không đạt** (DROPPED) → DEF-BF-02. Sau bản sửa: **Đạt** |
+| Ghi chú | Bản đầu của test cho lần hỏi thứ ba quay về QUEUED, nên trang "tự khỏi" và che mất lỗi; đã đổi giả lập cho đúng waitingroom (giữ DROPPED). Ca EXPIRED fail lần đầu do locator của test (chữ xuất hiện 2 lần: thẻ `sr-only` và tiêu đề), đã đổi sang `getByRole("heading")` |
+
+### TC-BF-29 — Chỉnh giờ máy khách khi đang giữ vé (G-8)
+
+| | |
+|---|---|
+| Tiền điều kiện | Đồng hồ máy khách chậm 30 phút so với server (`page.clock.install`). Hold có `expires_at` = giờ server + 10 phút |
+| Bước | 1. Giữ vé, đọc đồng hồ giữ vé<br>2. Chỉnh lùi giờ máy thêm 5 phút (`page.clock.setSystemTime`), chờ 1,5 giây, đọc lại |
+| Kết quả mong đợi | Bước 1: ~10:00 (offset từ `/api/time` bù độ lệch, không phải 40:00). Bước 2: đồng hồ **không tăng** |
+| Kết quả thực tế (lần đầu) | Bước 1 đúng (599 giây). Bước 2: **898 giây**, tức đồng hồ dài thêm đúng 5 phút |
+| Trạng thái | **Không đạt** → DEF-BF-01. Sau bản sửa: **Đạt** |
+| Ghi chú | Unit test cũ "Đổi giờ máy khách không kéo dài được thời gian giữ ghế" chỉ kiểm độ lệch **có sẵn trước** khi đồng bộ, nên xanh |
+
 ## 6. Tình huống chưa có E2E
 
-Các tình huống dưới đây **chưa** có test E2E. Cột "Unit/component" cho biết tầng dưới đã kiểm tới đâu.
+Các tình huống dưới đây là danh sách ứng viên ban đầu. G-1 → G-8 **đã có** E2E từ lần chạy 2026-12-13
+(TC-BF-16 → 29, cột cuối); chỉ còn G-9.
 Đây là danh sách ứng viên để viết thêm test case E2E.
 
 | # | Tình huống | Unit/component đã có | E2E |
 |---|---|---|---|
-| G-1 | Hết thời gian giữ vé trước khi thanh toán | `use-hold-timer.test.tsx` ("đánh dấu expired nếu hold … đã quá hạn"); `payment-handoff-view.test.tsx` ("khoá form … khi hold đã quá hạn"); `use-payment-session.test.tsx` ("chặn submit khi hold đã hết hạn", "lỗi HOLD_EXPIRED trong lúc submit") | Chưa có |
-| G-2 | Thanh toán thất bại / đơn bị huỷ | `order-result-view.test.tsx` ("render trạng thái FAILED … nút thử lại", "EXPIRED", "CANCELLED") | Chưa có |
-| G-3 | Giữ vé khi chưa được gọi lượt (403) | `hold-client.test.ts` ("chuyển lỗi 403 thành NOT_ADMITTED"); `use-hold-timer.test.tsx` ("từ chối tạo hold nếu không có queueToken") | Chưa có |
-| G-4 | Vượt giới hạn số vé (422) | `hold-client.test.ts` ("422 … LIMIT_EXCEEDED") | Chưa có |
-| G-5 | Mất mạng / 503 khi giữ vé (không rõ kết quả) | `hold-client.test.ts` ("lỗi mạng hoặc 503 thành AMBIGUOUS"); `use-hold-timer.test.tsx` ("chuyển sang ambiguous …") | Chưa có |
-| G-6 | Bấm giữ vé nhiều lần liên tiếp | `use-hold-timer.test.tsx` ("Bấm đặt nhiều lần không tạo hold trùng") | Chưa có |
-| G-7 | Suất mua trong hàng đợi hết hạn / bị loại (EXPIRED, DROPPED), hết vé khi đang xếp hàng (SOLD_OUT) | `queue-status-panel.test.tsx` (mọi trạng thái hàng đợi) | Chưa có |
-| G-8 | Đổi giờ máy khách để kéo dài thời gian giữ | `use-hold-timer.test.tsx` ("Đổi giờ máy khách không kéo dài được thời gian giữ ghế") | Chưa có |
+| G-1 | Hết thời gian giữ vé trước khi thanh toán | `use-hold-timer.test.tsx` ("đánh dấu expired nếu hold … đã quá hạn"); `payment-handoff-view.test.tsx` ("khoá form … khi hold đã quá hạn"); `use-payment-session.test.tsx` ("chặn submit khi hold đã hết hạn", "lỗi HOLD_EXPIRED trong lúc submit") | Có: TC-BF-16, 17, 18 |
+| G-2 | Thanh toán thất bại / đơn bị huỷ | `order-result-view.test.tsx` ("render trạng thái FAILED … nút thử lại", "EXPIRED", "CANCELLED") | Có: TC-BF-19, 20 |
+| G-3 | Giữ vé khi chưa được gọi lượt (403) | `hold-client.test.ts` ("chuyển lỗi 403 thành NOT_ADMITTED"); `use-hold-timer.test.tsx` ("từ chối tạo hold nếu không có queueToken") | Có: TC-BF-21, 22, 23 |
+| G-4 | Vượt giới hạn số vé (422) | `hold-client.test.ts` ("422 … LIMIT_EXCEEDED") | Có: TC-BF-24, 25 |
+| G-5 | Mất mạng / 503 khi giữ vé (không rõ kết quả) | `hold-client.test.ts` ("lỗi mạng hoặc 503 thành AMBIGUOUS"); `use-hold-timer.test.tsx` ("chuyển sang ambiguous …") | Có: TC-BF-26 |
+| G-6 | Bấm giữ vé nhiều lần liên tiếp | `use-hold-timer.test.tsx` ("Bấm đặt nhiều lần không tạo hold trùng") | Có: TC-BF-27 |
+| G-7 | Suất mua trong hàng đợi hết hạn / bị loại (EXPIRED, DROPPED), hết vé khi đang xếp hàng (SOLD_OUT) | `queue-status-panel.test.tsx` (mọi trạng thái hàng đợi) | Có: TC-BF-28 (phát hiện DEF-BF-02) |
+| G-8 | Đổi giờ máy khách để kéo dài thời gian giữ | `use-hold-timer.test.tsx` ("Đổi giờ máy khách không kéo dài được thời gian giữ ghế") | Có: TC-BF-29 (phát hiện DEF-BF-01) |
 | G-9 | Cả luồng trên backend thật (compose) | — | Chưa có, chờ đủ gateway + payment + order |
 
 Số liệu tầng dưới đo cùng ngày (`npx vitest run` trên các file của luồng mua vé, 39 file, **525/525 đạt**):
@@ -300,3 +350,34 @@ Số liệu tầng dưới đo cùng ngày (`npx vitest run` trên các file c�
 | `components/checkout` | 19 | 229 |
 | `components/queue` | 6 | 137 |
 | **Tổng** | **39** | **525** |
+
+## 7. Lỗi phát hiện
+
+### DEF-BF-01 — Chỉnh lùi giờ máy khi đang giữ vé thì đồng hồ giữ vé dài thêm
+
+| | |
+|---|---|
+| Mức độ | Cao: khách thấy còn thời gian trong khi hold trên server đã hết; bấm thanh toán thì bị báo hết hạn và mất vé đang giữ. Ngược lại, chỉnh **tiến** giờ thì trang báo hết hạn sớm, khách bỏ đi dù vẫn còn giữ ghế. Server vẫn đúng (không ai kéo dài được hold thật), lỗi nằm ở thông tin hiển thị |
+| Phát hiện bởi | TC-BF-29 |
+| Vị trí | `apps/web/src/hooks/use-server-time-sync.ts`: đo độ lệch với server **một lần** lúc mount (`offsetMs`); mọi đồng hồ đếm ngược tính `expires_at - (Date.now() + offsetMs)`. Đổi giờ máy sau đó làm `Date.now()` nhảy mà `offsetMs` không đổi |
+| Ảnh hưởng | Đồng hồ giữ vé (trang chọn vé, trang thanh toán) và đồng hồ suất mua 15 phút ở phòng chờ |
+| Cách sửa | Mỗi giây so độ trôi của `Date.now()` với `performance.now()` (đồng hồ đơn điệu, không theo giờ hệ thống). Lệch quá 2 giây nghĩa là giờ máy vừa bị chỉnh → **đồng bộ lại** với `/api/time`. Không tự trừ bước nhảy vì trên một số hệ điều hành `performance.now()` dừng khi máy ngủ, khi đó server mới là nguồn đúng. Đồng bộ lại thất bại thì giữ offset cũ (vẫn đúng hơn giờ máy vừa bị chỉnh) |
+| Kiểm lại | 2 unit test mới trong `use-server-time-sync.test.tsx` đỏ khi bỏ bản sửa; TC-BF-29 đạt |
+
+### DEF-BF-02 — Khách mất chỗ trong hàng đợi (DROPPED) không được báo, trang hỏi trạng thái mãi
+
+| | |
+|---|---|
+| Mức độ | Trung bình: khách rớt mạng quá hạn giữ chỗ (90 giây + 5 phút) chỉ thấy "Chưa xác định được trạng thái — thử lại sau một lát", không biết mình đã mất chỗ và phải xếp lại từ đầu; trang tiếp tục gọi `/queue/status` mỗi 3,5 giây |
+| Phát hiện bởi | TC-BF-28 (DROPPED) |
+| Vị trí | `apps/web/src/lib/queue-status.ts`, `KNOWN_STATES`: thiếu `DROPPED`, nên `normalizePosition` đổi `DROPPED` của waitingroom (`services/waitingroom/internal/domain/heartbeat.go`) thành `UNKNOWN` — trạng thái không phải kết thúc |
+| Vì sao chưa ai thấy | Panel trạng thái có sẵn thông điệp DROPPED và `isTerminalState` có `DROPPED`, đều có unit test; nhưng không test nào đi từ **payload** của server tới panel |
+| Cách sửa | Thêm `DROPPED` vào `KNOWN_STATES`; unit test mới trong `queue-status.test.ts` |
+
+### Lỗi của chính bộ test (đã sửa)
+
+| Lỗi | Biểu hiện | Cách sửa |
+|---|---|---|
+| Locator trùng (TC-BF-28 EXPIRED) | `getByText` khớp 2 phần tử: câu `sr-only` cho trình đọc màn hình và tiêu đề | Dùng `getByRole("heading")` |
+| Giả lập che lỗi (TC-BF-28 DROPPED) | Bản đầu cho lần hỏi thứ ba quay về QUEUED, trang "tự khỏi" | Giữ DROPPED tới khi vào lại hàng, như waitingroom thật |
+| Kết thúc test khi trang còn đang tải (TC-BF-27) | Lần chạy ×20 đầu tiên: 2/20 fail, chạy riêng ×30: 6/30. Test dừng ngay khi tới URL kết quả; lúc teardown gỡ route, request của trang còn đang bay (`/api/v1/events/…`, `issue-tickets`) rơi vào stub `:8080` (không có CORS) và bộ giả lập ghi vi phạm CORS. Không phải lỗi sản phẩm | Chờ trang kết quả tải xong (đơn PAID, QR ở trạng thái `ready`) như test luồng chính; chạy riêng ×40: 40/40 |
