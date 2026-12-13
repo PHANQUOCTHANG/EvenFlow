@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from "@testing-library/react";
+import { act, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { useServerTimeSync } from "./use-server-time-sync";
@@ -75,5 +75,74 @@ describe("useServerTimeSync (EVF-111, AC-1)", () => {
     expect(result.current.synced).toBe(false);
     expect(result.current.error?.message).toContain("HTTP 500");
     expect(result.current.offsetMs).toBe(0);
+  });
+
+  it("DEF-BF-01: dong ho may khach bi chinh lui sau khi da dong bo -> dong bo lai, gio server khong doi", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      let clientNow = 1_000_000;
+      let mono = 0;
+      vi.spyOn(Date, "now").mockImplementation(() => clientNow);
+      vi.spyOn(performance, "now").mockImplementation(() => mono);
+      const serverAt = (client: number) => client + 60_000; // server nhanh 60s so voi gio may BAN DAU
+      let serverNowMs = serverAt(clientNow);
+      global.fetch = vi.fn().mockImplementation(async () => ({
+        ok: true,
+        json: async () => ({ server_time: serverNowMs }),
+      })) as unknown as typeof fetch;
+
+      const { result } = renderHook(() => useServerTimeSync("/api/time"));
+      await vi.waitFor(() => expect(result.current.synced).toBe(true));
+      expect(result.current.getServerNow()).toBe(1_060_000);
+
+      // 1 giay troi qua binh thuong: khong dong bo lai.
+      clientNow += 1_000;
+      mono += 1_000;
+      serverNowMs += 1_000;
+      act(() => {
+        vi.advanceTimersByTime(1_000);
+      });
+      expect(global.fetch).toHaveBeenCalledTimes(1);
+
+      // Khach chinh lui gio may 5 phut; server va dong ho don dieu van chay 1 giay.
+      clientNow += 1_000 - 5 * 60_000;
+      mono += 1_000;
+      serverNowMs += 1_000;
+      act(() => {
+        vi.advanceTimersByTime(1_000);
+      });
+      await vi.waitFor(() => expect(global.fetch).toHaveBeenCalledTimes(2));
+      await vi.waitFor(() => expect(result.current.getServerNow()).toBe(serverNowMs));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("DEF-BF-01: dong bo lai that bai -> giu offset cu, khong roi ve gio may", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    try {
+      let clientNow = 1_000_000;
+      let mono = 0;
+      vi.spyOn(Date, "now").mockImplementation(() => clientNow);
+      vi.spyOn(performance, "now").mockImplementation(() => mono);
+      global.fetch = vi
+        .fn()
+        .mockResolvedValueOnce({ ok: true, json: async () => ({ server_time: 1_060_000 }) })
+        .mockRejectedValue(new Error("offline")) as unknown as typeof fetch;
+
+      const { result } = renderHook(() => useServerTimeSync("/api/time"));
+      await vi.waitFor(() => expect(result.current.synced).toBe(true));
+
+      clientNow -= 5 * 60_000;
+      mono += 1_000;
+      act(() => {
+        vi.advanceTimersByTime(1_000);
+      });
+      await vi.waitFor(() => expect(result.current.error).not.toBeNull());
+      expect(result.current.synced).toBe(true);
+      expect(result.current.offsetMs).toBe(60_000);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

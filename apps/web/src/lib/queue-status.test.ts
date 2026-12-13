@@ -68,6 +68,12 @@ describe("normalizePosition — AC-5 du lieu trung thuc", () => {
     expect(s.etaSeconds).toBeNull();
   });
 
+  it("DEF-BF-02: DROPPED cua waitingroom duoc giu nguyen (khong bien thanh UNKNOWN) va la ket thuc", () => {
+    const s = normalizePosition({ state: "DROPPED", rank: -1, poll_after_ms: 3000 });
+    expect(s.state).toBe("DROPPED");
+    expect(isTerminalState(s.state)).toBe(true);
+  });
+
   it("BR-Q1: LOBBY khong co rank ke ca khi payload lo co so", () => {
     expect(normalizePosition({ state: "LOBBY", rank: 12, poll_after_ms: 15000 }).rank).toBeNull();
   });

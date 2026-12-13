@@ -40,6 +40,10 @@ const KNOWN_STATES: ReadonlySet<QueueState> = new Set<QueueState>([
   "ADMITTED",
   "EXPIRED",
   "SOLD_OUT",
+  // Waitingroom that tra DROPPED (mat ket noi qua han giu cho, EVF-58). Thieu o day thi no bi doi
+  // thanh UNKNOWN: khach thay "chua xac dinh trang thai, thu lai sau" thay vi "da mat cho, xep lai",
+  // va trang poll mai mot trang thai da ket thuc (DEF-BF-02).
+  "DROPPED",
   "UNKNOWN",
 ]);
 
