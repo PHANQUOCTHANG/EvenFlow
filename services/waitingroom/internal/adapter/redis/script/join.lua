@@ -12,6 +12,7 @@
 -- KEYS[4] = wr:{ev}:seq       STR   bo dem tang dan
 -- KEYS[5] = wr:{ev}:meta      HASH  sale_start_ms, shuffled
 -- KEYS[6] = wr:{ev}:sess      HASH  token -> json(identity, state, joined_at)
+-- KEYS[7] = wr:{ev}:admitted  ZSET  token -> expire_at_ms
 --
 -- ARGV[1] = identity_id
 -- ARGV[2] = token moi (goi tao san, chi dung khi chua ton tai)
@@ -37,8 +38,15 @@ if existing then
   if redis.call('SISMEMBER', KEYS[2], existing) == 1 then
     return { 'LOBBY', existing, -1, 0 }
   end
-  -- Khong o lobby cung khong o queue -> da duoc admit (hoac het han).
-  return { 'ADMITTED', existing, 0, 0 }
+  local exp = redis.call('ZSCORE', KEYS[7], existing)
+  if exp and tonumber(exp) >= now then
+    return { 'ADMITTED', existing, 0, 0 }
+  end
+  -- Token cu da het han suat mua (hoac da bi status.lua don di): tra token chet ve se lam client
+  -- ket o UNKNOWN mai. Bo lien ket va cap token moi o CUOI hang -- het TTL thi khong duoc uu
+  -- tien khi xep lai (BR-Q7).
+  redis.call('HDEL', KEYS[1], identity)
+  redis.call('ZREM', KEYS[7], existing)
 end
 
 -- 1b. Het ve han (EV-146): khong ghi danh them ai vao hang vo vong. Nguoi da co cho o tren van duoc tra

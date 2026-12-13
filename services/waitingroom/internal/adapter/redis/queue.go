@@ -48,6 +48,7 @@ func (q *Queue) keys(eventID string) []string {
 	return []string{
 		k(eventID, "tok"), k(eventID, "lobby"), k(eventID, "queue"),
 		k(eventID, "seq"), k(eventID, "meta"), k(eventID, "sess"),
+		k(eventID, "admitted"),
 	}
 }
 
