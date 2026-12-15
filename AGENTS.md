@@ -38,7 +38,7 @@ EventFlow là monorepo đa ngôn ngữ (**Go 1.26** + **Next.js 15 / React 18** 
 ## 3. Quy ước Git, Commit & Chất lượng
 
 - **Nhánh:** Tạo từ `develop`: `feature/EV-<n>-mo-ta` (hoặc `feat/EVF-<n>-mo-ta`), `fix/EV-<n>-mo-ta`. Không commit thẳng vào `main` hay `develop`.
-- **Commit (Conventional Commits):** `<type>(<scope>): <mo ta> (EV-<n>)` — ví dụ: `feat(ticketing): them redis hold gate (EV-130)`.
+- **Commit (Conventional Commits, bắt buộc tiếng Anh):** `<type>(<scope>): <english description> (EV-<n>)` — ví dụ: `feat(ticketing): add redis hold gate (EV-130)`. Không viết commit message bằng tiếng Việt.
 - **Coverage tối thiểu:**
   - Go `internal/domain/` + `internal/app/`: **≥ 70%** (kiểm bởi `.github/scripts/check-domain-coverage.sh`).
   - Web (`apps/web`): **≥ 70%** lines/functions/statements, **≥ 60%** branches.
