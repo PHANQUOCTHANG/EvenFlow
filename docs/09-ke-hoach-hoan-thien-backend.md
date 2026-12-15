@@ -1,6 +1,6 @@
 # EventFlow — Kế hoạch hoàn thiện backend
 
-Cập nhật: 2026-10-10. Phạm vi: `services/`, `libs/go/`, `migrations/`, `deploy/`, `tests/`.
+Cập nhật: 2026-12-15 (đồng bộ trạng thái thực tế theo mã nguồn; bản gốc 2026-10-10). Phạm vi: `services/`, `libs/go/`, `migrations/`, `deploy/`, `tests/`.
 Frontend (`apps/web`, epic E9) không nằm trong kế hoạch này; chỉ ghi các điểm backend phải sẵn sàng cho frontend.
 
 Mã `EVF-n` là issue trong [04-jira-backlog.md](04-jira-backlog.md). Kế hoạch này **không thay** backlog: backlog nói *làm gì*, tài liệu này nói *làm theo thứ tự nào* dựa trên hiện trạng code.
@@ -19,16 +19,16 @@ Nên thứ tự ở đây là: nối cho chạy → dựng nền → hoàn thi�
 
 | GĐ | Tên | Việc chính | Loại | Phụ thuộc | Trạng thái |
 |---|---|---|---|---|---|
-| 0 | Nối dây | Seed, nạp tồn kho Redis, chạy worker + admit controller, smoke | Nối dây | — | **Xong** (nhánh `feat/phase-0-wiring`) |
-| 1 | Thư viện dùng chung | HTTP, quan trắc, test tích hợp, idempotency, message queue, outbox | Nền | 0 | **Đang làm** — PR A (`httpx`), PR B (`otelx`), W3 (`testx` + cổng oversell, EV-134), W4 (`idem`, EV-128) và W5 (`mq`) đã merge; còn W6 (`outbox`) là PR #55 draft, chờ duyệt migration |
-| 2 | Ticketing hoàn chỉnh | Đối soát tồn kho, giới hạn mua, API đơn hàng / huỷ hold / tình trạng vé | Nghiệp vụ + hệ thống | 1 | **Đang làm** — đối soát tồn kho (EV-132) đã merge (PR #58); giới hạn mua (EV-130) ở nhánh `feature/EV-130-purchase-limit`; API đơn hàng, huỷ hold, tình trạng vé, dọn dẹp chưa làm |
-| 3 | Identity + Gateway | Đăng ký/đăng nhập, OTP, JWT, RBAC, queue token có ký, gateway | Nghiệp vụ | 1 | Chưa làm |
-| 4 | Event | CRUD sự kiện, state machine, lịch mở bán, khoá quota | Nghiệp vụ | 3 | **Đang làm** — vòng đời sự kiện (EV-117, PR #59) và kiểm duyệt AI + hàng đợi Moderator (EV-120, EV-121) đã vào `develop` |
-| 5 | Phòng chờ hoàn chỉnh | Bầu leader, đo sức khoẻ thật, lottery, heartbeat, hết vé, API Ops | Hệ thống | 3, 4 | **Đang làm** — bầu leader có fencing và đo sức khoẻ thật (EV-142) ở nhánh `feature/EV-142-admit-leader-fencing`; lottery, heartbeat, hết vé, API Ops chưa làm |
-| 6 | Thanh toán + phát vé | Webhook exactly-once, đối soát đơn treo, vé QR, email | Nghiệp vụ | 2, 4 | Chưa làm |
-| 7 | AI | Consumer, Gemini thật, cache, suy biến, kiểm duyệt | Nghiệp vụ + hệ thống | 1 (phần `mq`), 4 | **Đang làm** — khung 4 consumer + Gemini thật (EV-157, PR #67), retry/phân loại lỗi + alert DLQ (EV-159, PR #69) đã merge; API trợ lý (EV-171) ở nhánh `feature/EV-171-assistant-api`; tool-call thật, suy biến thật, chống injection, cache vector chưa làm |
-| 8 | Anti-bot | Rule engine, chấm điểm rủi ro, Turnstile | Nghiệp vụ | 3 | Chưa làm |
-| 9 | Vận hành + chịu tải | K8s, autoscale, load shedding, k6 100k VU, chaos drill | Hệ thống | tất cả | Chưa làm |
+| 0 | Nối dây | Seed, nạp tồn kho Redis, chạy worker + admit controller, smoke | Nối dây | — | **Xong** |
+| 1 | Thư viện dùng chung | HTTP, quan trắc, test tích hợp, idempotency, message queue, outbox | Nền | 0 | **Xong** (`httpx`, `otelx`, `testx`, `idem`, `mq` đã hoàn thiện; outbox relay đặt theo từng service) |
+| 2 | Ticketing hoàn chỉnh | Đối soát tồn kho, giới hạn mua, API đơn hàng / huỷ hold / tình trạng vé | Nghiệp vụ + hệ thống | 1 | **Xong** (hold/cancel, order detail, purchase limit BR-O4, availability, reconciler, QR/check-in, outbox relay) |
+| 3 | Identity + Gateway | Đăng ký/đăng nhập, OTP, JWT, RBAC, queue token có ký, gateway | Nghiệp vụ | 1 | **Xong** (`identity` + `gateway` chạy qua `:8080`, `authx`, `pii` AES-GCM + redaction) |
+| 4 | Event | CRUD sự kiện, state machine, lịch mở bán, khoá quota | Nghiệp vụ | 3 | **Xong** (CRUD, state machine, AI moderation webhook + Moderator queue, media, `SaleOpener`, `EventDiscovery`) |
+| 5 | Phòng chờ hoàn chỉnh | Bầu leader, đo sức khoẻ thật, lottery, heartbeat, hết vé, API Ops | Hệ thống | 3, 4 | **Xong phần lõi** (`leader` fencing, `loadsignal`, lottery `shuffle.lua`, heartbeat, `SoldOutWatcher`, Ops API; còn nối `BotGuard`) |
+| 6 | Thanh toán + phát vé | Webhook exactly-once, đối soát đơn treo, vé QR, email | Nghiệp vụ | 2, 4 | **Xong** (`payment` + `notification` + `ticketing-worker` tự phát vé qua `order.paid`) |
+| 7 | AI | Consumer, Gemini thật, cache, suy biến, kiểm duyệt | Nghiệp vụ + hệ thống | 1 (phần `mq`), 4 | **Đang làm** — `chat` & `moderation`, limiter RPM/TPM, FAQ, semantic cache, singleflight, 4 nấc suy biến, eval 200 câu đã có; `anomaly` & `report` còn khung |
+| 8 | Anti-bot | Rule engine, chấm điểm rủi ro, Turnstile | Nghiệp vụ | 3 | **Chưa làm** (`services/antibot` mới là stub `/healthz`; `waitingroom` đang truyền `BotGuard = nil`) |
+| 9 | Vận hành + chịu tải | K8s, autoscale, load shedding, k6 100k VU, chaos drill | Hệ thống | tất cả | **Đang làm** — K8s manifests, `validate.sh`, `prewarm-cronjob`, load shedding, `alerts.yml`, `runbook.md`, bộ k6 đã có; chưa diễn tập 100k VU & chaos drill trên staging |
 
 ```
 0 ──> 1 ──┬──> 2 ─────────────┬──> 6 ──┐

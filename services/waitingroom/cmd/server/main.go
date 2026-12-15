@@ -17,6 +17,7 @@ import (
 	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/libs/go/loadsignal"
 	"github.com/eventflow/eventflow/libs/go/otelx"
+	antibotadapter "github.com/eventflow/eventflow/services/waitingroom/internal/adapter/antibot"
 	httpadapter "github.com/eventflow/eventflow/services/waitingroom/internal/adapter/http"
 	postgresadapter "github.com/eventflow/eventflow/services/waitingroom/internal/adapter/postgres"
 	redisadapter "github.com/eventflow/eventflow/services/waitingroom/internal/adapter/redis"
@@ -84,8 +85,14 @@ func run(log *slog.Logger) error {
 	// QUEUE_REQUIRE_DEVICE=false cho phep join khi phien chua gan thiet bi (chi dev / k6).
 	requireDevice := env("QUEUE_REQUIRE_DEVICE", "true") != "false"
 
+	var bots httpadapter.BotGuard
+	if abURL := env("ANTIBOT_URL", ""); abURL != "" {
+		bots = antibotadapter.NewClient(abURL, 100*time.Millisecond)
+		log.Info("antibot da bat", "url", abURL)
+	}
+
 	st := store{queue}
-	h := httpadapter.New(st, nil, log).
+	h := httpadapter.New(st, bots, log).
 		WithQueueTokens(queueSecret, requireDevice).
 		WithHeartbeater(st)
 

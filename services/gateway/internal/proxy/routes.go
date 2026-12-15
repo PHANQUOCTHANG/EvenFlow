@@ -85,6 +85,8 @@ func Routes() []Route {
 		{Pattern: "DELETE /v1/ops/events/{eventID}/admit-override", Upstream: config.Waitingroom, Access: Authenticated, Roles: []string{"ops"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 		{Pattern: "GET /v1/ops/events/{eventID}/inventory", Upstream: config.Ticketing, Access: Authenticated, Roles: []string{"ops"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 		{Pattern: "GET /v1/ops/ai/mode", Upstream: config.Assistant, Access: Authenticated, Roles: []string{"ops"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
+		{Pattern: "/v1/ops/antibot/", Upstream: config.Antibot, Access: Authenticated, Roles: []string{"ops"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
+		{Pattern: "/v1/moderator/antibot/", Upstream: config.Antibot, Access: Authenticated, Roles: []string{"moderator"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 		{Pattern: "GET /v1/organizer/events/{eventID}/sales", Upstream: config.Ticketing, Access: Authenticated, Roles: []string{"organizer"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 
 		// Khong bao gio ra ngoai: callback noi bo (vd PATCH /internal/v1/events/{id}/ai-verdict),

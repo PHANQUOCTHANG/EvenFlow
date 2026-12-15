@@ -120,18 +120,16 @@ Redis lệch số **không thể** gây oversell — chỉ có thể gây "báo 
 
 ## Trạng thái hiện tại
 
-Đây là **scaffold theo kế hoạch trong `docs/`**, không phải hệ thống đã chạy production.
+Hệ thống đã chạy được trọn luồng end-to-end trên local Compose (`make up && make migrate && make seed && make demo` — 37 bước qua gateway), nhưng chưa chạy load test 100k VU và chaos drill trên môi trường staging/production.
 
 | Đã có | Còn phải làm |
 |---|---|
-| Schema đầy đủ + mọi bất biến chống oversell | Các service `gateway`, `identity`, `event`, `payment`, `antibot`, `notification` mới có thư mục |
-| 4 Lua script phòng chờ + 2 script ticketing | `apps/web` mới có khung |
-| Admit controller AIMD, chạy được (`cmd/controller`) | Helper testcontainers cho EVF-39 |
-| Postgres repo (hold + release idempotent) | K8s manifest cho service ngoài `web` |
-| Hold sweeper + seeder nạp tồn kho Redis (`cmd/worker`) | Gemini client thật, FAQ matcher, semantic cache |
-| Luồng xếp hàng → admit → giữ ghế → trả kho chạy qua `make smoke` | Outbox relay, đối soát tồn kho, bầu leader cho controller |
-| Limiter Gemini + suy biến 4 nấc | |
-| Compose, Dockerfile, RabbitMQ topology, k6, alert | |
+| 8/9 backend service đã hiện thực & nối luồng (`gateway`, `identity`, `event`, `waitingroom`, `ticketing`, `payment`, `notification`, `ai-worker`) | `services/antibot` mới là stub `/healthz` (`waitingroom` đang truyền `BotGuard = nil`) |
+| `libs/go` đầy đủ (`authx`, `httpx`, `idem`, `leader`, `loadsignal`, `mq`, `otelx`, `pii`, `redisx`, `testx`, `activeevents`) | Consumer `ai.anomaly.q` và `ai.report.q` mới có khung (chưa hoàn thiện nghiệp vụ) |
+| Chống oversell 4 lớp + test concurrency `EVF-39` (`testx` testcontainers) + đối soát 10s + outbox relay | Nối `antibot` vào `waitingroom` (R1–R7, Turnstile, `bot_decisions`) |
+| Admit controller AIMD + leader fencing (`EV-142`) + `loadsignal` + `EventDiscovery` | Diễn tập load test 100k VU (k6) và chaos drill trên K8s staging |
+| `apps/web` (Next.js 15 ISR, phòng chờ, checkout, Organizer, Ops, `/api/healthz` & `/api/readyz`) + Playwright E2E | |
+| K8s Kustomize (`base` + `overlays/{local,staging}` + `prewarm-cronjob`), `alerts.yml`, Grafana, Runbook | |
 
 Chạy không cần `make` (Windows): `bash deploy/scripts/seed.sh` rồi `bash deploy/scripts/smoke.sh`.
 Cần Docker; không cần `psql` hay `redis-cli` trên máy host.
