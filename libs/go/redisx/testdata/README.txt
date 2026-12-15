@@ -1,0 +1,1 @@
+ignored non-lua fixture
