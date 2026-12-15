@@ -34,7 +34,7 @@ func newPeerFixture(t *testing.T, peer string, trusted []netip.Prefix, mutate ..
 		MaxBodyBytes:   1 << 10,
 		TrustedProxies: trusted,
 	}
-	for _, name := range []string{config.Identity, config.Event, config.Waitingroom, config.Ticketing, config.Payment, config.Assistant} {
+	for _, name := range []string{config.Identity, config.Event, config.Waitingroom, config.Ticketing, config.Payment, config.Assistant, config.Antibot} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			body, _ := io.ReadAll(r.Body)
 			f.up.mu.Lock()

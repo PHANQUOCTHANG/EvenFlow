@@ -75,7 +75,7 @@ func newFixture(t *testing.T, mutate ...func(*config.Config)) *fixture {
 		},
 		MaxBodyBytes: 1 << 10,
 	}
-	for _, name := range []string{config.Identity, config.Event, config.Waitingroom, config.Ticketing, config.Payment, config.Assistant} {
+	for _, name := range []string{config.Identity, config.Event, config.Waitingroom, config.Ticketing, config.Payment, config.Assistant, config.Antibot} {
 		srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			body, _ := io.ReadAll(r.Body)
 			f.up.mu.Lock()

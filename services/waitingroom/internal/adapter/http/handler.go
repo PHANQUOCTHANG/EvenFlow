@@ -110,7 +110,8 @@ func (h *Handler) heartbeat(w http.ResponseWriter, r *http.Request) {
 }
 
 type joinRequest struct {
-	Signals map[string]any `json:"signals"` // tin hieu hanh vi cho anti-bot
+	TurnstileToken string         `json:"turnstile_token"`
+	Signals        map[string]any `json:"signals"` // tin hieu hanh vi cho anti-bot
 }
 
 func (h *Handler) join(w http.ResponseWriter, r *http.Request) {
@@ -139,7 +140,23 @@ func (h *Handler) join(w http.ResponseWriter, r *http.Request) {
 	_ = json.NewDecoder(r.Body).Decode(&req)
 
 	if h.bots != nil {
-		allow, challenge, err := h.bots.Check(r.Context(), eventID, identityID, req.Signals)
+		sig := make(map[string]any, len(req.Signals)+4)
+		for k, v := range req.Signals {
+			sig[k] = v
+		}
+		sig["_ip"] = r.RemoteAddr
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			sig["_ip"] = xff
+		}
+		sig["_ua"] = r.UserAgent()
+		sig["_device_fp"] = p.DeviceID
+		if tok := req.TurnstileToken; tok != "" {
+			sig["_turnstile_token"] = tok
+		} else if tok := r.Header.Get("X-Turnstile-Token"); tok != "" {
+			sig["_turnstile_token"] = tok
+		}
+
+		allow, challenge, err := h.bots.Check(r.Context(), eventID, identityID, sig)
 		switch {
 		case err != nil:
 			// Anti-bot hong thi KHONG chan khach that. Fail-open o day la lua chon
