@@ -8,8 +8,8 @@ from dataclasses import dataclass
 import pytest
 
 from app.consumers.anomaly import AnomalyConsumer, ProposedRule, make_handler
-from app.gemini.client import GeminiClient
-from app.mq.protocol import PermanentError
+from app.gemini.client import GeminiClient, RateLimited
+from app.mq.protocol import MAX_ATTEMPTS, PermanentError
 from app.mq.runtime import Delivery
 from app.pipeline.anomaly_cluster import summarize_clusters
 
@@ -134,3 +134,129 @@ async def test_anomaly_consumer_mock_mode_and_permanent_error_on_bad_json() -> N
     bad_delivery = Delivery(body=b"{not-json", headers={}, message_id="m2", routing_key="ai.anomaly.q", attempt=1)
     with pytest.raises(PermanentError):
         await handler(bad_delivery)
+
+
+@pytest.mark.asyncio
+async def test_anomaly_consumer_persists_to_redis_with_7day_ttl() -> None:
+    class FakeRedis:
+        def __init__(self) -> None:
+            self.hset_calls: list[tuple[str, str, str]] = []
+            self.expire_calls: list[tuple[str, int]] = []
+
+        async def hset(self, key: str, field: str, value: str) -> int:
+            self.hset_calls.append((key, field, value))
+            return 1
+
+        async def expire(self, key: str, ttl: int) -> bool:
+            self.expire_calls.append((key, ttl))
+            return True
+
+    redis = FakeRedis()
+    gemini = GeminiClient(api_key="", mock=True)
+    consumer = AnomalyConsumer(gemini, redis=redis)
+    body = json.dumps({
+        "job_id": "job-redis",
+        "event_id": "ev-redis-1",
+        "events": _bot_events(6),
+    }).encode()
+
+    proposals = await consumer.handle_message(body)
+    assert len(proposals) == 1
+    assert len(redis.hset_calls) == 1
+    key, field, raw_json = redis.hset_calls[0]
+    assert key == "ai:anomaly:proposals:ev-redis-1"
+    assert field == proposals[0].proposal_id
+    stored = json.loads(raw_json)
+    assert stored["status"] == "PENDING_APPROVAL"
+    assert stored["enabled"] is False
+    assert redis.expire_calls == [("ai:anomaly:proposals:ev-redis-1", 7 * 24 * 3600)]
+
+
+@pytest.mark.asyncio
+async def test_anomaly_consumer_strips_json_fence_sanitizes_action_and_clamps_bounds() -> None:
+    class FencedGemini:
+        _mock = False
+
+        async def generate(self, prompt: str, *, max_output_tokens: int) -> _GenResp:
+            fenced = (
+                "```json\n"
+                + json.dumps({
+                    "rule_name": "bad_action_rule",
+                    "condition_expr": "burst_ratio > 0.9",
+                    "recommended_action": "DROP_ALL",
+                    "threshold": 1.8,
+                    "confidence": -0.2,
+                    "status": "ACTIVE",
+                    "enabled": True,
+                    "rationale": "Fenced output test.",
+                })
+                + "\n```"
+            )
+            return _GenResp(text=fenced)
+
+    consumer = AnomalyConsumer(FencedGemini(), save_fn=lambda _p: None)  # type: ignore[arg-type]
+    body = json.dumps({
+        "job_id": "job-fence",
+        "event_id": "ev-fence",
+        "events": _bot_events(6),
+    }).encode()
+
+    props = await consumer.handle_message(body)
+    assert len(props) == 1
+    assert props[0].recommended_action == "CHALLENGE"
+    assert props[0].threshold == 1.0
+    assert props[0].confidence == 0.0
+    assert props[0].status == "PENDING_APPROVAL"
+    assert props[0].enabled is False
+
+
+@pytest.mark.asyncio
+async def test_anomaly_consumer_rate_limit_retries_then_falls_back_on_final_attempt() -> None:
+    saved: list[ProposedRule] = []
+
+    class LimitedGemini:
+        _mock = False
+
+        async def generate(self, prompt: str, *, max_output_tokens: int) -> _GenResp:
+            raise RateLimited("429")
+
+    consumer = AnomalyConsumer(LimitedGemini(), save_fn=saved.append)  # type: ignore[arg-type]
+    fn = make_handler(consumer)
+    raw = json.dumps({
+        "job_id": "job-429",
+        "event_id": "ev-429",
+        "events": _bot_events(6),
+    }).encode()
+
+    with pytest.raises(RateLimited):
+        await fn(Delivery(body=raw, headers={}, message_id="m1", routing_key="anomaly", attempt=1))
+    assert saved == []
+
+    await fn(
+        Delivery(
+            body=raw,
+            headers={},
+            message_id="m2",
+            routing_key="anomaly",
+            attempt=MAX_ATTEMPTS,
+        )
+    )
+    assert len(saved) == 1
+    assert saved[0].model == "statistical-fallback"
+    assert saved[0].status == "PENDING_APPROVAL"
+    assert saved[0].enabled is False
+
+
+@pytest.mark.asyncio
+async def test_anomaly_consumer_parse_validation_errors() -> None:
+    consumer = AnomalyConsumer(GeminiClient(mock=True))
+    fn = make_handler(consumer)
+
+    bad_payloads = [
+        b"[]",
+        json.dumps({"event_id": "", "events": []}).encode(),
+        json.dumps({"event_id": "ev-1", "events": "not-a-list"}).encode(),
+    ]
+    for body in bad_payloads:
+        with pytest.raises(PermanentError):
+            await fn(Delivery(body=body, headers={}, message_id="m", routing_key="anomaly"))
