@@ -416,7 +416,7 @@ DEF_HEAD = ["Bug ID", "Tiêu đề", "Module/Chức năng", "Môi trường", "C
             "Kết quả thực tế", "Mức độ nghiêm trọng", "Độ ưu tiên", "Trạng thái", "Người phát hiện",
             "Người xử lý", "Ngày phát hiện", "Ngày đóng", "Bằng chứng (PR/commit/screenshot)", "Ghi chú"]
 SEVERITIES = ["Critical", "High", "Medium", "Low"]
-STATUSES = ["New", "Open", "Fixed", "Closed", "Rejected"]
+STATUSES = ["New", "Open", "Fixed", "Closed", "Deferred", "Rejected"]
 DL = "docs/kiem-thu/defect-log.md"
 BB = "docs/workflow/business-bugs/fix-report.md"
 OW = "docs/workflow/ops-warroom"
