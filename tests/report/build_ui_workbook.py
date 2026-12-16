@@ -13,6 +13,7 @@ matching result is "Not run". Inputs (all optional, missing = Not run):
   tests/report/raw/integration-go-<module>.json (go test -tags integration -json) -> INT-GO-*
   tests/report/raw/integration-ai-junit.xml     (pytest -m integration) -> INT-AI
   tests/jmeter/EventFlow-OnSale.jmx + tests/jmeter/results/results.jtl -> PERF-JMETER, PERF-SUMMARY
+  tests/report/raw/coverage/ (+ unit-web-coverage-summary.json)        -> COVERAGE
 
 Run from the repository root:  uvx --with openpyxl python tests/report/build_ui_workbook.py
 """
@@ -819,6 +820,78 @@ def write_perf_summary(wb, stats):
             c.number_format = "0.00%"
 
 
+# ---------------------------------------------------------------- coverage
+COV = RAW / "coverage"
+COV_TARGET = 90.0
+
+
+def coverage_rows():
+    """(module, layer, pct or None, source file) from the raw coverage outputs; missing file = None."""
+    rows = []
+    web = RAW / "unit-web-coverage-summary.json"
+    if web.exists():
+        tot = json.loads(web.read_text(encoding="utf-8"))["total"]
+        for key, layer in (("lines", "Toàn bộ — dòng"), ("functions", "Toàn bộ — hàm"), ("branches", "Toàn bộ — nhánh")):
+            rows.append(("apps/web (Vitest)", layer, float(tot[key]["pct"]), "tests/report/raw/unit-web-coverage-summary.json"))
+    domain = {}
+    da = COV / "domain-app.txt"
+    if da.exists():
+        for m in re.finditer(r"\[(\w+)\] coverage domain/app: ([0-9.]+)%", da.read_text(encoding="utf-8")):
+            domain[m.group(1)] = float(m.group(2))
+    for mod_dir, short, _ in GO_MODULES:
+        fn = COV / f"{short}.func.txt"
+        pct = None
+        if fn.exists():
+            m = re.search(r"total:\s+\(statements\)\s+([0-9.]+)%", fn.read_text(encoding="utf-8"))
+            pct = float(m.group(1)) if m else None
+        rows.append((mod_dir, "Toàn bộ — câu lệnh", pct, f"tests/report/raw/coverage/{short}.func.txt"))
+        if short in domain:
+            rows.append((mod_dir, "internal/domain + internal/app", domain[short],
+                         "tests/report/raw/coverage/domain-app.txt"))
+    xml = COV / "ai-worker-coverage.xml"
+    if xml.exists():
+        root = ET.parse(xml).getroot()
+        src = "tests/report/raw/coverage/ai-worker-coverage.xml"
+        rows.append(("services/ai-worker (pytest-cov)", "Toàn bộ — dòng", round(float(root.get("line-rate")) * 100, 2), src))
+        for pkg in root.iter("package"):
+            if pkg.get("name") == "domain":
+                rows.append(("services/ai-worker (pytest-cov)", "app/domain", round(float(pkg.get("line-rate")) * 100, 2), src))
+    return rows
+
+
+def write_coverage(wb):
+    ws = wb.create_sheet("COVERAGE")
+    ws["A1"].value = "CODE COVERAGE — KIỂM THỬ ĐƠN VỊ (mục tiêu 90%)"
+    ws["A1"].font = F_REPORT_TITLE
+    heads = ["Module", "Layer", "Coverage %", "Target", "Kết quả", "Source file"]
+    for i, h in enumerate(heads):
+        c = ws.cell(row=3, column=i + 1, value=h)
+        c.font, c.fill, c.alignment, c.border = F_B, HEAD_FILL, A_CENTER, BORDER
+    for col, w in zip("ABCDEF", (34, 32, 13, 10, 12, 52)):
+        ws.column_dimensions[col].width = w
+    rows = coverage_rows()
+    if not rows:
+        ws["A4"].value = "Chưa có tests/report/raw/coverage/ — chưa đo độ bao phủ."
+        ws["A4"].font = F_N
+        return
+    for r, (mod, layer, pct, src) in enumerate(rows, start=4):
+        ok = pct is not None and pct >= COV_TARGET
+        vals = [mod, layer, None if pct is None else round(pct / 100, 4), COV_TARGET / 100,
+                "Not run" if pct is None else ("Đạt" if ok else "Chưa đạt"), src]
+        for i, v in enumerate(vals):
+            c = ws.cell(row=r, column=i + 1, value=v)
+            c.font, c.border = F_N, BORDER
+            c.alignment = A_CENTER if i in (2, 3, 4) else A_LEFT
+            if i in (2, 3):
+                c.number_format = "0.00%"
+        ws.cell(row=r, column=5).fill = PASS_FILL if ok else (BLOCK_FILL if pct is None else FAIL_FILL)
+    note = len(rows) + 5
+    ws.cell(row=note, column=1, value=(
+        "Go: go test -p 1 -covermode=atomic ./... (GOMAXPROCS=2); domain+app: .github/scripts/check-domain-coverage.sh. "
+        "Ca đơn vị lỗi đã biết (DEF-UT-002 redisx, DEF-UT-003 ai-worker) vẫn lỗi; độ bao phủ lấy từ cùng lượt chạy. "
+        "Chi tiết: tests/report/raw/coverage/SUMMARY.md")).font = F_N
+
+
 # ---------------------------------------------------------------- main
 def main():
     sheets = ui_sheets() + pw_sheets()
@@ -847,6 +920,7 @@ def main():
     for cs in sheets:
         write_case_sheet(wb, cs)
     write_perf_summary(wb, stats)
+    write_coverage(wb)
     write_report(wb, sheets)
     write_template(wb)
     wb.save(OUT)

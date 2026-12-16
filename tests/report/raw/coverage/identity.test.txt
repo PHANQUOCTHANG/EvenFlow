@@ -1,0 +1,10 @@
+	github.com/eventflow/eventflow/services/identity/cmd/server		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/http	0.239s	coverage: 76.8% of statements
+	github.com/eventflow/eventflow/services/identity/internal/adapter/postgres		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/identity/internal/adapter/redis		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/identity/internal/adapter/smtp		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/identity/internal/adapter/telegram		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/app	0.243s	coverage: 75.4% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/config	0.805s	coverage: 97.7% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/domain	0.941s	coverage: 85.1% of statements
+exit=0

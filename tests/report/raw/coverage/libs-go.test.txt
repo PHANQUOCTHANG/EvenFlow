@@ -1,0 +1,17 @@
+ok  	github.com/eventflow/eventflow/libs/go/activeevents	0.543s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/libs/go/authx	0.629s	coverage: 94.6% of statements
+ok  	github.com/eventflow/eventflow/libs/go/httpx	1.590s	coverage: 89.1% of statements
+ok  	github.com/eventflow/eventflow/libs/go/idem	0.659s	coverage: 70.8% of statements
+ok  	github.com/eventflow/eventflow/libs/go/leader	1.430s	coverage: 83.8% of statements
+ok  	github.com/eventflow/eventflow/libs/go/loadsignal	0.913s	coverage: 49.0% of statements
+ok  	github.com/eventflow/eventflow/libs/go/mq	2.162s	coverage: 89.3% of statements
+ok  	github.com/eventflow/eventflow/libs/go/otelx	0.254s	coverage: 86.4% of statements
+ok  	github.com/eventflow/eventflow/libs/go/pii	0.928s	coverage: 89.7% of statements
+--- FAIL: TestScriptSet_Run_EvalShaFallbackAndMissingScript (0.00s)
+    scripts_test.go:114: got="" err=NOSCRIPT No matching script. Please use EVAL. sha=1 eval=0
+FAIL
+coverage: 86.2% of statements
+FAIL	github.com/eventflow/eventflow/libs/go/redisx	1.056s
+ok  	github.com/eventflow/eventflow/libs/go/testx	0.803s	coverage: 27.0% of statements
+FAIL
+exit=1

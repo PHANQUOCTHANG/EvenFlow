@@ -1,0 +1,12 @@
+ok  	github.com/eventflow/eventflow/services/ticketing/cmd/server	0.255s	coverage: 4.8% of statements
+	github.com/eventflow/eventflow/services/ticketing/cmd/worker		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/ticketing/internal/adapter/http	3.481s	coverage: 90.2% of statements
+ok  	github.com/eventflow/eventflow/services/ticketing/internal/adapter/metrics	2.077s	coverage: 100.0% of statements
+	github.com/eventflow/eventflow/services/ticketing/internal/adapter/mq		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/ticketing/internal/adapter/postgres	0.194s	coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/ticketing/internal/adapter/redis	0.210s	coverage: 8.4% of statements
+ok  	github.com/eventflow/eventflow/services/ticketing/internal/app	1.076s	coverage: 86.9% of statements
+ok  	github.com/eventflow/eventflow/services/ticketing/internal/domain	0.812s	coverage: 96.9% of statements
+?   	github.com/eventflow/eventflow/services/ticketing/internal/port	[no test files]
+ok  	github.com/eventflow/eventflow/services/ticketing/internal/worker	0.514s	coverage: 73.7% of statements
+exit=0

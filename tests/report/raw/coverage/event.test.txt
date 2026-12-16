@@ -1,0 +1,11 @@
+	github.com/eventflow/eventflow/services/event/cmd/prewarm		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/event/cmd/server		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/adapter/http	0.456s	coverage: 81.5% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/adapter/media	1.741s	coverage: 93.8% of statements
+	github.com/eventflow/eventflow/services/event/internal/adapter/postgres		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/app	0.807s	coverage: 79.2% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/domain	0.796s	coverage: 85.1% of statements
+?   	github.com/eventflow/eventflow/services/event/internal/port	[no test files]
+ok  	github.com/eventflow/eventflow/services/event/internal/prewarm	1.845s	coverage: 76.3% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/worker	0.240s	coverage: 25.9% of statements
+exit=0
