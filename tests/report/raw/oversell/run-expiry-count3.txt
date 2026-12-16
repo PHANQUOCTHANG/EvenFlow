@@ -1,0 +1,40 @@
+=== RUN   TestNoOversell_WithConcurrentExpiry
+2026/12/16 14:43:19 github.com/testcontainers/testcontainers-go - Connected to docker: 
+  Server Version: 28.5.1
+  API Version: 1.51
+  Operating System: Docker Desktop (containerized)
+  Total Memory: 11957 MB
+  Labels:
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+  Testcontainers for Go Version: v0.44.0
+  Resolved Docker Host: npipe:////./pipe/docker_engine
+  Resolved Docker Socket Path: //./pipe/docker_engine
+  Test SessionID: eb198869a5750c169ce1fb38f5d65c8ca0f9d571af69f4b5ac8aab0706cab091
+  Test ProcessID: 3ce97f43-0e7c-43de-af40-1d5e17e0427f
+2026/12/16 14:43:20 🐳 Creating container for image postgres:16-alpine
+2026/12/16 14:43:20 ✅ Container created: e29f43b66ae5
+2026/12/16 14:43:20 🐳 Starting container: e29f43b66ae5
+2026/12/16 14:43:20 ✅ Container started: e29f43b66ae5
+2026/12/16 14:43:20 ⏳ Waiting for container id e29f43b66ae5 image: postgres:16-alpine. Waiting for: all of: [log message "database system is ready to accept connections" (occurrence: 2), port 5432/tcp to be listening]
+2026/12/16 14:43:24 🔔 Container is ready: e29f43b66ae5
+2026/12/16 14:43:24 🐳 Creating container for image redis:7-alpine
+2026/12/16 14:43:24 ✅ Container created: 09263fead2cf
+2026/12/16 14:43:24 🐳 Starting container: 09263fead2cf
+2026/12/16 14:43:24 ✅ Container started: 09263fead2cf
+2026/12/16 14:43:24 ⏳ Waiting for container id 09263fead2cf image: redis:7-alpine. Waiting for: all of: [port 6379/tcp to be listening, log message "* Ready to accept connections"]
+2026/12/16 14:43:24 🔔 Container is ready: 09263fead2cf
+--- PASS: TestNoOversell_WithConcurrentExpiry (24.78s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.70s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.87s)
+PASS
+2026/12/16 14:44:22 🐳 Stopping container: 09263fead2cf
+2026/12/16 14:44:23 ✅ Container stopped: 09263fead2cf
+2026/12/16 14:44:23 🐳 Terminating container: 09263fead2cf
+2026/12/16 14:44:23 🚫 Container terminated: 09263fead2cf
+2026/12/16 14:44:23 🐳 Stopping container: e29f43b66ae5
+2026/12/16 14:44:23 ✅ Container stopped: e29f43b66ae5
+2026/12/16 14:44:23 🐳 Terminating container: e29f43b66ae5
+2026/12/16 14:44:23 🚫 Container terminated: e29f43b66ae5
+ok  	github.com/eventflow/eventflow/services/ticketing/test/concurrency	64.339s
