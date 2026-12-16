@@ -265,17 +265,20 @@ func (m *MemoryRepository) ProcessPaymentFailedTx(_ context.Context, params doma
 	if order.Status == "PAID" || order.Status == "ISSUED" {
 		return alreadyPaid(params.PaymentID), nil
 	}
+	// Khop giong Postgres: cung provider va (ma giao dich HOAC payment_id), khong khop theo order_id
+	// (challenge EV-200 muc 3). Dong SUCCEEDED duoc uu tien -> no-op.
+	matches := func(p domain.Payment) bool {
+		return p.Provider == params.Provider &&
+			(p.ProviderTxnID == params.ProviderTxnID || (params.PaymentID != "" && p.ID == params.PaymentID))
+	}
 	for _, p := range m.payments {
-		if p.Provider == params.Provider && p.ProviderTxnID == params.ProviderTxnID && p.Status == domain.StatusSucceeded {
+		if matches(p) && p.Status == domain.StatusSucceeded {
 			return alreadyPaid(p.ID), nil
 		}
 	}
 
 	for id, p := range m.payments {
-		if p.Status == domain.StatusSucceeded {
-			continue // khong bao gio ghi de mot thanh toan da thanh cong
-		}
-		if p.OrderID == params.OrderID || (p.Provider == params.Provider && p.ProviderTxnID == params.ProviderTxnID) {
+		if matches(p) {
 			p.Status = domain.StatusFailed
 			p.RawPayload = params.RawPayload
 			m.payments[id] = p

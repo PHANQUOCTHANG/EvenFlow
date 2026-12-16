@@ -446,11 +446,15 @@ func (r *Repository) ProcessPaymentFailedTx(ctx context.Context, params domain.P
 		return alreadyPaid(params.PaymentID), nil
 	}
 
+	// Tim thanh toan theo ma giao dich HOAC payment_id: callback VNPay mang vnp_TransactionNo khac ma luu
+	// luc khoi tao, nen phai khop ca theo payment_id (review EV-200 F2). Uu tien dong SUCCEEDED neu co.
 	var existingID, existingStatus string
 	err = tx.QueryRow(ctx, `
 		SELECT id, status FROM payments
-		WHERE provider = $1 AND provider_txn_id = $2
-		FOR UPDATE;`, string(params.Provider), params.ProviderTxnID).Scan(&existingID, &existingStatus)
+		WHERE provider = $1 AND (provider_txn_id = $2 OR ($3 <> '' AND id::text = $3))
+		ORDER BY (status = 'SUCCEEDED') DESC
+		LIMIT 1
+		FOR UPDATE;`, string(params.Provider), params.ProviderTxnID, params.PaymentID).Scan(&existingID, &existingStatus)
 	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
 		return domain.WebhookProcessResult{}, fmt.Errorf("truy van thanh toan that bai: %w", err)
 	}
@@ -461,6 +465,33 @@ func (r *Repository) ProcessPaymentFailedTx(ctx context.Context, params domain.P
 	rawBytes, err := json.Marshal(params.RawPayload)
 	if err != nil {
 		rawBytes = []byte("{}")
+	}
+
+	if existingID != "" {
+		// Cap nhat dung dong da co (PENDING/FAILED), khong doi provider_txn_id de khong vuong UNIQUE.
+		var updatedID string
+		err = tx.QueryRow(ctx, `
+			UPDATE payments SET status = 'FAILED', raw_payload = $2
+			WHERE id = $1 AND status <> 'SUCCEEDED'
+			RETURNING id;`, existingID, rawBytes).Scan(&updatedID)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return alreadyPaid(existingID), nil
+			}
+			return domain.WebhookProcessResult{}, fmt.Errorf("ghi nhan thanh toan that bai: %w", err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return domain.WebhookProcessResult{}, fmt.Errorf("commit transaction failed that bai: %w", err)
+		}
+		return domain.WebhookProcessResult{
+			Success:       false,
+			AlreadyDone:   false,
+			OrderID:       params.OrderID,
+			PaymentID:     updatedID,
+			ProviderTxnID: params.ProviderTxnID,
+			Status:        domain.StatusFailed,
+			Message:       "da ghi nhan thanh toan that bai",
+		}, nil
 	}
 
 	// Lop chan cuoi: upsert khong bao gio ghi de mot thanh toan SUCCEEDED.
