@@ -1,0 +1,5 @@
+$ go run . (probe: libs/go/redisx.ScriptSet against eventflow-redis-1 after SCRIPT FLUSH)
+SCRIPT FLUSH: OK
+script exists before Run: [false]
+Run(echo) after flush -> val=hello err=<nil>
+raw EVALSHA error type=proto.RedisError HasErrorPrefix(NOSCRIPT)=true

@@ -1,0 +1,6 @@
+=== RUN   TestScriptSet_Run_EvalShaFallbackAndMissingScript
+    scripts_test.go:114: got="" err=NOSCRIPT No matching script. Please use EVAL. sha=1 eval=0
+--- FAIL: TestScriptSet_Run_EvalShaFallbackAndMissingScript (0.00s)
+FAIL
+FAIL	github.com/eventflow/eventflow/libs/go/redisx	0.677s
+FAIL

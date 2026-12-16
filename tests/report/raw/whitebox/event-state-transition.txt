@@ -1,0 +1,182 @@
+=== RUN   TestEventLifecycle_StateTransitionTable
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/DRAFT_Cancel
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Cancel
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/SCHEDULED_Cancel
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/ON_SALE_Cancel
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/SOLD_OUT_Cancel
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/CLOSED_Cancel
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/COMPLETED_Cancel
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/REJECTED_Cancel
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_Submit
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_Approve
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_ApproveOverride
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_Reject
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_OpenSale
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_MarkSoldOut
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_CloseSale
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_Complete
+=== RUN   TestEventLifecycle_StateTransitionTable/CANCELLED_Cancel
+--- PASS: TestEventLifecycle_StateTransitionTable (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/DRAFT_Cancel (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/PENDING_REVIEW_Cancel (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SCHEDULED_Cancel (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/ON_SALE_Cancel (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/SOLD_OUT_Cancel (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CLOSED_Cancel (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/COMPLETED_Cancel (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/REJECTED_Cancel (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_Submit (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_Approve (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_ApproveOverride (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_Reject (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_OpenSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_MarkSoldOut (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_CloseSale (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_Complete (0.00s)
+    --- PASS: TestEventLifecycle_StateTransitionTable/CANCELLED_Cancel (0.00s)
+=== RUN   TestEventLifecycle_Guards
+--- PASS: TestEventLifecycle_Guards (0.00s)
+=== RUN   TestSubmitForReview_LoopTesting
+=== RUN   TestSubmitForReview_LoopTesting/0_lan_lap:_khong_co_hang_ve
+=== RUN   TestSubmitForReview_LoopTesting/1_lan_lap:_1_hang_ve_hop_le
+=== RUN   TestSubmitForReview_LoopTesting/1_lan_lap:_1_hang_ve_quota_0
+=== RUN   TestSubmitForReview_LoopTesting/2_lan_lap:_hang_ve_hop_le_o_cuoi
+=== RUN   TestSubmitForReview_LoopTesting/m_=_5_lan_lap:_khong_hang_nao_hop_le
+=== RUN   TestSubmitForReview_LoopTesting/n_=_1000_lan_lap:_hang_hop_le_o_cuoi
+--- PASS: TestSubmitForReview_LoopTesting (0.00s)
+    --- PASS: TestSubmitForReview_LoopTesting/0_lan_lap:_khong_co_hang_ve (0.00s)
+    --- PASS: TestSubmitForReview_LoopTesting/1_lan_lap:_1_hang_ve_hop_le (0.00s)
+    --- PASS: TestSubmitForReview_LoopTesting/1_lan_lap:_1_hang_ve_quota_0 (0.00s)
+    --- PASS: TestSubmitForReview_LoopTesting/2_lan_lap:_hang_ve_hop_le_o_cuoi (0.00s)
+    --- PASS: TestSubmitForReview_LoopTesting/m_=_5_lan_lap:_khong_hang_nao_hop_le (0.00s)
+    --- PASS: TestSubmitForReview_LoopTesting/n_=_1000_lan_lap:_hang_hop_le_o_cuoi (0.00s)
+PASS
+ok  	github.com/eventflow/eventflow/services/event/internal/domain	0.887s

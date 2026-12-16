@@ -1,0 +1,146 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: tests/load/main.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 2000 max VUs, 1m0s max duration (incl. graceful stop):
+              * joinBurst: Up to 400.00 iterations/s for 30s over 3 stages (maxVUs: 400-2000, exec: joinBurst, gracefulStop: 30s)
+
+time="2026-12-16T07:05:58Z" level=warning msg="\n[load] ******** REMOTE TARGET http://host.docker.internal:8080 (ALLOW_REMOTE=1, REMOTE_CONFIRM set) ********\n" source=console
+time="2026-12-16T07:05:58Z" level=info msg="[load] profile=spike run=stress2000 event=22222222-2222-4222-8222-000000000194 ticket_type=2589641a-0b6e-d281-8ca8-70a0561a2a69 users=6500 quota=200 (must equal the seeded QUOTA) hold_ttl=600s webhook_rate=8/s" source=console
+
+running (0m00.9s), 0316/0400 VUs, 18 complete and 0 interrupted iterations
+joinBurst   [   3% ] 0316/0400 VUs  00.8s/30s  400.00 iters/s
+
+running (0m01.9s), 0484/0485 VUs, 105 complete and 0 interrupted iterations
+joinBurst   [   6% ] 0484/0485 VUs  01.8s/30s  400.00 iters/s
+
+running (0m02.9s), 0587/0588 VUs, 254 complete and 0 interrupted iterations
+joinBurst   [   9% ] 0587/0588 VUs  02.8s/30s  400.00 iters/s
+
+running (0m03.9s), 0671/0672 VUs, 445 complete and 0 interrupted iterations
+joinBurst   [  13% ] 0671/0672 VUs  03.8s/30s  400.00 iters/s
+
+running (0m04.9s), 0721/0724 VUs, 720 complete and 0 interrupted iterations
+joinBurst   [  16% ] 0721/0724 VUs  04.8s/30s  400.00 iters/s
+
+running (0m05.9s), 0682/0736 VUs, 1004 complete and 0 interrupted iterations
+joinBurst   [  19% ] 0682/0736 VUs  05.8s/30s  071.78 iters/s
+
+running (0m06.9s), 0451/0736 VUs, 1248 complete and 0 interrupted iterations
+joinBurst   [  23% ] 0451/0736 VUs  06.8s/30s  008.00 iters/s
+
+running (0m07.9s), 0264/0736 VUs, 1443 complete and 0 interrupted iterations
+joinBurst   [  26% ] 0264/0736 VUs  07.8s/30s  008.00 iters/s
+
+running (0m08.9s), 0133/0736 VUs, 1582 complete and 0 interrupted iterations
+joinBurst   [  29% ] 0133/0736 VUs  08.8s/30s  008.00 iters/s
+
+running (0m09.9s), 0051/0736 VUs, 1672 complete and 0 interrupted iterations
+joinBurst   [  33% ] 0051/0736 VUs  09.8s/30s  008.00 iters/s
+
+running (0m10.9s), 0016/0736 VUs, 1715 complete and 0 interrupted iterations
+joinBurst   [  36% ] 0016/0736 VUs  10.8s/30s  008.00 iters/s
+
+running (0m11.9s), 0017/0736 VUs, 1722 complete and 0 interrupted iterations
+joinBurst   [  39% ] 0017/0736 VUs  11.8s/30s  008.00 iters/s
+
+running (0m12.9s), 0017/0736 VUs, 1730 complete and 0 interrupted iterations
+joinBurst   [  43% ] 0017/0736 VUs  12.8s/30s  008.00 iters/s
+
+running (0m13.9s), 0018/0736 VUs, 1737 complete and 0 interrupted iterations
+joinBurst   [  46% ] 0018/0736 VUs  13.8s/30s  008.00 iters/s
+
+running (0m14.9s), 0017/0736 VUs, 1746 complete and 0 interrupted iterations
+joinBurst   [  49% ] 0017/0736 VUs  14.8s/30s  008.00 iters/s
+
+running (0m15.9s), 0019/0736 VUs, 1752 complete and 0 interrupted iterations
+joinBurst   [  53% ] 0019/0736 VUs  15.8s/30s  008.00 iters/s
+
+running (0m16.9s), 0016/0736 VUs, 1763 complete and 0 interrupted iterations
+joinBurst   [  56% ] 0016/0736 VUs  16.8s/30s  008.00 iters/s
+
+running (0m17.9s), 0017/0736 VUs, 1770 complete and 0 interrupted iterations
+joinBurst   [  59% ] 0017/0736 VUs  17.8s/30s  008.00 iters/s
+
+running (0m18.9s), 0013/0736 VUs, 1782 complete and 0 interrupted iterations
+joinBurst   [  63% ] 0013/0736 VUs  18.8s/30s  008.00 iters/s
+
+running (0m19.9s), 0017/0736 VUs, 1786 complete and 0 interrupted iterations
+joinBurst   [  66% ] 0017/0736 VUs  19.8s/30s  008.00 iters/s
+
+running (0m20.9s), 0023/0736 VUs, 1788 complete and 0 interrupted iterations
+joinBurst   [  69% ] 0023/0736 VUs  20.8s/30s  008.00 iters/s
+
+running (0m21.9s), 0020/0736 VUs, 1799 complete and 0 interrupted iterations
+joinBurst   [  73% ] 0020/0736 VUs  21.8s/30s  008.00 iters/s
+
+running (0m22.9s), 0017/0736 VUs, 1810 complete and 0 interrupted iterations
+joinBurst   [  76% ] 0017/0736 VUs  22.8s/30s  008.00 iters/s
+
+running (0m23.9s), 0017/0736 VUs, 1818 complete and 0 interrupted iterations
+joinBurst   [  79% ] 0017/0736 VUs  23.8s/30s  008.00 iters/s
+
+running (0m24.9s), 0014/0736 VUs, 1829 complete and 0 interrupted iterations
+joinBurst   [  83% ] 0014/0736 VUs  24.8s/30s  008.00 iters/s
+
+running (0m25.9s), 0016/0736 VUs, 1835 complete and 0 interrupted iterations
+joinBurst   [  86% ] 0016/0736 VUs  25.8s/30s  008.00 iters/s
+
+running (0m26.9s), 0017/0736 VUs, 1842 complete and 0 interrupted iterations
+joinBurst   [  89% ] 0017/0736 VUs  26.8s/30s  008.00 iters/s
+
+running (0m27.9s), 0015/0736 VUs, 1852 complete and 0 interrupted iterations
+joinBurst   [  93% ] 0015/0736 VUs  27.8s/30s  008.00 iters/s
+
+running (0m28.9s), 0020/0736 VUs, 1855 complete and 0 interrupted iterations
+joinBurst   [  96% ] 0020/0736 VUs  28.8s/30s  008.00 iters/s
+
+running (0m29.9s), 0021/0736 VUs, 1862 complete and 0 interrupted iterations
+joinBurst   [  99% ] 0021/0736 VUs  29.8s/30s  008.00 iters/s
+
+running (0m30.9s), 0017/0736 VUs, 1867 complete and 0 interrupted iterations
+joinBurst ↓ [ 100% ] 0022/0736 VUs  30s  008.00 iters/s
+
+running (0m31.9s), 0009/0736 VUs, 1875 complete and 0 interrupted iterations
+joinBurst ↓ [ 100% ] 0022/0736 VUs  30s  008.00 iters/s
+
+running (0m32.9s), 0003/0736 VUs, 1881 complete and 0 interrupted iterations
+joinBurst ↓ [ 100% ] 0022/0736 VUs  30s  008.00 iters/s
+
+running (0m33.9s), 0001/0736 VUs, 1883 complete and 0 interrupted iterations
+joinBurst ↓ [ 100% ] 0022/0736 VUs  30s  008.00 iters/s
+k6 load suite  profile=spike  run=stress2000  quota=200
+SLO / invariant                          target             actual         result
+checkout_holds_ok                        count<=200         0              PASS
+co_hold_latency                          p(99)<800          0              PASS
+co_payment_latency                       p(99)<800          0              PASS
+http_req_duration{phase:hold}            p(99)<800          0              PASS
+http_req_duration{phase:join}            p(99)<300          18.70          PASS
+http_req_duration{phase:payment}         p(99)<800          0              PASS
+http_req_duration{phase:status}          p(99)<150          0              PASS
+http_req_failed                          rate<0.01          0              PASS
+idem_mismatch                            count==0           0              PASS
+wr_join_latency                          p(99)<300          18.70          PASS
+wr_join_success                          rate>0.995         1              PASS
+wr_status_429                            rate<0.001         0              PASS
+wr_status_latency                        p(99)<150          0              PASS
+
+counter                                  value              note           result
+oversell_suspected                       0                  must be 0 (QUOTA=200) PASS
+wr_join_arrivals                         1884               join attempts  
+join arrival rate (/s)                   55.5               achieved, whole run 
+join arrival rate requested (/s)         400                ramp only: JOIN_TARGET / JOIN_RAMP 
+                                                            spike arrivals = JOIN_TARGET + late tail (2% rate, 25 s) 
+dropped_iterations                       511                arrivals k6 could not start 
+OVERALL                                                                    PASS
+authoritative oversell check: tests/load/seed-load.sh verify
+
+running (0m33.9s), 0000/0736 VUs, 1884 complete and 0 interrupted iterations
+joinBurst ✓ [ 100% ] 0000/0736 VUs  30s  008.00 iters/s

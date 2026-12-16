@@ -1,0 +1,111 @@
+FF                                                                       [100%]
+================================== FAILURES ===================================
+_______________ test_ReportNang_KhongLamChatTreQua5Giay[async] ________________
+
+connection = <RobustConnection: "amqp://guest:******@localhost:56577/" 15 channels>
+report_kind = 'async'
+
+    @pytest.mark.parametrize("report_kind", ["async", "thread"])
+    async def test_ReportNang_KhongLamChatTreQua5Giay(connection, report_kind) -> None:
+        """AC Jira: job report nang khong lam tang lag cua ai.chat.q qua 5 giay.
+    
+        Report chiem pool cua no 4 giay moi job (ca kieu await lan kieu chan dong bo qua
+        to_thread). Trong luc do 150 cau chat duoc publish deu trong 3 giay.
+        """
+        chat_lags: list[float] = []
+        report_started = asyncio.Event()
+    
+        async def report(d: Delivery) -> None:
+            report_started.set()
+            if report_kind == "async":
+                await asyncio.sleep(4)
+            else:
+                await asyncio.to_thread(time.sleep, 4)
+    
+        async def chat_handler(d: Delivery) -> None:
+            chat_lags.append(time.time() - d.payload["enqueued_at"])
+            await asyncio.sleep(0.05)
+    
+        rt = ConsumerRuntime(
+            connection,
+            [PoolSpec("chat", 20, chat_handler), PoolSpec("report", 1, report)],
+            grace_seconds=10,
+        )
+        for i in range(10):
+            await _publish(connection, "report", {"job_id": f"r-{i}", "enqueued_at": time.time()})
+        await rt.start()
+        try:
+            await asyncio.wait_for(report_started.wait(), timeout=10)
+            for i in range(150):
+                await _publish(connection, "chat", {"job_id": f"c-{i}", "enqueued_at": time.time()})
+                await asyncio.sleep(0.02)
+            await _eventually(lambda: _async(len(chat_lags) >= 150), timeout=20)
+        finally:
+            await rt.stop()
+    
+        assert max(chat_lags) < 5.0, f"lag chat lon nhat {max(chat_lags):.2f}s"
+        # Report van con hang: dung la no dang bi nghen trong pool cua chinh no.
+>       assert await _count(connection, "ai.report.q") >= 7
+E       assert 6 >= 7
+
+tests\integration\test_consumers_integration.py:215: AssertionError
+_______________ test_ReportNang_KhongLamChatTreQua5Giay[thread] _______________
+
+connection = <RobustConnection: "amqp://guest:******@localhost:56577/" 15 channels>
+report_kind = 'thread'
+
+    @pytest.mark.parametrize("report_kind", ["async", "thread"])
+    async def test_ReportNang_KhongLamChatTreQua5Giay(connection, report_kind) -> None:
+        """AC Jira: job report nang khong lam tang lag cua ai.chat.q qua 5 giay.
+    
+        Report chiem pool cua no 4 giay moi job (ca kieu await lan kieu chan dong bo qua
+        to_thread). Trong luc do 150 cau chat duoc publish deu trong 3 giay.
+        """
+        chat_lags: list[float] = []
+        report_started = asyncio.Event()
+    
+        async def report(d: Delivery) -> None:
+            report_started.set()
+            if report_kind == "async":
+                await asyncio.sleep(4)
+            else:
+                await asyncio.to_thread(time.sleep, 4)
+    
+        async def chat_handler(d: Delivery) -> None:
+            chat_lags.append(time.time() - d.payload["enqueued_at"])
+            await asyncio.sleep(0.05)
+    
+        rt = ConsumerRuntime(
+            connection,
+            [PoolSpec("chat", 20, chat_handler), PoolSpec("report", 1, report)],
+            grace_seconds=10,
+        )
+        for i in range(10):
+            await _publish(connection, "report", {"job_id": f"r-{i}", "enqueued_at": time.time()})
+        await rt.start()
+        try:
+            await asyncio.wait_for(report_started.wait(), timeout=10)
+            for i in range(150):
+                await _publish(connection, "chat", {"job_id": f"c-{i}", "enqueued_at": time.time()})
+                await asyncio.sleep(0.02)
+            await _eventually(lambda: _async(len(chat_lags) >= 150), timeout=20)
+        finally:
+            await rt.stop()
+    
+        assert max(chat_lags) < 5.0, f"lag chat lon nhat {max(chat_lags):.2f}s"
+        # Report van con hang: dung la no dang bi nghen trong pool cua chinh no.
+>       assert await _count(connection, "ai.report.q") >= 7
+E       assert 6 >= 7
+
+tests\integration\test_consumers_integration.py:215: AssertionError
+============================== slowest durations ==============================
+36.61s setup    tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[async]
+16.49s call     tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[async]
+16.33s call     tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[thread]
+0.86s teardown tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[thread]
+0.16s setup    tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[thread]
+0.01s teardown tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[async]
+=========================== short test summary info ===========================
+FAILED tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[async]
+FAILED tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[thread]
+2 failed in 72.47s (0:01:12)

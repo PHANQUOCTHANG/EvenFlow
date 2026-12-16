@@ -1,0 +1,12 @@
+	github.com/eventflow/eventflow/services/waitingroom/cmd/controller		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/waitingroom/cmd/server		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/antibot		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/http	5.085s	coverage: 93.5% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/metrics	2.221s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/postgres	0.158s	coverage: 78.1% of statements
+	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/redis		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/signal	0.957s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/app	1.306s	coverage: 99.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/config	0.822s	coverage: 98.9% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/domain	0.743s	coverage: 89.7% of statements
+exit=0

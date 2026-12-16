@@ -1,0 +1,2 @@
+Windows-11-10.0.26300-SP0 3.13.14
+150 x asyncio.sleep(0.02) took 4.89s (ideal 3.00s)

@@ -1,0 +1,94 @@
+# gh run view 49601158289 --log (workflow integration.yml, branch develop, headSha 6cec945f08c37057c70f04ebc4cc30f6d620aeb1, ubuntu GitHub runner)
+integration	UNKNOWN STEP	2026-12-15T17:21:33.6781076Z ok  	github.com/eventflow/eventflow/services/ticketing/cmd/server	0.008s
+integration	UNKNOWN STEP	2026-12-15T17:21:36.1083626Z ok  	github.com/eventflow/eventflow/services/ticketing/internal/adapter/http	2.429s
+integration	UNKNOWN STEP	2026-12-15T17:21:36.1084493Z ok  	github.com/eventflow/eventflow/services/ticketing/internal/adapter/metrics	0.005s
+integration	UNKNOWN STEP	2026-12-15T17:21:50.1034345Z ok  	github.com/eventflow/eventflow/services/ticketing/internal/adapter/postgres	16.069s
+integration	UNKNOWN STEP	2026-12-15T17:21:50.1035274Z ok  	github.com/eventflow/eventflow/services/ticketing/internal/adapter/redis	13.075s
+integration	UNKNOWN STEP	2026-12-15T17:21:50.1035815Z ok  	github.com/eventflow/eventflow/services/ticketing/internal/app	0.007s
+integration	UNKNOWN STEP	2026-12-15T17:21:50.1036319Z ok  	github.com/eventflow/eventflow/services/ticketing/internal/domain	0.003s
+integration	UNKNOWN STEP	2026-12-15T17:21:51.8682577Z ok  	github.com/eventflow/eventflow/services/ticketing/internal/worker	16.694s
+integration	UNKNOWN STEP	2026-12-15T17:22:19.6628468Z ok  	github.com/eventflow/eventflow/services/ticketing/test/concurrency	42.161s
+integration	UNKNOWN STEP	2026-12-15T17:22:20.1899421Z ##[group]Run bash "$GITHUB_WORKSPACE/.github/scripts/run-and-report-tests.sh" TestNoOversell \
+integration	UNKNOWN STEP	2026-12-15T17:22:20.1900139Z ^[[36;1mbash "$GITHUB_WORKSPACE/.github/scripts/run-and-report-tests.sh" TestNoOversell \^[[0m
+integration	UNKNOWN STEP	2026-12-15T17:22:20.1900654Z ^[[36;1m  go test -v -tags=integration -run TestNoOversell \^[[0m
+integration	UNKNOWN STEP	2026-12-15T17:22:21.2690319Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:22:25.8380900Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.57s)
+integration	UNKNOWN STEP	2026-12-15T17:22:25.8382226Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:22:42.9398485Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.10s)
+integration	UNKNOWN STEP	2026-12-15T17:22:42.9449208Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:22:45.1978683Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.26s)
+integration	UNKNOWN STEP	2026-12-15T17:22:45.2034921Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:23:02.6191694Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.42s)
+integration	UNKNOWN STEP	2026-12-15T17:23:02.6249275Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:23:05.7179680Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.10s)
+integration	UNKNOWN STEP	2026-12-15T17:23:05.7180375Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:23:24.2451707Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.53s)
+integration	UNKNOWN STEP	2026-12-15T17:23:24.2489008Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:23:27.4043427Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.15s)
+integration	UNKNOWN STEP	2026-12-15T17:23:27.4080803Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:23:45.9109034Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.51s)
+integration	UNKNOWN STEP	2026-12-15T17:23:45.9109924Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:23:49.1748616Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.27s)
+integration	UNKNOWN STEP	2026-12-15T17:23:49.1784993Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:24:07.8500858Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.67s)
+integration	UNKNOWN STEP	2026-12-15T17:24:07.8597333Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:24:11.3440567Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.48s)
+integration	UNKNOWN STEP	2026-12-15T17:24:11.3441829Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:24:30.1977213Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.86s)
+integration	UNKNOWN STEP	2026-12-15T17:24:30.2053303Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:24:33.7451842Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.54s)
+integration	UNKNOWN STEP	2026-12-15T17:24:33.7518690Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:24:52.6729205Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.92s)
+integration	UNKNOWN STEP	2026-12-15T17:24:52.6762027Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:24:56.2518876Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.58s)
+integration	UNKNOWN STEP	2026-12-15T17:24:56.2528493Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:25:15.3183022Z --- PASS: TestNoOversell_WithConcurrentExpiry (19.07s)
+integration	UNKNOWN STEP	2026-12-15T17:25:15.3296299Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:25:19.0611010Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.73s)
+integration	UNKNOWN STEP	2026-12-15T17:25:19.0618391Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:25:38.3421463Z --- PASS: TestNoOversell_WithConcurrentExpiry (19.29s)
+integration	UNKNOWN STEP	2026-12-15T17:25:38.3433367Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:25:42.2309140Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.89s)
+integration	UNKNOWN STEP	2026-12-15T17:25:42.2310706Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:26:01.6750370Z --- PASS: TestNoOversell_WithConcurrentExpiry (19.44s)
+integration	UNKNOWN STEP	2026-12-15T17:26:01.6759928Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:26:05.7442707Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.07s)
+integration	UNKNOWN STEP	2026-12-15T17:26:05.7444099Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:26:25.2479641Z --- PASS: TestNoOversell_WithConcurrentExpiry (19.50s)
+integration	UNKNOWN STEP	2026-12-15T17:26:25.2486497Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:26:29.4046514Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.15s)
+integration	UNKNOWN STEP	2026-12-15T17:26:29.4048145Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:26:49.1153136Z --- PASS: TestNoOversell_WithConcurrentExpiry (19.70s)
+integration	UNKNOWN STEP	2026-12-15T17:26:49.1167376Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:26:53.5333400Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.43s)
+integration	UNKNOWN STEP	2026-12-15T17:26:53.5334387Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:27:13.4162724Z --- PASS: TestNoOversell_WithConcurrentExpiry (19.88s)
+integration	UNKNOWN STEP	2026-12-15T17:27:13.4198119Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:27:17.9435342Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.52s)
+integration	UNKNOWN STEP	2026-12-15T17:27:17.9437275Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:27:38.0338400Z --- PASS: TestNoOversell_WithConcurrentExpiry (20.09s)
+integration	UNKNOWN STEP	2026-12-15T17:27:38.0341654Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:27:42.6407355Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.61s)
+integration	UNKNOWN STEP	2026-12-15T17:27:42.6409315Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:28:02.7759813Z --- PASS: TestNoOversell_WithConcurrentExpiry (20.14s)
+integration	UNKNOWN STEP	2026-12-15T17:28:02.7760817Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:28:07.3838271Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.61s)
+integration	UNKNOWN STEP	2026-12-15T17:28:07.3839320Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:28:27.4889853Z --- PASS: TestNoOversell_WithConcurrentExpiry (20.10s)
+integration	UNKNOWN STEP	2026-12-15T17:28:27.4919009Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:28:32.2810427Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.80s)
+integration	UNKNOWN STEP	2026-12-15T17:28:32.2860570Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:28:52.5281268Z --- PASS: TestNoOversell_WithConcurrentExpiry (20.25s)
+integration	UNKNOWN STEP	2026-12-15T17:28:52.5284418Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:28:57.4370776Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.91s)
+integration	UNKNOWN STEP	2026-12-15T17:28:57.4374970Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:29:17.8618605Z --- PASS: TestNoOversell_WithConcurrentExpiry (20.42s)
+integration	UNKNOWN STEP	2026-12-15T17:29:17.8715454Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:29:22.8009913Z --- PASS: TestNoOversell_UnderExtremeConcurrency (4.94s)
+integration	UNKNOWN STEP	2026-12-15T17:29:22.8010552Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:29:43.3277043Z --- PASS: TestNoOversell_WithConcurrentExpiry (20.53s)
+integration	UNKNOWN STEP	2026-12-15T17:29:43.3278987Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	UNKNOWN STEP	2026-12-15T17:29:48.4214283Z --- PASS: TestNoOversell_UnderExtremeConcurrency (5.10s)
+integration	UNKNOWN STEP	2026-12-15T17:29:48.4244342Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	UNKNOWN STEP	2026-12-15T17:30:08.9610675Z --- PASS: TestNoOversell_WithConcurrentExpiry (20.54s)
+integration	UNKNOWN STEP	2026-12-15T17:30:09.5986470Z ok  	github.com/eventflow/eventflow/services/ticketing/test/concurrency	468.345s

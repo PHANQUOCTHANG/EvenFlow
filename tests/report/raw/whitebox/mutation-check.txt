@@ -1,0 +1,18 @@
+== M1: position.go rank < 500 -> rank < 499
+FAIL
+FAIL	github.com/eventflow/eventflow/services/waitingroom/internal/domain	0.866s
+FAIL
+== M2: create_hold.go ErrInventoryExhausted branch returns err instead of ErrSoldOut
+ services/ticketing/internal/app/create_hold.go | 406 ++++++++++++-------------
+ 1 file changed, 203 insertions(+), 203 deletions(-)
+--- FAIL: TestCreateHold_BasisPaths (0.00s)
+    --- FAIL: TestCreateHold_BasisPaths/P17_Postgres_bao_het_kho_trong_khi_Redis_con_->_tin_Postgres,_ErrSoldOut_(BR-O1) (0.00s)
+FAIL
+FAIL	github.com/eventflow/eventflow/services/ticketing/internal/app	1.203s
+== M3: create_hold.go quantity check '<= 0' -> '< 0'
+--- FAIL: TestCreateHold_BasisPaths (0.00s)
+    --- FAIL: TestCreateHold_BasisPaths/P05_so_luong_=_0_(bien_duoi)_->_ErrQuantityNotAllowed (0.00s)
+FAIL
+FAIL	github.com/eventflow/eventflow/services/ticketing/internal/app	1.162s
+?? services/ticketing/internal/app/create_hold_basis_path_test.go
+?? services/waitingroom/internal/domain/position_basis_path_test.go

@@ -1,0 +1,8 @@
+anomaly b'[]': PermanentError OK (job anomaly hong: TypeError)
+anomaly b'{"event_id": "", "events": []}': PermanentError OK (job anomaly hong: ValueError)
+anomaly b'{"event_id": "ev-1", "events":': PermanentError OK (job anomaly hong: TypeError)
+moderation b'{bad-json': PermanentError OK (job kiem duyet hong: JSONDecodeError)
+moderation b'\xff\xfe': PermanentError OK (job kiem duyet hong: UnicodeDecodeError)
+report b'{bad-json': PermanentError OK (job bao cao hong: JSONDecodeError)
+report b'[]': PermanentError OK (job bao cao hong: TypeError)
+report b'\xff\xfe': PermanentError OK (job bao cao hong: UnicodeDecodeError)

@@ -1,0 +1,93 @@
+libs-go: 1241/1563 = 79.4% | domain+app(from full run) 0/0 = 0.0%
+    libs/go/activeevents: 22/22 100%
+    libs/go/authx: 157/166 95%
+    libs/go/httpx: 327/367 89%
+    libs/go/idem: 114/161 71%
+    libs/go/leader: 62/74 84%
+    libs/go/loadsignal: 47/96 49%
+    libs/go/mq: 241/270 89%
+    libs/go/otelx: 121/140 86%
+    libs/go/pii: 87/97 90%
+    libs/go/redisx: 25/29 86%
+    libs/go/testx: 38/141 27%
+gateway: 444/488 = 91.0% | domain+app(from full run) 0/0 = 0.0%
+    services/gateway/cmd/server: 0/37 0%
+    services/gateway/internal/clientip: 97/97 100%
+    services/gateway/internal/config: 128/130 98%
+    services/gateway/internal/proxy: 178/182 98%
+    services/gateway/internal/ratelimit: 41/42 98%
+identity: 604/1228 = 49.2% | domain+app(from full run) 296/383 = 77.3%
+    services/identity/cmd/server: 0/178 0%
+    services/identity/internal/adapter/http: 265/345 77%
+    services/identity/internal/adapter/postgres: 0/159 0%
+    services/identity/internal/adapter/redis: 0/20 0%
+    services/identity/internal/adapter/smtp: 0/40 0%
+    services/identity/internal/adapter/telegram: 0/59 0%
+    services/identity/internal/app: 233/309 75%
+    services/identity/internal/config: 43/44 98%
+    services/identity/internal/domain: 63/74 85%
+event: 1441/2627 = 54.9% | domain+app(from full run) 510/621 = 82.1%
+    services/event/cmd/prewarm: 0/63 0%
+    services/event/cmd/server: 0/195 0%
+    services/event/internal/adapter/http: 639/784 82%
+    services/event/internal/adapter/media: 152/162 94%
+    services/event/internal/adapter/postgres: 0/565 0%
+    services/event/internal/app: 247/312 79%
+    services/event/internal/domain: 263/309 85%
+    services/event/internal/prewarm: 119/156 76%
+    services/event/internal/worker: 21/81 26%
+waitingroom: 719/1207 = 59.6% | domain+app(from full run) 313/319 = 98.1%
+    services/waitingroom/cmd/controller: 0/144 0%
+    services/waitingroom/cmd/server: 0/116 0%
+    services/waitingroom/internal/adapter/antibot: 0/37 0%
+    services/waitingroom/internal/adapter/http: 272/291 93%
+    services/waitingroom/internal/adapter/metrics: 10/10 100%
+    services/waitingroom/internal/adapter/postgres: 25/32 78%
+    services/waitingroom/internal/adapter/redis: 0/158 0%
+    services/waitingroom/internal/adapter/signal: 7/7 100%
+    services/waitingroom/internal/app: 287/290 99%
+    services/waitingroom/internal/config: 92/93 99%
+    services/waitingroom/internal/domain: 26/29 90%
+ticketing: 976/2176 = 44.9% | domain+app(from full run) 336/379 = 88.7%
+    services/ticketing/cmd/server: 6/125 5%
+    services/ticketing/cmd/worker: 0/252 0%
+    services/ticketing/internal/adapter/http: 321/356 90%
+    services/ticketing/internal/adapter/metrics: 16/16 100%
+    services/ticketing/internal/adapter/mq: 0/5 0%
+    services/ticketing/internal/adapter/postgres: 0/492 0%
+    services/ticketing/internal/adapter/redis: 14/167 8%
+    services/ticketing/internal/app: 273/314 87%
+    services/ticketing/internal/domain: 63/65 97%
+    services/ticketing/internal/worker: 283/384 74%
+payment: 1615/2759 = 58.5% | domain+app(from full run) 412/537 = 76.7%
+    services/payment/cmd/server: 0/382 0%
+    services/payment/internal/adapter/gateway: 604/677 89%
+    services/payment/internal/adapter/http: 158/194 81%
+    services/payment/internal/adapter/metrics: 87/88 99%
+    services/payment/internal/adapter/postgres: 338/790 43%
+    services/payment/internal/app: 385/509 76%
+    services/payment/internal/config: 0/26 0%
+    services/payment/internal/domain: 27/28 96%
+    services/payment/internal/port: 0/1 0%
+    services/payment/internal/worker: 16/64 25%
+notification: 570/853 = 66.8% | domain+app(from full run) 204/241 = 84.6%
+    services/notification/cmd/server: 0/169 0%
+    services/notification/internal/adapter/http: 55/70 79%
+    services/notification/internal/adapter/postgres: 4/15 27%
+    services/notification/internal/adapter/rabbitmq: 47/59 80%
+    services/notification/internal/adapter/sender: 119/126 94%
+    services/notification/internal/adapter/store: 75/78 96%
+    services/notification/internal/adapter/template: 66/84 79%
+    services/notification/internal/app: 161/197 82%
+    services/notification/internal/config: 0/11 0%
+    services/notification/internal/domain: 43/44 98%
+antibot: 144/472 = 30.5% | domain+app(from full run) 144/183 = 78.7%
+    services/antibot/cmd/server: 0/54 0%
+    services/antibot/internal/adapter/http: 0/47 0%
+    services/antibot/internal/adapter/metrics: 0/24 0%
+    services/antibot/internal/adapter/postgres: 0/26 0%
+    services/antibot/internal/adapter/redis: 0/79 0%
+    services/antibot/internal/adapter/turnstile: 0/31 0%
+    services/antibot/internal/app: 55/63 87%
+    services/antibot/internal/config: 0/28 0%
+    services/antibot/internal/domain: 89/120 74%

@@ -1,0 +1,11 @@
+	github.com/eventflow/eventflow/services/antibot/cmd/server		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/antibot/internal/adapter/http		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/antibot/internal/adapter/metrics		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/antibot/internal/adapter/postgres		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/antibot/internal/adapter/redis		coverage: 0.0% of statements
+	github.com/eventflow/eventflow/services/antibot/internal/adapter/turnstile		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/antibot/internal/app	0.913s	coverage: 87.3% of statements
+	github.com/eventflow/eventflow/services/antibot/internal/config		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/antibot/internal/domain	0.861s	coverage: 74.2% of statements
+?   	github.com/eventflow/eventflow/services/antibot/internal/port	[no test files]
+exit=0

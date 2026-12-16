@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="1" skipped="0" tests="23" time="107.595" timestamp="2026-12-16T10:53:05.586867+07:00" hostname="Tial"><testcase classname="tests.integration.test_assistant_integration" name="test_Quota_10QuaCau11BiChan" time="8.199" /><testcase classname="tests.integration.test_assistant_integration" name="test_Quota_CuaSoTruot" time="0.030" /><testcase classname="tests.integration.test_assistant_integration" name="test_Quota_50YeuCauSongSong_Chi10Qua" time="0.139" /><testcase classname="tests.integration.test_assistant_integration" name="test_Post202Duoi50ms_p95" time="30.504" /><testcase classname="tests.integration.test_assistant_integration" name="test_DauCuoi_PostRoiGetRoiStream" time="0.386" /><testcase classname="tests.integration.test_assistant_integration" name="test_Stream_MoTruocKhiCoKetQua" time="1.493" /><testcase classname="tests.integration.test_assistant_integration" name="test_Stream_QuaHan_TraLoiDuPhong" time="2.267" /><testcase classname="tests.integration.test_assistant_integration" name="test_Publisher_MessageDungProperty" time="0.220" /><testcase classname="tests.integration.test_consumers_integration" name="test_KhaiBaoTopology_HaiLanVanOK" time="0.409" /><testcase classname="tests.integration.test_consumers_integration" name="test_KhaiBaoTopology_LechThamSoThiLoi" time="0.179" /><testcase classname="tests.integration.test_consumers_integration" name="test_LoiTam_TuPhucHoiQuaHangTre" time="10.417" /><testcase classname="tests.integration.test_consumers_integration" name="test_HetLuot_VaoDLQGiuBodyVaLyDo" time="10.342" /><testcase classname="tests.integration.test_consumers_integration" name="test_LoiVinhVien_VaoDLQNgay" time="0.335" /><testcase classname="tests.integration.test_consumers_integration" name="test_HeaderAttemptKieuGo_DuocDocDung" time="0.298" /><testcase classname="tests.integration.test_consumers_integration" name="test_ReportNang_KhongLamChatTreQua5Giay[async]" time="16.589"><failure message="assert 6 &gt;= 7">connection = &lt;RobustConnection: "amqp://guest:******@localhost:64798/" 15 channels&gt;
+report_kind = 'async'
+
+    @pytest.mark.parametrize("report_kind", ["async", "thread"])
+    async def test_ReportNang_KhongLamChatTreQua5Giay(connection, report_kind) -&gt; None:
+        """AC Jira: job report nang khong lam tang lag cua ai.chat.q qua 5 giay.
+    
+        Report chiem pool cua no 4 giay moi job (ca kieu await lan kieu chan dong bo qua
+        to_thread). Trong luc do 150 cau chat duoc publish deu trong 3 giay.
+        """
+        chat_lags: list[float] = []
+        report_started = asyncio.Event()
+    
+        async def report(d: Delivery) -&gt; None:
+            report_started.set()
+            if report_kind == "async":
+                await asyncio.sleep(4)
+            else:
+                await asyncio.to_thread(time.sleep, 4)
+    
+        async def chat_handler(d: Delivery) -&gt; None:
+            chat_lags.append(time.time() - d.payload["enqueued_at"])
+            await asyncio.sleep(0.05)
+    
+        rt = ConsumerRuntime(
+            connection,
+            [PoolSpec("chat", 20, chat_handler), PoolSpec("report", 1, report)],
+            grace_seconds=10,
+        )
+        for i in range(10):
+            await _publish(connection, "report", {"job_id": f"r-{i}", "enqueued_at": time.time()})
+        await rt.start()
+        try:
+            await asyncio.wait_for(report_started.wait(), timeout=10)
+            for i in range(150):
+                await _publish(connection, "chat", {"job_id": f"c-{i}", "enqueued_at": time.time()})
+                await asyncio.sleep(0.02)
+            await _eventually(lambda: _async(len(chat_lags) &gt;= 150), timeout=20)
+        finally:
+            await rt.stop()
+    
+        assert max(chat_lags) &lt; 5.0, f"lag chat lon nhat {max(chat_lags):.2f}s"
+        # Report van con hang: dung la no dang bi nghen trong pool cua chinh no.
+&gt;       assert await _count(connection, "ai.report.q") &gt;= 7
+E       assert 6 &gt;= 7
+
+tests\integration\test_consumers_integration.py:215: AssertionError</failure></testcase><testcase classname="tests.integration.test_consumers_integration" name="test_ReportNang_KhongLamChatTreQua5Giay[thread]" time="12.515" /><testcase classname="tests.integration.test_consumers_integration" name="test_PoolChaySongSongDungSoConsumer" time="1.545" /><testcase classname="tests.integration.test_consumers_integration" name="test_LagMetric_BonQueueVaVeKhongKhiTrong" time="0.873" /><testcase classname="tests.integration.test_consumers_integration" name="test_TatEm_ViecDangChayXongPhanConLaiQuayLaiHang" time="1.796" /><testcase classname="tests.integration.test_consumers_integration" name="test_TatEm_QuaHanThiHuyVaMessageQuayLai" time="0.718" /><testcase classname="tests.integration.test_consumers_integration" name="test_Chat_DauCuoi_KetQuaVaoRedis" time="0.474" /><testcase classname="tests.integration.test_consumers_integration" name="test_KiemDuyet_Callback404_VaoDLQNgayVaDoSauDLQ" time="0.462" /><testcase classname="tests.integration.test_consumers_integration" name="test_BaoCaoSauBan_AiReportQ_SinhVaLuu6Phan" time="1.488" /></testsuite></testsuites>

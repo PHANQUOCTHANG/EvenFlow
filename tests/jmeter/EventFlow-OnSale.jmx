@@ -1,0 +1,1800 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jmeterTestPlan version="1.2" properties="5.0" jmeter="5.5">
+  <hashTree>
+    <TestPlan guiclass="TestPlanGui" testclass="TestPlan" testname="EventFlow On-Sale overload (waiting room, checkout, AI)" enabled="true">
+      <stringProp name="TestPlan.comments">Performance test for the testing course report. Run: tests/jmeter/run.sh (CLI, -n). See tests/jmeter/README.md. Mirrors the k6 suite tests/load (same identities, tokens, seed and verify).</stringProp>
+      <boolProp name="TestPlan.functional_mode">false</boolProp>
+      <boolProp name="TestPlan.tearDown_on_shutdown">true</boolProp>
+      <boolProp name="TestPlan.serialize_threadgroups">false</boolProp>
+      <elementProp name="TestPlan.user_defined_variables" elementType="Arguments" guiclass="ArgumentsPanel" testclass="Arguments" testname="User Defined Variables" enabled="true">
+        <collectionProp name="Arguments.arguments">
+          <elementProp name="BASE" elementType="Argument">
+            <stringProp name="Argument.name">BASE</stringProp>
+            <stringProp name="Argument.value">${__P(base,http://localhost:8080)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="EVENT" elementType="Argument">
+            <stringProp name="Argument.name">EVENT</stringProp>
+            <stringProp name="Argument.value">${__P(event,22222222-2222-4222-8222-000000000194)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="TICKET_TYPE" elementType="Argument">
+            <stringProp name="Argument.name">TICKET_TYPE</stringProp>
+            <stringProp name="Argument.value">${__P(ticket_type,)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="USERS" elementType="Argument">
+            <stringProp name="Argument.name">USERS</stringProp>
+            <stringProp name="Argument.value">${__P(users,20)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="RAMP" elementType="Argument">
+            <stringProp name="Argument.name">RAMP</stringProp>
+            <stringProp name="Argument.value">${__P(ramp,5)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="DURATION" elementType="Argument">
+            <stringProp name="Argument.name">DURATION</stringProp>
+            <stringProp name="Argument.value">${__P(duration,60)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="WAIT_USERS" elementType="Argument">
+            <stringProp name="Argument.name">WAIT_USERS</stringProp>
+            <stringProp name="Argument.value">${__P(wait_users,10)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="CHECKOUT_USERS" elementType="Argument">
+            <stringProp name="Argument.name">CHECKOUT_USERS</stringProp>
+            <stringProp name="Argument.value">${__P(checkout_users,5)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="AI_USERS" elementType="Argument">
+            <stringProp name="Argument.name">AI_USERS</stringProp>
+            <stringProp name="Argument.value">${__P(ai_users,5)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="AI_QUESTIONS" elementType="Argument">
+            <stringProp name="Argument.name">AI_QUESTIONS</stringProp>
+            <stringProp name="Argument.value">${__P(ai_questions,12)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="QUEUE_DEADLINE" elementType="Argument">
+            <stringProp name="Argument.name">QUEUE_DEADLINE</stringProp>
+            <stringProp name="Argument.value">${__P(queue_deadline,120)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="QUOTA" elementType="Argument">
+            <stringProp name="Argument.name">QUOTA</stringProp>
+            <stringProp name="Argument.value">${__P(quota,200)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="JWT_SECRET" elementType="Argument">
+            <stringProp name="Argument.name">JWT_SECRET</stringProp>
+            <stringProp name="Argument.value">${__P(jwt_secret,dev-jwt-secret-change-me-0123456789)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="USERS_CSV" elementType="Argument">
+            <stringProp name="Argument.name">USERS_CSV</stringProp>
+            <stringProp name="Argument.value">${__P(users_csv,data/users.csv)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="SLO_JOIN_MS" elementType="Argument">
+            <stringProp name="Argument.name">SLO_JOIN_MS</stringProp>
+            <stringProp name="Argument.value">${__P(slo_join_ms,300)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="SLO_STATUS_MS" elementType="Argument">
+            <stringProp name="Argument.name">SLO_STATUS_MS</stringProp>
+            <stringProp name="Argument.value">${__P(slo_status_ms,150)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="SLO_CHECKOUT_MS" elementType="Argument">
+            <stringProp name="Argument.name">SLO_CHECKOUT_MS</stringProp>
+            <stringProp name="Argument.value">${__P(slo_checkout_ms,800)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="AI_SHED_OK" elementType="Argument">
+            <stringProp name="Argument.name">AI_SHED_OK</stringProp>
+            <stringProp name="Argument.value">${__P(ai_shed_ok,true)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="ALLOW_REMOTE" elementType="Argument">
+            <stringProp name="Argument.name">ALLOW_REMOTE</stringProp>
+            <stringProp name="Argument.value">${__P(allow_remote,0)}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+          <elementProp name="RUN_ID" elementType="Argument">
+            <stringProp name="Argument.name">RUN_ID</stringProp>
+            <stringProp name="Argument.value">${__P(run_id,jm${__time(yyyyMMddHHmmss,)})}</stringProp>
+            <stringProp name="Argument.metadata">=</stringProp>
+          </elementProp>
+        </collectionProp>
+      </elementProp>
+      <stringProp name="TestPlan.user_define_classpath" />
+    </TestPlan>
+    <hashTree>
+      <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Common headers (browser UA, JSON)" enabled="true">
+        <collectionProp name="HeaderManager.headers">
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">User-Agent</stringProp>
+            <stringProp name="Header.value">Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36</stringProp>
+          </elementProp>
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">Accept</stringProp>
+            <stringProp name="Header.value">application/json</stringProp>
+          </elementProp>
+          <elementProp name="" elementType="Header">
+            <stringProp name="Header.name">Content-Type</stringProp>
+            <stringProp name="Header.value">application/json</stringProp>
+          </elementProp>
+        </collectionProp>
+      </HeaderManager>
+      <hashTree />
+      <ConfigTestElement guiclass="HttpDefaultsGui" testclass="ConfigTestElement" testname="HTTP Request Defaults (timeouts)" enabled="true">
+        <elementProp name="HTTPsampler.Arguments" elementType="Arguments" />
+        <stringProp name="HTTPSampler.connect_timeout">5000</stringProp>
+        <stringProp name="HTTPSampler.response_timeout">15000</stringProp>
+        <stringProp name="HTTPSampler.implementation">HttpClient4</stringProp>
+      </ConfigTestElement>
+      <hashTree />
+      <SetupThreadGroup guiclass="SetupThreadGroupGui" testclass="SetupThreadGroup" testname="0. setUp: guard target, JWT self-test, ticket type" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">stoptest</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration" />
+        <stringProp name="ThreadGroup.delay" />
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </SetupThreadGroup>
+      <hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="0.1 setup: guard target + JWT fixture self-test" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters" />
+          <stringProp name="filename" />
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">// Refuse to load anything but this machine unless -Jallow_remote=1 (same rule as tests/load/lib/flow.js guardTarget),
+// then self-test the token encoder against the Go-signed fixture (tests/load/lib/fixtures/access-token.json).
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+import java.nio.charset.StandardCharsets
+
+props.put('EF_HOLDS_OK', new java.util.concurrent.atomic.AtomicInteger())
+props.put('EF_IDEM_MISMATCH', new java.util.concurrent.atomic.AtomicInteger())
+props.put('EF_ISSUED', new java.util.concurrent.atomic.AtomicInteger())
+props.put('EF_AI_429', new java.util.concurrent.atomic.AtomicInteger())
+
+String base = vars.get('BASE')
+def m = java.util.regex.Pattern.compile('^https?://(\\[[0-9a-fA-F:.]+\\]|[A-Za-z0-9.-]+)(:\\d{1,5})?(/.*)?$').matcher(base)
+String problem = null
+if (!m.matches()) {
+    problem = 'base must be an http(s) URL: ' + base
+} else {
+    String host = m.group(1).toLowerCase()
+    boolean local = host in ['localhost', '127.0.0.1', '[::1]', 'host.docker.internal']
+    if (!local &amp;&amp; vars.get('ALLOW_REMOTE') != '1') problem = 'base ' + base + ' is not local; pass -Jallow_remote=1 to load it on purpose'
+}
+
+def b64 = { byte[] b -&gt; Base64.getUrlEncoder().withoutPadding().encodeToString(b) }
+String input = b64('{"alg":"HS256","typ":"JWT"}'.getBytes(StandardCharsets.UTF_8)) + '.' + b64(('{"role":"buyer","typ":"access","ver":true,' +
+        '"did":"ltd-000000000001","iss":"eventflow-identity","sub":"00000000-0000-4000-9000-000000000001",' +
+        '"aud":["eventflow-api"],"exp":1767232800,"iat":1767225600,"jti":"lt-fixture-000000000001"}').getBytes(StandardCharsets.UTF_8))
+Mac mac = Mac.getInstance('HmacSHA256')
+mac.init(new SecretKeySpec('dev-jwt-secret-change-me-0123456789'.getBytes(StandardCharsets.UTF_8), 'HmacSHA256'))
+String tok = input + '.' + b64(mac.doFinal(input.getBytes(StandardCharsets.UTF_8)))
+String want = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYnV5ZXIiLCJ0eXAiOiJhY2Nlc3MiLCJ2ZXIiOnRydWUsImRpZCI6Imx0ZC0wMDAwMDAwMDAwMDEiLCJpc3MiOiJldmVudGZsb3ctaWRlbnRpdHkiLCJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtOTAwMC0wMDAwMDAwMDAwMDEiLCJhdWQiOlsiZXZlbnRmbG93LWFwaSJdLCJleHAiOjE3NjcyMzI4MDAsImlhdCI6MTc2NzIyNTYwMCwianRpIjoibHQtZml4dHVyZS0wMDAwMDAwMDAwMDEifQ.WnBCrKdBU1pIKQwOay60qTCsxxKIsVS_dU15eSAv54U'
+if (problem == null &amp;&amp; tok != want) problem = 'JWT encoder does not match the Go fixture token'
+
+if (problem != null) {
+    SampleResult.setSuccessful(false)
+    SampleResult.setResponseCode('500')
+    SampleResult.setResponseMessage(problem)
+    log.error('[jmeter] ' + problem)
+    SampleResult.setStopTestNow(true)
+} else {
+    SampleResult.setResponseCode('200')
+    SampleResult.setResponseMessage('target ' + base + ' ok, run_id ' + vars.get('RUN_ID') + ', JWT encoder matches fixture')
+}
+</stringProp>
+        </JSR223Sampler>
+        <hashTree />
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="0.2 setup: gateway healthz" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments" />
+          </elementProp>
+          <stringProp name="HTTPSampler.domain" />
+          <stringProp name="HTTPSampler.port" />
+          <stringProp name="HTTPSampler.protocol" />
+          <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+          <stringProp name="HTTPSampler.path">${BASE}/healthz</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+            <collectionProp name="Asserion.test_strings">
+              <stringProp name="0">200</stringProp>
+            </collectionProp>
+            <stringProp name="Assertion.custom_message" />
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+            <boolProp name="Assertion.assume_success">false</boolProp>
+            <intProp name="Assertion.test_type">1</intProp>
+          </ResponseAssertion>
+          <hashTree />
+        </hashTree>
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="0.3 setup: availability (ticket type)" enabled="true">
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments" />
+          </elementProp>
+          <stringProp name="HTTPSampler.domain" />
+          <stringProp name="HTTPSampler.port" />
+          <stringProp name="HTTPSampler.protocol" />
+          <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+          <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/availability</stringProp>
+          <stringProp name="HTTPSampler.method">GET</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+            <collectionProp name="Asserion.test_strings">
+              <stringProp name="0">200</stringProp>
+            </collectionProp>
+            <stringProp name="Assertion.custom_message" />
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+            <boolProp name="Assertion.assume_success">false</boolProp>
+            <intProp name="Assertion.test_type">1</intProp>
+          </ResponseAssertion>
+          <hashTree />
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="store ticket type EF_TT" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters" />
+            <stringProp name="filename" />
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">// Ticket type: -Jticket_type, else the first tier of GET /availability. Stored as property EF_TT.
+String tt = vars.get('TICKET_TYPE') ?: ''
+if (!tt) {
+    try {
+        def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+        tt = String.valueOf((j.tiers ?: [])[0]?.ticket_type_id ?: '')
+    } catch (ignored) {}
+}
+props.put('EF_TT', tt)
+if (!tt) {
+    prev.setSuccessful(false)
+    prev.setResponseMessage('no ticket type for event ' + vars.get('EVENT') + ' (seed it: tests/load/seed-load.sh)')
+    prev.setStopTestNow(true)
+} else {
+    log.info('[jmeter] event ' + vars.get('EVENT') + ' ticket_type ' + tt + ' quota ' + vars.get('QUOTA'))
+}
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree />
+        </hashTree>
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="1. Opening spike (users, ramp)" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${USERS}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${RAMP}</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration" />
+        <stringProp name="ThreadGroup.delay" />
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV Data Set: seeded load identities (shared by all groups)" enabled="true">
+          <stringProp name="delimiter">,</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="filename">${USERS_CSV}</stringProp>
+          <boolProp name="ignoreFirstLine">true</boolProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">false</boolProp>
+          <stringProp name="shareMode">shareMode.all</stringProp>
+          <boolProp name="stopThread">true</boolProp>
+          <stringProp name="variableNames">n</stringProp>
+        </CSVDataSet>
+        <hashTree />
+        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="mint access token + signals (HS256, JWT_SECRET)" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters" />
+          <stringProp name="filename" />
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">// Mint an HS256 access token for load identity n, byte-compatible with libs/go/authx.SignAccessToken
+// (same claim order as tests/load/lib/jwt.js; checked against tests/load/lib/fixtures/access-token.json in setUp).
+// Also builds anti-bot join signals v1 (shape of tests/load/lib/signals.js). Runs before every sampler of the
+// group but only mints once per identity.
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+import java.nio.charset.StandardCharsets
+
+String n = (vars.get('n') ?: '').trim()
+if (n.isEmpty() || n == '&lt;EOF&gt;' || vars.get('token_n') == n) return
+
+long idx = Long.parseLong(n)
+String pad = String.format('%012d', idx)
+String sub = '00000000-0000-4000-9000-' + pad
+String did = '00000000-0000-4000-a000-' + pad  // X-Device-Id must be a UUID (authx.PrincipalFromHeaders)
+long now = (long) (System.currentTimeMillis() / 1000L)
+long exp = now + Long.parseLong(vars.get('DURATION')) + Long.parseLong(vars.get('QUEUE_DEADLINE')) + 3600L
+String jti = 'lt-' + idx + '-' + now
+
+def b64 = { byte[] b -&gt; Base64.getUrlEncoder().withoutPadding().encodeToString(b) }
+String claims = '{"role":"buyer","typ":"access","ver":true,"did":"' + did + '","iss":"eventflow-identity","sub":"' +
+        sub + '","aud":["eventflow-api"],"exp":' + exp + ',"iat":' + now + ',"jti":"' + jti + '"}'
+String input = b64('{"alg":"HS256","typ":"JWT"}'.getBytes(StandardCharsets.UTF_8)) + '.' +
+        b64(claims.getBytes(StandardCharsets.UTF_8))
+Mac mac = Mac.getInstance('HmacSHA256')
+mac.init(new SecretKeySpec(vars.get('JWT_SECRET').getBytes(StandardCharsets.UTF_8), 'HmacSHA256'))
+vars.put('token', input + '.' + b64(mac.doFinal(input.getBytes(StandardCharsets.UTF_8))))
+vars.put('token_n', n)
+vars.put('sub', sub)
+vars.put('did', did)
+
+// realistic signals, deterministic per identity
+Random rnd = new Random(idx * 2654435761L)
+int cnt = 10 + rnd.nextInt(15)
+List&lt;Integer&gt; iv = []
+List&lt;String&gt; ev = ['p:0']
+int pe = 1, se = 0, ke = 0
+for (int i = 0; i &lt; cnt; i++) {
+    int x = rnd.nextDouble() &lt; 0.2 ? 800 + rnd.nextInt(5201) : 60 + rnd.nextInt(641)
+    iv &lt;&lt; x
+    String k = rnd.nextDouble() &lt; 0.6 ? 'p' : (rnd.nextBoolean() ? 's' : 'k')
+    if (k == 'p') pe++ else if (k == 's') se++ else ke++
+    ev &lt;&lt; (k + ':' + Math.min(40, (int) (x / 50)))
+}
+if (ev.size() &gt; 32) ev = ev.subList(ev.size() - 32, ev.size())
+long h = Long.parseUnsignedLong('cbf29ce484222325', 16)
+for (byte bt : (ev.join(',') + '|lt' + idx).getBytes(StandardCharsets.UTF_8)) { h ^= (bt &amp; 0xff); h *= 0x100000001b3L }
+vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe + ',"se":' + se + ',"ke":' + ke +
+        ',"iv":[' + iv.join(',') + '],"sq":"' + String.format('%016x', h) + '","sn":' + ev.size() + ',"fp":"' + did +
+        '","wd":false,"gl":true,"fc":' + (6 + rnd.nextInt(9)) + ',"tz":"Asia/Ho_Chi_Minh","tzo":420}')
+</stringProp>
+        </JSR223PreProcessor>
+        <hashTree />
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="1.1 queue join (spike)" enabled="true">
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{"signals":${signals}}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.domain" />
+          <stringProp name="HTTPSampler.port" />
+          <stringProp name="HTTPSampler.protocol" />
+          <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+          <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/queue/join</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Authorization</stringProp>
+                <stringProp name="Header.value">Bearer ${token}</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree />
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON: queue_token, state, poll_after_ms" enabled="true">
+            <stringProp name="JSONPostProcessor.referenceNames">queue_token;state;poll_after_ms</stringProp>
+            <stringProp name="JSONPostProcessor.jsonPathExprs">$.queue_token;$.state;$.poll_after_ms</stringProp>
+            <stringProp name="JSONPostProcessor.match_numbers">1;1;1</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues"> ; ;1000</stringProp>
+          </JSONPostProcessor>
+          <hashTree />
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="init polling state" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters" />
+            <stringProp name="filename" />
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">// After join: seed the polling state. deadlineVar names the UDV holding the wait budget in seconds.
+String deadlineVar = 'QUEUE_DEADLINE'
+String state = (vars.get('state') ?: '').trim()
+long pa = 1000L
+try { pa = Long.parseLong(vars.get('poll_after_ms') ?: '1000') } catch (ignored) {}
+vars.put('poll_ms', String.valueOf(Math.max(pa, 250L)))
+vars.put('etag', '')
+vars.put('poll_deadline', String.valueOf(System.currentTimeMillis() + Long.parseLong(vars.get(deadlineVar)) * 1000L))
+List&lt;String&gt; terminal = deadlineVar == 'DURATION' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = prev.getResponseCode() != '200' || !((vars.get('queue_token') ?: '').trim()) || state in terminal
+vars.put('poll_done', done ? 'true' : 'false')
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree />
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+            <collectionProp name="Asserion.test_strings">
+              <stringProp name="0">200</stringProp>
+            </collectionProp>
+            <stringProp name="Assertion.custom_message" />
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+            <boolProp name="Assertion.assume_success">false</boolProp>
+            <intProp name="Assertion.test_type">1</intProp>
+          </ResponseAssertion>
+          <hashTree />
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="has queue_token or SOLD_OUT" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters" />
+            <stringProp name="filename" />
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">// join must give a queue token, or a clean SOLD_OUT (BR-Q6: 200 without token).
+if (prev.getResponseCode() == '200' &amp;&amp; !((vars.get('queue_token') ?: '').trim()) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('join 200 without queue_token and not SOLD_OUT')
+}
+if (vars.get('state') == 'SOLD_OUT') prev.setSampleLabel(prev.getSampleLabel() + ' (SOLD_OUT)')
+</stringProp>
+          </JSR223Assertion>
+          <hashTree />
+          <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="SLO join p99 300 ms" enabled="true">
+            <stringProp name="DurationAssertion.duration">${SLO_JOIN_MS}</stringProp>
+          </DurationAssertion>
+          <hashTree />
+        </hashTree>
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="2. Waiting room: poll with ETag (wait_users, duration)" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${WAIT_USERS}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${RAMP}</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration" />
+        <stringProp name="ThreadGroup.delay" />
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV Data Set: seeded load identities (shared by all groups)" enabled="true">
+          <stringProp name="delimiter">,</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="filename">${USERS_CSV}</stringProp>
+          <boolProp name="ignoreFirstLine">true</boolProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">false</boolProp>
+          <stringProp name="shareMode">shareMode.all</stringProp>
+          <boolProp name="stopThread">true</boolProp>
+          <stringProp name="variableNames">n</stringProp>
+        </CSVDataSet>
+        <hashTree />
+        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="mint access token + signals (HS256, JWT_SECRET)" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters" />
+          <stringProp name="filename" />
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">// Mint an HS256 access token for load identity n, byte-compatible with libs/go/authx.SignAccessToken
+// (same claim order as tests/load/lib/jwt.js; checked against tests/load/lib/fixtures/access-token.json in setUp).
+// Also builds anti-bot join signals v1 (shape of tests/load/lib/signals.js). Runs before every sampler of the
+// group but only mints once per identity.
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+import java.nio.charset.StandardCharsets
+
+String n = (vars.get('n') ?: '').trim()
+if (n.isEmpty() || n == '&lt;EOF&gt;' || vars.get('token_n') == n) return
+
+long idx = Long.parseLong(n)
+String pad = String.format('%012d', idx)
+String sub = '00000000-0000-4000-9000-' + pad
+String did = '00000000-0000-4000-a000-' + pad  // X-Device-Id must be a UUID (authx.PrincipalFromHeaders)
+long now = (long) (System.currentTimeMillis() / 1000L)
+long exp = now + Long.parseLong(vars.get('DURATION')) + Long.parseLong(vars.get('QUEUE_DEADLINE')) + 3600L
+String jti = 'lt-' + idx + '-' + now
+
+def b64 = { byte[] b -&gt; Base64.getUrlEncoder().withoutPadding().encodeToString(b) }
+String claims = '{"role":"buyer","typ":"access","ver":true,"did":"' + did + '","iss":"eventflow-identity","sub":"' +
+        sub + '","aud":["eventflow-api"],"exp":' + exp + ',"iat":' + now + ',"jti":"' + jti + '"}'
+String input = b64('{"alg":"HS256","typ":"JWT"}'.getBytes(StandardCharsets.UTF_8)) + '.' +
+        b64(claims.getBytes(StandardCharsets.UTF_8))
+Mac mac = Mac.getInstance('HmacSHA256')
+mac.init(new SecretKeySpec(vars.get('JWT_SECRET').getBytes(StandardCharsets.UTF_8), 'HmacSHA256'))
+vars.put('token', input + '.' + b64(mac.doFinal(input.getBytes(StandardCharsets.UTF_8))))
+vars.put('token_n', n)
+vars.put('sub', sub)
+vars.put('did', did)
+
+// realistic signals, deterministic per identity
+Random rnd = new Random(idx * 2654435761L)
+int cnt = 10 + rnd.nextInt(15)
+List&lt;Integer&gt; iv = []
+List&lt;String&gt; ev = ['p:0']
+int pe = 1, se = 0, ke = 0
+for (int i = 0; i &lt; cnt; i++) {
+    int x = rnd.nextDouble() &lt; 0.2 ? 800 + rnd.nextInt(5201) : 60 + rnd.nextInt(641)
+    iv &lt;&lt; x
+    String k = rnd.nextDouble() &lt; 0.6 ? 'p' : (rnd.nextBoolean() ? 's' : 'k')
+    if (k == 'p') pe++ else if (k == 's') se++ else ke++
+    ev &lt;&lt; (k + ':' + Math.min(40, (int) (x / 50)))
+}
+if (ev.size() &gt; 32) ev = ev.subList(ev.size() - 32, ev.size())
+long h = Long.parseUnsignedLong('cbf29ce484222325', 16)
+for (byte bt : (ev.join(',') + '|lt' + idx).getBytes(StandardCharsets.UTF_8)) { h ^= (bt &amp; 0xff); h *= 0x100000001b3L }
+vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe + ',"se":' + se + ',"ke":' + ke +
+        ',"iv":[' + iv.join(',') + '],"sq":"' + String.format('%016x', h) + '","sn":' + ev.size() + ',"fp":"' + did +
+        '","wd":false,"gl":true,"fc":' + (6 + rnd.nextInt(9)) + ',"tz":"Asia/Ho_Chi_Minh","tzo":420}')
+</stringProp>
+        </JSR223PreProcessor>
+        <hashTree />
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="2.1 queue join (waiter)" enabled="true">
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{"signals":${signals}}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.domain" />
+          <stringProp name="HTTPSampler.port" />
+          <stringProp name="HTTPSampler.protocol" />
+          <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+          <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/queue/join</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Authorization</stringProp>
+                <stringProp name="Header.value">Bearer ${token}</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree />
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON: queue_token, state, poll_after_ms" enabled="true">
+            <stringProp name="JSONPostProcessor.referenceNames">queue_token;state;poll_after_ms</stringProp>
+            <stringProp name="JSONPostProcessor.jsonPathExprs">$.queue_token;$.state;$.poll_after_ms</stringProp>
+            <stringProp name="JSONPostProcessor.match_numbers">1;1;1</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues"> ; ;1000</stringProp>
+          </JSONPostProcessor>
+          <hashTree />
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="init polling state" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters" />
+            <stringProp name="filename" />
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">// After join: seed the polling state. deadlineVar names the UDV holding the wait budget in seconds.
+String deadlineVar = 'DURATION'
+String state = (vars.get('state') ?: '').trim()
+long pa = 1000L
+try { pa = Long.parseLong(vars.get('poll_after_ms') ?: '1000') } catch (ignored) {}
+vars.put('poll_ms', String.valueOf(Math.max(pa, 250L)))
+vars.put('etag', '')
+vars.put('poll_deadline', String.valueOf(System.currentTimeMillis() + Long.parseLong(vars.get(deadlineVar)) * 1000L))
+List&lt;String&gt; terminal = deadlineVar == 'DURATION' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = prev.getResponseCode() != '200' || !((vars.get('queue_token') ?: '').trim()) || state in terminal
+vars.put('poll_done', done ? 'true' : 'false')
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree />
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+            <collectionProp name="Asserion.test_strings">
+              <stringProp name="0">200</stringProp>
+            </collectionProp>
+            <stringProp name="Assertion.custom_message" />
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+            <boolProp name="Assertion.assume_success">false</boolProp>
+            <intProp name="Assertion.test_type">1</intProp>
+          </ResponseAssertion>
+          <hashTree />
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="has queue_token or SOLD_OUT" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters" />
+            <stringProp name="filename" />
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">// join must give a queue token, or a clean SOLD_OUT (BR-Q6: 200 without token).
+if (prev.getResponseCode() == '200' &amp;&amp; !((vars.get('queue_token') ?: '').trim()) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('join 200 without queue_token and not SOLD_OUT')
+}
+if (vars.get('state') == 'SOLD_OUT') prev.setSampleLabel(prev.getSampleLabel() + ' (SOLD_OUT)')
+</stringProp>
+          </JSR223Assertion>
+          <hashTree />
+          <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="SLO join p99 300 ms" enabled="true">
+            <stringProp name="DurationAssertion.duration">${SLO_JOIN_MS}</stringProp>
+          </DurationAssertion>
+          <hashTree />
+        </hashTree>
+        <WhileController guiclass="WhileControllerGui" testclass="WhileController" testname="poll until deadline (keeps polling after ADMITTED)" enabled="true">
+          <stringProp name="WhileController.condition">${__groovy(vars.get('poll_done') != 'true',)}</stringProp>
+        </WhileController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="2.2 queue status (poll)" enabled="true">
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments" />
+            </elementProp>
+            <stringProp name="HTTPSampler.domain" />
+            <stringProp name="HTTPSampler.port" />
+            <stringProp name="HTTPSampler.protocol" />
+            <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+            <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/queue/status</stringProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+            <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">Authorization</stringProp>
+                  <stringProp name="Header.value">Bearer ${token}</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree />
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="X-Queue-Token + If-None-Match (ETag)" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">X-Queue-Token</stringProp>
+                  <stringProp name="Header.value">${queue_token}</stringProp>
+                </elementProp>
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">If-None-Match</stringProp>
+                  <stringProp name="Header.value">${etag}</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree />
+            <JSR223Timer guiclass="TestBeanGUI" testclass="JSR223Timer" testname="wait poll_after_ms / X-Poll-After-Ms / Retry-After" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters" />
+              <stringProp name="filename" />
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">// JSR223 Timer: wait what the server asked for (poll_after_ms / X-Poll-After-Ms / Retry-After, BR-Q4) + jitter.
+long ms = 1000L
+try { ms = Long.parseLong(vars.get('poll_ms') ?: '1000') } catch (ignored) {}
+return ms + new Random().nextInt(251)
+</stringProp>
+            </JSR223Timer>
+            <hashTree />
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="ETag, next delay, terminal state" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters">until-deadline</stringProp>
+              <stringProp name="filename" />
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">// After status: keep ETag for If-None-Match, read next delay, stop on terminal state or deadline.
+String code = prev.getResponseCode()
+def hdr = { String name -&gt;
+    String line = prev.getResponseHeaders().readLines().find { it.toLowerCase().startsWith(name.toLowerCase() + ':') }
+    line == null ? null : line.substring(line.indexOf(':') + 1).trim()
+}
+String etag = hdr('ETag')
+if (etag) vars.put('etag', etag)
+long ms = 1000L
+try {
+    if (code == '200') {
+        def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+        if (j.state) vars.put('state', String.valueOf(j.state))
+        if (j.poll_after_ms) ms = (j.poll_after_ms as long)
+    } else if (code == '304') {
+        String p = hdr('X-Poll-After-Ms'); if (p) ms = Long.parseLong(p)
+    } else if (code == '429') {
+        String r = hdr('Retry-After'); if (r) ms = Long.parseLong(r) * 1000L
+    }
+} catch (ignored) {}
+vars.put('poll_ms', String.valueOf(Math.max(ms, 250L)))
+List&lt;String&gt; terminal = Parameters == 'until-deadline' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = (vars.get('state') in terminal) ||
+        System.currentTimeMillis() &gt; Long.parseLong(vars.get('poll_deadline'))
+vars.put('poll_done', done ? 'true' : 'false')
+</stringProp>
+            </JSR223PostProcessor>
+            <hashTree />
+            <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200 or 304 (429 = polled too fast)" enabled="true">
+              <collectionProp name="Asserion.test_strings">
+                <stringProp name="0">200|304</stringProp>
+              </collectionProp>
+              <stringProp name="Assertion.custom_message" />
+              <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+              <boolProp name="Assertion.assume_success">false</boolProp>
+              <intProp name="Assertion.test_type">1</intProp>
+            </ResponseAssertion>
+            <hashTree />
+            <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="SLO status p99 150 ms" enabled="true">
+              <stringProp name="DurationAssertion.duration">${SLO_STATUS_MS}</stringProp>
+            </DurationAssertion>
+            <hashTree />
+          </hashTree>
+        </hashTree>
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="3. Admitted checkout: hold, order, payment, webhook (checkout_users)" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${CHECKOUT_USERS}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${RAMP}</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration" />
+        <stringProp name="ThreadGroup.delay" />
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV Data Set: seeded load identities (shared by all groups)" enabled="true">
+          <stringProp name="delimiter">,</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="filename">${USERS_CSV}</stringProp>
+          <boolProp name="ignoreFirstLine">true</boolProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">false</boolProp>
+          <stringProp name="shareMode">shareMode.all</stringProp>
+          <boolProp name="stopThread">true</boolProp>
+          <stringProp name="variableNames">n</stringProp>
+        </CSVDataSet>
+        <hashTree />
+        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="mint access token + signals (HS256, JWT_SECRET)" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters" />
+          <stringProp name="filename" />
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">// Mint an HS256 access token for load identity n, byte-compatible with libs/go/authx.SignAccessToken
+// (same claim order as tests/load/lib/jwt.js; checked against tests/load/lib/fixtures/access-token.json in setUp).
+// Also builds anti-bot join signals v1 (shape of tests/load/lib/signals.js). Runs before every sampler of the
+// group but only mints once per identity.
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+import java.nio.charset.StandardCharsets
+
+String n = (vars.get('n') ?: '').trim()
+if (n.isEmpty() || n == '&lt;EOF&gt;' || vars.get('token_n') == n) return
+
+long idx = Long.parseLong(n)
+String pad = String.format('%012d', idx)
+String sub = '00000000-0000-4000-9000-' + pad
+String did = '00000000-0000-4000-a000-' + pad  // X-Device-Id must be a UUID (authx.PrincipalFromHeaders)
+long now = (long) (System.currentTimeMillis() / 1000L)
+long exp = now + Long.parseLong(vars.get('DURATION')) + Long.parseLong(vars.get('QUEUE_DEADLINE')) + 3600L
+String jti = 'lt-' + idx + '-' + now
+
+def b64 = { byte[] b -&gt; Base64.getUrlEncoder().withoutPadding().encodeToString(b) }
+String claims = '{"role":"buyer","typ":"access","ver":true,"did":"' + did + '","iss":"eventflow-identity","sub":"' +
+        sub + '","aud":["eventflow-api"],"exp":' + exp + ',"iat":' + now + ',"jti":"' + jti + '"}'
+String input = b64('{"alg":"HS256","typ":"JWT"}'.getBytes(StandardCharsets.UTF_8)) + '.' +
+        b64(claims.getBytes(StandardCharsets.UTF_8))
+Mac mac = Mac.getInstance('HmacSHA256')
+mac.init(new SecretKeySpec(vars.get('JWT_SECRET').getBytes(StandardCharsets.UTF_8), 'HmacSHA256'))
+vars.put('token', input + '.' + b64(mac.doFinal(input.getBytes(StandardCharsets.UTF_8))))
+vars.put('token_n', n)
+vars.put('sub', sub)
+vars.put('did', did)
+
+// realistic signals, deterministic per identity
+Random rnd = new Random(idx * 2654435761L)
+int cnt = 10 + rnd.nextInt(15)
+List&lt;Integer&gt; iv = []
+List&lt;String&gt; ev = ['p:0']
+int pe = 1, se = 0, ke = 0
+for (int i = 0; i &lt; cnt; i++) {
+    int x = rnd.nextDouble() &lt; 0.2 ? 800 + rnd.nextInt(5201) : 60 + rnd.nextInt(641)
+    iv &lt;&lt; x
+    String k = rnd.nextDouble() &lt; 0.6 ? 'p' : (rnd.nextBoolean() ? 's' : 'k')
+    if (k == 'p') pe++ else if (k == 's') se++ else ke++
+    ev &lt;&lt; (k + ':' + Math.min(40, (int) (x / 50)))
+}
+if (ev.size() &gt; 32) ev = ev.subList(ev.size() - 32, ev.size())
+long h = Long.parseUnsignedLong('cbf29ce484222325', 16)
+for (byte bt : (ev.join(',') + '|lt' + idx).getBytes(StandardCharsets.UTF_8)) { h ^= (bt &amp; 0xff); h *= 0x100000001b3L }
+vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe + ',"se":' + se + ',"ke":' + ke +
+        ',"iv":[' + iv.join(',') + '],"sq":"' + String.format('%016x', h) + '","sn":' + ev.size() + ',"fp":"' + did +
+        '","wd":false,"gl":true,"fc":' + (6 + rnd.nextInt(9)) + ',"tz":"Asia/Ho_Chi_Minh","tzo":420}')
+</stringProp>
+        </JSR223PreProcessor>
+        <hashTree />
+        <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.0 queue join (buyer)" enabled="true">
+          <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+          <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+            <collectionProp name="Arguments.arguments">
+              <elementProp name="" elementType="HTTPArgument">
+                <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                <stringProp name="Argument.value">{"signals":${signals}}</stringProp>
+                <stringProp name="Argument.metadata">=</stringProp>
+              </elementProp>
+            </collectionProp>
+          </elementProp>
+          <stringProp name="HTTPSampler.domain" />
+          <stringProp name="HTTPSampler.port" />
+          <stringProp name="HTTPSampler.protocol" />
+          <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+          <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/queue/join</stringProp>
+          <stringProp name="HTTPSampler.method">POST</stringProp>
+          <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+          <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+          <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+        </HTTPSamplerProxy>
+        <hashTree>
+          <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+            <collectionProp name="HeaderManager.headers">
+              <elementProp name="" elementType="Header">
+                <stringProp name="Header.name">Authorization</stringProp>
+                <stringProp name="Header.value">Bearer ${token}</stringProp>
+              </elementProp>
+            </collectionProp>
+          </HeaderManager>
+          <hashTree />
+          <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON: queue_token, state, poll_after_ms" enabled="true">
+            <stringProp name="JSONPostProcessor.referenceNames">queue_token;state;poll_after_ms</stringProp>
+            <stringProp name="JSONPostProcessor.jsonPathExprs">$.queue_token;$.state;$.poll_after_ms</stringProp>
+            <stringProp name="JSONPostProcessor.match_numbers">1;1;1</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues"> ; ;1000</stringProp>
+          </JSONPostProcessor>
+          <hashTree />
+          <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="init polling state" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters" />
+            <stringProp name="filename" />
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">// After join: seed the polling state. deadlineVar names the UDV holding the wait budget in seconds.
+String deadlineVar = 'QUEUE_DEADLINE'
+String state = (vars.get('state') ?: '').trim()
+long pa = 1000L
+try { pa = Long.parseLong(vars.get('poll_after_ms') ?: '1000') } catch (ignored) {}
+vars.put('poll_ms', String.valueOf(Math.max(pa, 250L)))
+vars.put('etag', '')
+vars.put('poll_deadline', String.valueOf(System.currentTimeMillis() + Long.parseLong(vars.get(deadlineVar)) * 1000L))
+List&lt;String&gt; terminal = deadlineVar == 'DURATION' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = prev.getResponseCode() != '200' || !((vars.get('queue_token') ?: '').trim()) || state in terminal
+vars.put('poll_done', done ? 'true' : 'false')
+</stringProp>
+          </JSR223PostProcessor>
+          <hashTree />
+          <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+            <collectionProp name="Asserion.test_strings">
+              <stringProp name="0">200</stringProp>
+            </collectionProp>
+            <stringProp name="Assertion.custom_message" />
+            <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+            <boolProp name="Assertion.assume_success">false</boolProp>
+            <intProp name="Assertion.test_type">1</intProp>
+          </ResponseAssertion>
+          <hashTree />
+          <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="has queue_token or SOLD_OUT" enabled="true">
+            <stringProp name="scriptLanguage">groovy</stringProp>
+            <stringProp name="parameters" />
+            <stringProp name="filename" />
+            <stringProp name="cacheKey">true</stringProp>
+            <stringProp name="script">// join must give a queue token, or a clean SOLD_OUT (BR-Q6: 200 without token).
+if (prev.getResponseCode() == '200' &amp;&amp; !((vars.get('queue_token') ?: '').trim()) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('join 200 without queue_token and not SOLD_OUT')
+}
+if (vars.get('state') == 'SOLD_OUT') prev.setSampleLabel(prev.getSampleLabel() + ' (SOLD_OUT)')
+</stringProp>
+          </JSR223Assertion>
+          <hashTree />
+          <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="SLO join p99 300 ms" enabled="true">
+            <stringProp name="DurationAssertion.duration">${SLO_JOIN_MS}</stringProp>
+          </DurationAssertion>
+          <hashTree />
+        </hashTree>
+        <WhileController guiclass="WhileControllerGui" testclass="WhileController" testname="poll until ADMITTED / terminal / deadline" enabled="true">
+          <stringProp name="WhileController.condition">${__groovy(vars.get('poll_done') != 'true',)}</stringProp>
+        </WhileController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.0 queue status (buyer)" enabled="true">
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments" />
+            </elementProp>
+            <stringProp name="HTTPSampler.domain" />
+            <stringProp name="HTTPSampler.port" />
+            <stringProp name="HTTPSampler.protocol" />
+            <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+            <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/queue/status</stringProp>
+            <stringProp name="HTTPSampler.method">GET</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+            <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">Authorization</stringProp>
+                  <stringProp name="Header.value">Bearer ${token}</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree />
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="X-Queue-Token + If-None-Match (ETag)" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">X-Queue-Token</stringProp>
+                  <stringProp name="Header.value">${queue_token}</stringProp>
+                </elementProp>
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">If-None-Match</stringProp>
+                  <stringProp name="Header.value">${etag}</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree />
+            <JSR223Timer guiclass="TestBeanGUI" testclass="JSR223Timer" testname="wait poll_after_ms / X-Poll-After-Ms / Retry-After" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters" />
+              <stringProp name="filename" />
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">// JSR223 Timer: wait what the server asked for (poll_after_ms / X-Poll-After-Ms / Retry-After, BR-Q4) + jitter.
+long ms = 1000L
+try { ms = Long.parseLong(vars.get('poll_ms') ?: '1000') } catch (ignored) {}
+return ms + new Random().nextInt(251)
+</stringProp>
+            </JSR223Timer>
+            <hashTree />
+            <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="ETag, next delay, terminal state" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters" />
+              <stringProp name="filename" />
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">// After status: keep ETag for If-None-Match, read next delay, stop on terminal state or deadline.
+String code = prev.getResponseCode()
+def hdr = { String name -&gt;
+    String line = prev.getResponseHeaders().readLines().find { it.toLowerCase().startsWith(name.toLowerCase() + ':') }
+    line == null ? null : line.substring(line.indexOf(':') + 1).trim()
+}
+String etag = hdr('ETag')
+if (etag) vars.put('etag', etag)
+long ms = 1000L
+try {
+    if (code == '200') {
+        def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+        if (j.state) vars.put('state', String.valueOf(j.state))
+        if (j.poll_after_ms) ms = (j.poll_after_ms as long)
+    } else if (code == '304') {
+        String p = hdr('X-Poll-After-Ms'); if (p) ms = Long.parseLong(p)
+    } else if (code == '429') {
+        String r = hdr('Retry-After'); if (r) ms = Long.parseLong(r) * 1000L
+    }
+} catch (ignored) {}
+vars.put('poll_ms', String.valueOf(Math.max(ms, 250L)))
+List&lt;String&gt; terminal = Parameters == 'until-deadline' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = (vars.get('state') in terminal) ||
+        System.currentTimeMillis() &gt; Long.parseLong(vars.get('poll_deadline'))
+vars.put('poll_done', done ? 'true' : 'false')
+</stringProp>
+            </JSR223PostProcessor>
+            <hashTree />
+            <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200 or 304 (429 = polled too fast)" enabled="true">
+              <collectionProp name="Asserion.test_strings">
+                <stringProp name="0">200|304</stringProp>
+              </collectionProp>
+              <stringProp name="Assertion.custom_message" />
+              <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+              <boolProp name="Assertion.assume_success">false</boolProp>
+              <intProp name="Assertion.test_type">1</intProp>
+            </ResponseAssertion>
+            <hashTree />
+            <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="SLO status p99 150 ms" enabled="true">
+              <stringProp name="DurationAssertion.duration">${SLO_STATUS_MS}</stringProp>
+            </DurationAssertion>
+            <hashTree />
+          </hashTree>
+        </hashTree>
+        <IfController guiclass="IfControlPanel" testclass="IfController" testname="if ADMITTED" enabled="true">
+          <stringProp name="IfController.condition">${__groovy(vars.get('state') == 'ADMITTED',)}</stringProp>
+          <boolProp name="IfController.evaluateAll">false</boolProp>
+          <boolProp name="IfController.useExpression">true</boolProp>
+        </IfController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.1 hold" enabled="true">
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{"ticket_type_id":"${__P(EF_TT,)}","quantity":1}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.domain" />
+            <stringProp name="HTTPSampler.port" />
+            <stringProp name="HTTPSampler.protocol" />
+            <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+            <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/holds</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+            <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">Authorization</stringProp>
+                  <stringProp name="Header.value">Bearer ${token}</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree />
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="X-Queue-Token + Idempotency-Key" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">X-Queue-Token</stringProp>
+                  <stringProp name="Header.value">${queue_token}</stringProp>
+                </elementProp>
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">Idempotency-Key</stringProp>
+                  <stringProp name="Header.value">lt-${RUN_ID}-${sub}-hold</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree />
+            <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON: hold_id, order_id" enabled="true">
+              <stringProp name="JSONPostProcessor.referenceNames">hold_id;order_id</stringProp>
+              <stringProp name="JSONPostProcessor.jsonPathExprs">$.hold_id;$.order_id</stringProp>
+              <stringProp name="JSONPostProcessor.match_numbers">1;1</stringProp>
+              <stringProp name="JSONPostProcessor.defaultValues"> ; </stringProp>
+            </JSONPostProcessor>
+            <hashTree />
+            <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="200 + hold_id (counted) or 409 sold out" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters" />
+              <stringProp name="filename" />
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">// 200 + hold_id = seat held (counted for the oversell check); 409 = sold out, a correct business answer.
+String code = prev.getResponseCode()
+if (code == '200' &amp;&amp; (vars.get('hold_id') ?: '').trim()) {
+    props.get('EF_HOLDS_OK').incrementAndGet()
+} else if (code == '409') {
+    prev.setSuccessful(true)
+    prev.setSampleLabel('3.1 hold (409 sold out - expected)')
+    vars.put('hold_id', '')
+} else {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('hold: expected 200 with hold_id or 409, got ' + code)
+    vars.put('hold_id', '')
+}
+</stringProp>
+            </JSR223Assertion>
+            <hashTree />
+            <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="SLO hold p99 800 ms" enabled="true">
+              <stringProp name="DurationAssertion.duration">${SLO_CHECKOUT_MS}</stringProp>
+            </DurationAssertion>
+            <hashTree />
+          </hashTree>
+          <IfController guiclass="IfControlPanel" testclass="IfController" testname="if held" enabled="true">
+            <stringProp name="IfController.condition">${__groovy((vars.get('hold_id') ?: '').trim() != '',)}</stringProp>
+            <boolProp name="IfController.evaluateAll">false</boolProp>
+            <boolProp name="IfController.useExpression">true</boolProp>
+          </IfController>
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.2 hold replay (same Idempotency-Key)" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument">
+                    <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                    <stringProp name="Argument.value">{"ticket_type_id":"${__P(EF_TT,)}","quantity":1}</stringProp>
+                    <stringProp name="Argument.metadata">=</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.domain" />
+              <stringProp name="HTTPSampler.port" />
+              <stringProp name="HTTPSampler.protocol" />
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/holds</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${token}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="X-Queue-Token + Idempotency-Key" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="" elementType="Header">
+                    <stringProp name="Header.name">X-Queue-Token</stringProp>
+                    <stringProp name="Header.value">${queue_token}</stringProp>
+                  </elementProp>
+                  <elementProp name="" elementType="Header">
+                    <stringProp name="Header.name">Idempotency-Key</stringProp>
+                    <stringProp name="Header.value">lt-${RUN_ID}-${sub}-hold</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="0">200</stringProp>
+                </collectionProp>
+                <stringProp name="Assertion.custom_message" />
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <boolProp name="Assertion.assume_success">false</boolProp>
+                <intProp name="Assertion.test_type">1</intProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="same hold_id" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp>
+                <stringProp name="parameters">hold_id hold_id</stringProp>
+                <stringProp name="filename" />
+                <stringProp name="cacheKey">true</stringProp>
+                <stringProp name="script">// Idempotency-Key replay must return the same resource (AC-6). Parameters = 'jsonField originalVar'.
+String[] p = Parameters.split(' ')
+String again = ''
+try { again = String.valueOf(new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())[p[0]] ?: '') } catch (ignored) {}
+if (again != vars.get(p[1])) {
+    props.get('EF_IDEM_MISMATCH').incrementAndGet()
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('idempotent replay returned ' + p[0] + '=' + again + ', first call ' + vars.get(p[1]))
+}
+</stringProp>
+              </JSR223Assertion>
+              <hashTree />
+            </hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.3 order (amount)" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments" />
+              </elementProp>
+              <stringProp name="HTTPSampler.domain" />
+              <stringProp name="HTTPSampler.port" />
+              <stringProp name="HTTPSampler.protocol" />
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.path">${BASE}/v1/orders/${order_id}</stringProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${token}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="0">200</stringProp>
+                </collectionProp>
+                <stringProp name="Assertion.custom_message" />
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <boolProp name="Assertion.assume_success">false</boolProp>
+                <intProp name="Assertion.test_type">1</intProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="amount, order_status" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp>
+                <stringProp name="parameters" />
+                <stringProp name="filename" />
+                <stringProp name="cacheKey">true</stringProp>
+                <stringProp name="script">// amount = unit_cents * quantity of the first item; order_status for the ISSUED wait.
+try {
+    def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+    if (j.items &amp;&amp; j.items[0]) vars.put('amount', String.valueOf((j.items[0].unit_cents as long) * (j.items[0].quantity as long)))
+    vars.put('order_status', String.valueOf(j.order_status ?: ''))
+} catch (ignored) { vars.put('order_status', '') }
+vars.put('issue_tries', String.valueOf(Integer.parseInt(vars.get('issue_tries') ?: '0') + 1))
+</stringProp>
+              </JSR223PostProcessor>
+              <hashTree />
+            </hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.4 payment create" enabled="true">
+              <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments">
+                  <elementProp name="" elementType="HTTPArgument">
+                    <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                    <stringProp name="Argument.value">{"order_id":"${order_id}","hold_id":"${hold_id}","amount":${amount},"method":"sandbox","buyer_name":"Load ${n}","buyer_email":"load${n}@eventflow.local","return_url":"http://localhost:3000/orders"}</stringProp>
+                    <stringProp name="Argument.metadata">=</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </elementProp>
+              <stringProp name="HTTPSampler.domain" />
+              <stringProp name="HTTPSampler.port" />
+              <stringProp name="HTTPSampler.protocol" />
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/payments</stringProp>
+              <stringProp name="HTTPSampler.method">POST</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${token}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Idempotency-Key" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="" elementType="Header">
+                    <stringProp name="Header.name">Idempotency-Key</stringProp>
+                    <stringProp name="Header.value">lt-${RUN_ID}-${sub}-pay</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <JSONPostProcessor guiclass="JSONPostProcessorGui" testclass="JSONPostProcessor" testname="JSON: payment_id, provider_txn_id" enabled="true">
+                <stringProp name="JSONPostProcessor.referenceNames">payment_id;provider_txn_id</stringProp>
+                <stringProp name="JSONPostProcessor.jsonPathExprs">$.payment_id;$.provider_txn_id</stringProp>
+                <stringProp name="JSONPostProcessor.match_numbers">1;1</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues"> ; </stringProp>
+              </JSONPostProcessor>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="0">200</stringProp>
+                </collectionProp>
+                <stringProp name="Assertion.custom_message" />
+                <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                <boolProp name="Assertion.assume_success">false</boolProp>
+                <intProp name="Assertion.test_type">1</intProp>
+              </ResponseAssertion>
+              <hashTree />
+              <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="has payment_id" enabled="true">
+                <collectionProp name="Asserion.test_strings">
+                  <stringProp name="0">"payment_id"</stringProp>
+                </collectionProp>
+                <stringProp name="Assertion.custom_message" />
+                <stringProp name="Assertion.test_field">Assertion.response_data</stringProp>
+                <boolProp name="Assertion.assume_success">false</boolProp>
+                <intProp name="Assertion.test_type">16</intProp>
+              </ResponseAssertion>
+              <hashTree />
+              <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="reset webhook / ISSUED wait state" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp>
+                <stringProp name="parameters" />
+                <stringProp name="filename" />
+                <stringProp name="cacheKey">true</stringProp>
+                <stringProp name="script">vars.put('wh_tries', '0'); vars.put('wh_retry', 'true'); vars.put('wh_ok', 'false'); vars.put('issue_tries', '0'); vars.put('order_status', '')
+</stringProp>
+              </JSR223PostProcessor>
+              <hashTree />
+              <DurationAssertion guiclass="DurationAssertionGui" testclass="DurationAssertion" testname="SLO payment p99 800 ms" enabled="true">
+                <stringProp name="DurationAssertion.duration">${SLO_CHECKOUT_MS}</stringProp>
+              </DurationAssertion>
+              <hashTree />
+            </hashTree>
+            <IfController guiclass="IfControlPanel" testclass="IfController" testname="if payment created" enabled="true">
+              <stringProp name="IfController.condition">${__groovy((vars.get('payment_id') ?: '').trim() != '',)}</stringProp>
+              <boolProp name="IfController.evaluateAll">false</boolProp>
+              <boolProp name="IfController.useExpression">true</boolProp>
+            </IfController>
+            <hashTree>
+              <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.5 payment replay (same Idempotency-Key)" enabled="true">
+                <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+                <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                  <collectionProp name="Arguments.arguments">
+                    <elementProp name="" elementType="HTTPArgument">
+                      <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                      <stringProp name="Argument.value">{"order_id":"${order_id}","hold_id":"${hold_id}","amount":${amount},"method":"sandbox","buyer_name":"Load ${n}","buyer_email":"load${n}@eventflow.local","return_url":"http://localhost:3000/orders"}</stringProp>
+                      <stringProp name="Argument.metadata">=</stringProp>
+                    </elementProp>
+                  </collectionProp>
+                </elementProp>
+                <stringProp name="HTTPSampler.domain" />
+                <stringProp name="HTTPSampler.port" />
+                <stringProp name="HTTPSampler.protocol" />
+                <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+                <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/payments</stringProp>
+                <stringProp name="HTTPSampler.method">POST</stringProp>
+                <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+                <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+                <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+                <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+              </HTTPSamplerProxy>
+              <hashTree>
+                <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+                  <collectionProp name="HeaderManager.headers">
+                    <elementProp name="" elementType="Header">
+                      <stringProp name="Header.name">Authorization</stringProp>
+                      <stringProp name="Header.value">Bearer ${token}</stringProp>
+                    </elementProp>
+                  </collectionProp>
+                </HeaderManager>
+                <hashTree />
+                <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Idempotency-Key" enabled="true">
+                  <collectionProp name="HeaderManager.headers">
+                    <elementProp name="" elementType="Header">
+                      <stringProp name="Header.name">Idempotency-Key</stringProp>
+                      <stringProp name="Header.value">lt-${RUN_ID}-${sub}-pay</stringProp>
+                    </elementProp>
+                  </collectionProp>
+                </HeaderManager>
+                <hashTree />
+                <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+                  <collectionProp name="Asserion.test_strings">
+                    <stringProp name="0">200</stringProp>
+                  </collectionProp>
+                  <stringProp name="Assertion.custom_message" />
+                  <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                  <boolProp name="Assertion.assume_success">false</boolProp>
+                  <intProp name="Assertion.test_type">1</intProp>
+                </ResponseAssertion>
+                <hashTree />
+                <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="same payment_id" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters">payment_id payment_id</stringProp>
+                  <stringProp name="filename" />
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">// Idempotency-Key replay must return the same resource (AC-6). Parameters = 'jsonField originalVar'.
+String[] p = Parameters.split(' ')
+String again = ''
+try { again = String.valueOf(new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())[p[0]] ?: '') } catch (ignored) {}
+if (again != vars.get(p[1])) {
+    props.get('EF_IDEM_MISMATCH').incrementAndGet()
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('idempotent replay returned ' + p[0] + '=' + again + ', first call ' + vars.get(p[1]))
+}
+</stringProp>
+                </JSR223Assertion>
+                <hashTree />
+              </hashTree>
+              <WhileController guiclass="WhileControllerGui" testclass="WhileController" testname="retry webhook on 429 (max 5)" enabled="true">
+                <stringProp name="WhileController.condition">${__groovy(vars.get('wh_retry') == 'true',)}</stringProp>
+              </WhileController>
+              <hashTree>
+                <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.6 sandbox webhook" enabled="true">
+                  <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                    <collectionProp name="Arguments.arguments" />
+                  </elementProp>
+                  <stringProp name="HTTPSampler.domain" />
+                  <stringProp name="HTTPSampler.port" />
+                  <stringProp name="HTTPSampler.protocol" />
+                  <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+                  <stringProp name="HTTPSampler.path">${BASE}/v1/payments/webhook/sandbox?provider_txn_id=${__urlencode(${provider_txn_id})}&amp;order_id=${order_id}&amp;payment_id=${payment_id}&amp;status=SUCCESS&amp;amount=${amount}</stringProp>
+                  <stringProp name="HTTPSampler.method">POST</stringProp>
+                  <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+                  <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+                  <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+                  <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+                </HTTPSamplerProxy>
+                <hashTree>
+                  <JSR223Timer guiclass="TestBeanGUI" testclass="JSR223Timer" testname="Retry-After on 429" enabled="true">
+                    <stringProp name="scriptLanguage">groovy</stringProp>
+                    <stringProp name="parameters" />
+                    <stringProp name="filename" />
+                    <stringProp name="cacheKey">true</stringProp>
+                    <stringProp name="script">return (vars.get('wh_tries') ?: '0') == '0' ? 0L : Long.parseLong(vars.get('wh_wait') ?: '1000')
+</stringProp>
+                  </JSR223Timer>
+                  <hashTree />
+                  <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="429 -&gt; retry" enabled="true">
+                    <stringProp name="scriptLanguage">groovy</stringProp>
+                    <stringProp name="parameters" />
+                    <stringProp name="filename" />
+                    <stringProp name="cacheKey">true</stringProp>
+                    <stringProp name="script">// The sandbox webhook is public and rate limited per IP: a 429 is retried after Retry-After (max 5 tries).
+int tries = Integer.parseInt(vars.get('wh_tries') ?: '0') + 1
+vars.put('wh_tries', String.valueOf(tries))
+String code = prev.getResponseCode()
+long wait = 1000L
+if (code == '429') {
+    String line = prev.getResponseHeaders().readLines().find { it.toLowerCase().startsWith('retry-after:') }
+    try { if (line) wait = Long.parseLong(line.substring(12).trim()) * 1000L } catch (ignored) {}
+}
+vars.put('wh_wait', String.valueOf(wait))
+vars.put('wh_retry', (code == '429' &amp;&amp; tries &lt; 5) ? 'true' : 'false')
+vars.put('wh_ok', code == '200' ? 'true' : 'false')
+</stringProp>
+                  </JSR223PostProcessor>
+                  <hashTree />
+                  <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="200 (429 retried is not an error)" enabled="true">
+                    <stringProp name="scriptLanguage">groovy</stringProp>
+                    <stringProp name="parameters" />
+                    <stringProp name="filename" />
+                    <stringProp name="cacheKey">true</stringProp>
+                    <stringProp name="script">String code = prev.getResponseCode()
+if (code == '200') return
+if (code == '429' &amp;&amp; vars.get('wh_retry') == 'true') {
+    prev.setSuccessful(true)
+    prev.setSampleLabel('3.6 sandbox webhook (429 per-IP limit, retried)')
+    return
+}
+AssertionResult.setFailure(true)
+AssertionResult.setFailureMessage('webhook: expected 200, got ' + code)
+</stringProp>
+                  </JSR223Assertion>
+                  <hashTree />
+                </hashTree>
+              </hashTree>
+              <IfController guiclass="IfControlPanel" testclass="IfController" testname="if webhook accepted" enabled="true">
+                <stringProp name="IfController.condition">${__groovy(vars.get('wh_ok') == 'true',)}</stringProp>
+                <boolProp name="IfController.evaluateAll">false</boolProp>
+                <boolProp name="IfController.useExpression">true</boolProp>
+              </IfController>
+              <hashTree>
+                <WhileController guiclass="WhileControllerGui" testclass="WhileController" testname="wait for ISSUED (max 20 x 1 s)" enabled="true">
+                  <stringProp name="WhileController.condition">${__groovy(vars.get('order_status') != 'ISSUED' &amp;&amp; Integer.parseInt(vars.get('issue_tries') ?: '0') &lt; 20,)}</stringProp>
+                </WhileController>
+                <hashTree>
+                  <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="3.7 order (await ISSUED)" enabled="true">
+                    <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                      <collectionProp name="Arguments.arguments" />
+                    </elementProp>
+                    <stringProp name="HTTPSampler.domain" />
+                    <stringProp name="HTTPSampler.port" />
+                    <stringProp name="HTTPSampler.protocol" />
+                    <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+                    <stringProp name="HTTPSampler.path">${BASE}/v1/orders/${order_id}</stringProp>
+                    <stringProp name="HTTPSampler.method">GET</stringProp>
+                    <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+                    <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+                    <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+                    <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+                  </HTTPSamplerProxy>
+                  <hashTree>
+                    <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+                      <collectionProp name="HeaderManager.headers">
+                        <elementProp name="" elementType="Header">
+                          <stringProp name="Header.name">Authorization</stringProp>
+                          <stringProp name="Header.value">Bearer ${token}</stringProp>
+                        </elementProp>
+                      </collectionProp>
+                    </HeaderManager>
+                    <hashTree />
+                    <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="1 s between polls" enabled="true">
+                      <stringProp name="ConstantTimer.delay">1000</stringProp>
+                    </ConstantTimer>
+                    <hashTree />
+                    <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="order_status" enabled="true">
+                      <stringProp name="scriptLanguage">groovy</stringProp>
+                      <stringProp name="parameters" />
+                      <stringProp name="filename" />
+                      <stringProp name="cacheKey">true</stringProp>
+                      <stringProp name="script">// amount = unit_cents * quantity of the first item; order_status for the ISSUED wait.
+try {
+    def j = new groovy.json.JsonSlurper().parseText(prev.getResponseDataAsString())
+    if (j.items &amp;&amp; j.items[0]) vars.put('amount', String.valueOf((j.items[0].unit_cents as long) * (j.items[0].quantity as long)))
+    vars.put('order_status', String.valueOf(j.order_status ?: ''))
+} catch (ignored) { vars.put('order_status', '') }
+vars.put('issue_tries', String.valueOf(Integer.parseInt(vars.get('issue_tries') ?: '0') + 1))
+</stringProp>
+                    </JSR223PostProcessor>
+                    <hashTree />
+                    <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
+                      <collectionProp name="Asserion.test_strings">
+                        <stringProp name="0">200</stringProp>
+                      </collectionProp>
+                      <stringProp name="Assertion.custom_message" />
+                      <stringProp name="Assertion.test_field">Assertion.response_code</stringProp>
+                      <boolProp name="Assertion.assume_success">false</boolProp>
+                      <intProp name="Assertion.test_type">1</intProp>
+                    </ResponseAssertion>
+                    <hashTree />
+                  </hashTree>
+                </hashTree>
+                <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="3.8 checkout verdict: ISSUED" enabled="true">
+                  <stringProp name="scriptLanguage">groovy</stringProp>
+                  <stringProp name="parameters" />
+                  <stringProp name="filename" />
+                  <stringProp name="cacheKey">true</stringProp>
+                  <stringProp name="script">// One sample per buyer that paid: success only if the order reached ISSUED (checkout_issued &gt;= 1).
+boolean ok = vars.get('order_status') == 'ISSUED'
+SampleResult.setSuccessful(ok)
+SampleResult.setResponseCode(ok ? '200' : '500')
+SampleResult.setResponseMessage(ok ? 'ISSUED' : 'order not ISSUED after ' + vars.get('issue_tries') + ' polls: ' + vars.get('order_status'))
+if (ok) props.get('EF_ISSUED').incrementAndGet()
+</stringProp>
+                </JSR223Sampler>
+                <hashTree />
+              </hashTree>
+            </hashTree>
+          </hashTree>
+        </hashTree>
+      </hashTree>
+      <ThreadGroup guiclass="ThreadGroupGui" testclass="ThreadGroup" testname="4. AI assistant burst (ai_users x ai_questions)" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">${AI_USERS}</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">${RAMP}</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration" />
+        <stringProp name="ThreadGroup.delay" />
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </ThreadGroup>
+      <hashTree>
+        <CSVDataSet guiclass="TestBeanGUI" testclass="CSVDataSet" testname="CSV Data Set: seeded load identities (shared by all groups)" enabled="true">
+          <stringProp name="delimiter">,</stringProp>
+          <stringProp name="fileEncoding">UTF-8</stringProp>
+          <stringProp name="filename">${USERS_CSV}</stringProp>
+          <boolProp name="ignoreFirstLine">true</boolProp>
+          <boolProp name="quotedData">false</boolProp>
+          <boolProp name="recycle">false</boolProp>
+          <stringProp name="shareMode">shareMode.all</stringProp>
+          <boolProp name="stopThread">true</boolProp>
+          <stringProp name="variableNames">n</stringProp>
+        </CSVDataSet>
+        <hashTree />
+        <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="mint access token + signals (HS256, JWT_SECRET)" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters" />
+          <stringProp name="filename" />
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">// Mint an HS256 access token for load identity n, byte-compatible with libs/go/authx.SignAccessToken
+// (same claim order as tests/load/lib/jwt.js; checked against tests/load/lib/fixtures/access-token.json in setUp).
+// Also builds anti-bot join signals v1 (shape of tests/load/lib/signals.js). Runs before every sampler of the
+// group but only mints once per identity.
+import javax.crypto.Mac
+import javax.crypto.spec.SecretKeySpec
+import java.nio.charset.StandardCharsets
+
+String n = (vars.get('n') ?: '').trim()
+if (n.isEmpty() || n == '&lt;EOF&gt;' || vars.get('token_n') == n) return
+
+long idx = Long.parseLong(n)
+String pad = String.format('%012d', idx)
+String sub = '00000000-0000-4000-9000-' + pad
+String did = '00000000-0000-4000-a000-' + pad  // X-Device-Id must be a UUID (authx.PrincipalFromHeaders)
+long now = (long) (System.currentTimeMillis() / 1000L)
+long exp = now + Long.parseLong(vars.get('DURATION')) + Long.parseLong(vars.get('QUEUE_DEADLINE')) + 3600L
+String jti = 'lt-' + idx + '-' + now
+
+def b64 = { byte[] b -&gt; Base64.getUrlEncoder().withoutPadding().encodeToString(b) }
+String claims = '{"role":"buyer","typ":"access","ver":true,"did":"' + did + '","iss":"eventflow-identity","sub":"' +
+        sub + '","aud":["eventflow-api"],"exp":' + exp + ',"iat":' + now + ',"jti":"' + jti + '"}'
+String input = b64('{"alg":"HS256","typ":"JWT"}'.getBytes(StandardCharsets.UTF_8)) + '.' +
+        b64(claims.getBytes(StandardCharsets.UTF_8))
+Mac mac = Mac.getInstance('HmacSHA256')
+mac.init(new SecretKeySpec(vars.get('JWT_SECRET').getBytes(StandardCharsets.UTF_8), 'HmacSHA256'))
+vars.put('token', input + '.' + b64(mac.doFinal(input.getBytes(StandardCharsets.UTF_8))))
+vars.put('token_n', n)
+vars.put('sub', sub)
+vars.put('did', did)
+
+// realistic signals, deterministic per identity
+Random rnd = new Random(idx * 2654435761L)
+int cnt = 10 + rnd.nextInt(15)
+List&lt;Integer&gt; iv = []
+List&lt;String&gt; ev = ['p:0']
+int pe = 1, se = 0, ke = 0
+for (int i = 0; i &lt; cnt; i++) {
+    int x = rnd.nextDouble() &lt; 0.2 ? 800 + rnd.nextInt(5201) : 60 + rnd.nextInt(641)
+    iv &lt;&lt; x
+    String k = rnd.nextDouble() &lt; 0.6 ? 'p' : (rnd.nextBoolean() ? 's' : 'k')
+    if (k == 'p') pe++ else if (k == 's') se++ else ke++
+    ev &lt;&lt; (k + ':' + Math.min(40, (int) (x / 50)))
+}
+if (ev.size() &gt; 32) ev = ev.subList(ev.size() - 32, ev.size())
+long h = Long.parseUnsignedLong('cbf29ce484222325', 16)
+for (byte bt : (ev.join(',') + '|lt' + idx).getBytes(StandardCharsets.UTF_8)) { h ^= (bt &amp; 0xff); h *= 0x100000001b3L }
+vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe + ',"se":' + se + ',"ke":' + ke +
+        ',"iv":[' + iv.join(',') + '],"sq":"' + String.format('%016x', h) + '","sn":' + ev.size() + ',"fp":"' + did +
+        '","wd":false,"gl":true,"fc":' + (6 + rnd.nextInt(9)) + ',"tz":"Asia/Ho_Chi_Minh","tzo":420}')
+</stringProp>
+        </JSR223PreProcessor>
+        <hashTree />
+        <LoopController guiclass="LoopControlPanel" testclass="LoopController" testname="ask AI_QUESTIONS questions" enabled="true">
+          <boolProp name="LoopController.continue_forever">true</boolProp>
+          <stringProp name="LoopController.loops">${AI_QUESTIONS}</stringProp>
+        </LoopController>
+        <hashTree>
+          <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="4.1 AI ask" enabled="true">
+            <boolProp name="HTTPSampler.postBodyRaw">true</boolProp>
+            <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+              <collectionProp name="Arguments.arguments">
+                <elementProp name="" elementType="HTTPArgument">
+                  <boolProp name="HTTPArgument.always_encode">false</boolProp>
+                  <stringProp name="Argument.value">{"question":"${question}","queue_token":""}</stringProp>
+                  <stringProp name="Argument.metadata">=</stringProp>
+                </elementProp>
+              </collectionProp>
+            </elementProp>
+            <stringProp name="HTTPSampler.domain" />
+            <stringProp name="HTTPSampler.port" />
+            <stringProp name="HTTPSampler.protocol" />
+            <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+            <stringProp name="HTTPSampler.path">${BASE}/v1/events/${EVENT}/assistant/messages</stringProp>
+            <stringProp name="HTTPSampler.method">POST</stringProp>
+            <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+            <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+            <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+            <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+          </HTTPSamplerProxy>
+          <hashTree>
+            <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+              <collectionProp name="HeaderManager.headers">
+                <elementProp name="" elementType="Header">
+                  <stringProp name="Header.name">Authorization</stringProp>
+                  <stringProp name="Header.value">Bearer ${token}</stringProp>
+                </elementProp>
+              </collectionProp>
+            </HeaderManager>
+            <hashTree />
+            <JSR223PreProcessor guiclass="TestBeanGUI" testclass="JSR223PreProcessor" testname="pick a question" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters" />
+              <stringProp name="filename" />
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">List&lt;String&gt; qs = ['Su kien bat dau luc may gio?', 'Toi co the doi ve khong?', 'Cong vao o dau?',
+                   'Co cho gui xe khong?', 'Ve co hoan tien duoc khong?', 'Tre em co can ve khong?',
+                   'Toi nhan ve qua email nhu the nao?', 'Hang cho con bao lau?']
+vars.put('question', qs[new Random().nextInt(qs.size())])
+vars.put('job_id', '')
+</stringProp>
+            </JSR223PreProcessor>
+            <hashTree />
+            <UniformRandomTimer guiclass="UniformRandomTimerGui" testclass="UniformRandomTimer" testname="think time 300-1300 ms" enabled="true">
+              <stringProp name="ConstantTimer.delay">300</stringProp>
+              <stringProp name="RandomTimer.range">1000</stringProp>
+            </UniformRandomTimer>
+            <hashTree />
+            <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="never 429; 202 queued / 200 quota_exceeded expected" enabled="true">
+              <stringProp name="scriptLanguage">groovy</stringProp>
+              <stringProp name="parameters" />
+              <stringProp name="filename" />
+              <stringProp name="cacheKey">true</stringProp>
+              <stringProp name="script">// AI SLO: the assistant path never answers HTTP 429. The per-user quota (10 questions / 15 min) is NOT a 429:
+// ai-worker answers 200 {"status":"quota_exceeded"} with FAQ + CSKH. Both expected outcomes get their own row.
+String code = prev.getResponseCode()
+String body = prev.getResponseDataAsString() ?: ''
+def j = null
+try { j = new groovy.json.JsonSlurper().parseText(body) } catch (ignored) {}
+if (code == '429') {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('AI path returned HTTP 429 ' +
+            (body.contains('/problems/rate-limited') ? '(gateway rate limit)' : '(upstream)') + ' - SLO: AI never returns 429')
+    prev.setSampleLabel('4.1 AI ask (HTTP 429 - SLO BREACH)')
+    props.get('EF_AI_429').incrementAndGet()
+} else if (code == '202' &amp;&amp; j?.status == 'queued') {
+    vars.put('job_id', String.valueOf(j.job_id ?: ''))
+} else if (code == '200' &amp;&amp; j?.status == 'quota_exceeded') {
+    prev.setSampleLabel('4.1 AI ask (quota_exceeded 200 - expected per-user limit)')
+} else if (code == '200' &amp;&amp; j?.status == 'unavailable') {
+    prev.setSampleLabel('4.1 AI ask (assistant OFF - degraded answer)')
+} else if (code == '503' &amp;&amp; body.contains('/problems/overloaded') &amp;&amp; vars.get('AI_SHED_OK') == 'true') {
+    prev.setSuccessful(true)
+    prev.setSampleLabel('4.1 AI ask (503 shed: Low priority, expected under overload)')
+} else {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('AI ask: unexpected ' + code + ' ' + body.take(200))
+}
+</stringProp>
+            </JSR223Assertion>
+            <hashTree />
+          </hashTree>
+          <IfController guiclass="IfControlPanel" testclass="IfController" testname="if queued" enabled="true">
+            <stringProp name="IfController.condition">${__groovy((vars.get('job_id') ?: '').trim() != '',)}</stringProp>
+            <boolProp name="IfController.evaluateAll">false</boolProp>
+            <boolProp name="IfController.useExpression">true</boolProp>
+          </IfController>
+          <hashTree>
+            <HTTPSamplerProxy guiclass="HttpTestSampleGui" testclass="HTTPSamplerProxy" testname="4.2 AI result poll" enabled="true">
+              <elementProp name="HTTPsampler.Arguments" elementType="Arguments">
+                <collectionProp name="Arguments.arguments" />
+              </elementProp>
+              <stringProp name="HTTPSampler.domain" />
+              <stringProp name="HTTPSampler.port" />
+              <stringProp name="HTTPSampler.protocol" />
+              <stringProp name="HTTPSampler.contentEncoding">UTF-8</stringProp>
+              <stringProp name="HTTPSampler.path">${BASE}/v1/assistant/messages/${job_id}</stringProp>
+              <stringProp name="HTTPSampler.method">GET</stringProp>
+              <boolProp name="HTTPSampler.follow_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.auto_redirects">false</boolProp>
+              <boolProp name="HTTPSampler.use_keepalive">true</boolProp>
+              <boolProp name="HTTPSampler.DO_MULTIPART_POST">false</boolProp>
+            </HTTPSamplerProxy>
+            <hashTree>
+              <HeaderManager guiclass="HeaderPanel" testclass="HeaderManager" testname="Authorization: Bearer minted token" enabled="true">
+                <collectionProp name="HeaderManager.headers">
+                  <elementProp name="" elementType="Header">
+                    <stringProp name="Header.name">Authorization</stringProp>
+                    <stringProp name="Header.value">Bearer ${token}</stringProp>
+                  </elementProp>
+                </collectionProp>
+              </HeaderManager>
+              <hashTree />
+              <ConstantTimer guiclass="ConstantTimerGui" testclass="ConstantTimer" testname="1 s" enabled="true">
+                <stringProp name="ConstantTimer.delay">1000</stringProp>
+              </ConstantTimer>
+              <hashTree />
+              <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="200 done / 202 pending, never 429" enabled="true">
+                <stringProp name="scriptLanguage">groovy</stringProp>
+                <stringProp name="parameters" />
+                <stringProp name="filename" />
+                <stringProp name="cacheKey">true</stringProp>
+                <stringProp name="script">String code = prev.getResponseCode()
+if (code == '429') {
+    props.get('EF_AI_429').incrementAndGet()
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('AI result poll returned HTTP 429 - SLO: AI never returns 429')
+} else if (!(code in ['200', '202'])) {
+    AssertionResult.setFailure(true)
+    AssertionResult.setFailureMessage('AI result poll: expected 200/202, got ' + code)
+}
+</stringProp>
+              </JSR223Assertion>
+              <hashTree />
+            </hashTree>
+          </hashTree>
+        </hashTree>
+      </hashTree>
+      <PostThreadGroup guiclass="PostThreadGroupGui" testclass="PostThreadGroup" testname="5. tearDown: invariants" enabled="true">
+        <stringProp name="ThreadGroup.on_sample_error">continue</stringProp>
+        <elementProp name="ThreadGroup.main_controller" elementType="LoopController" guiclass="LoopControlPanel" testclass="LoopController" testname="Loop Controller" enabled="true">
+          <boolProp name="LoopController.continue_forever">false</boolProp>
+          <stringProp name="LoopController.loops">1</stringProp>
+        </elementProp>
+        <stringProp name="ThreadGroup.num_threads">1</stringProp>
+        <stringProp name="ThreadGroup.ramp_time">0</stringProp>
+        <boolProp name="ThreadGroup.scheduler">false</boolProp>
+        <stringProp name="ThreadGroup.duration" />
+        <stringProp name="ThreadGroup.delay" />
+        <boolProp name="ThreadGroup.same_user_on_next_iteration">true</boolProp>
+      </PostThreadGroup>
+      <hashTree>
+        <JSR223Sampler guiclass="TestBeanGUI" testclass="JSR223Sampler" testname="5.1 invariants: holds_ok &lt;= quota, idem_mismatch == 0, ai_429 == 0" enabled="true">
+          <stringProp name="scriptLanguage">groovy</stringProp>
+          <stringProp name="parameters" />
+          <stringProp name="filename" />
+          <stringProp name="cacheKey">true</stringProp>
+          <stringProp name="script">// HTTP-side invariants (the authoritative oversell check is SQL: tests/load/seed-load.sh verify).
+int holds = props.get('EF_HOLDS_OK')?.get() ?: 0
+int quota = Integer.parseInt(vars.get('QUOTA'))
+int idem = props.get('EF_IDEM_MISMATCH')?.get() ?: 0
+int issued = props.get('EF_ISSUED')?.get() ?: 0
+int ai429 = props.get('EF_AI_429')?.get() ?: 0
+String msg = 'holds_ok=' + holds + ' quota=' + quota + ' idem_mismatch=' + idem + ' issued=' + issued + ' ai_429=' + ai429
+boolean ok = holds &lt;= quota &amp;&amp; idem == 0 &amp;&amp; ai429 == 0
+SampleResult.setSuccessful(ok)
+SampleResult.setResponseCode(ok ? '200' : '500')
+SampleResult.setResponseMessage(msg)
+SampleResult.setResponseData(msg + (ok ? ' PASS' : ' FAIL'), 'UTF-8')
+log.info('[jmeter] invariants: ' + msg + (ok ? ' PASS' : ' FAIL'))
+</stringProp>
+        </JSR223Sampler>
+        <hashTree />
+      </hashTree>
+      <ResultCollector guiclass="ViewResultsFullVisualizer" testclass="ResultCollector" testname="View Results Tree (DISABLED: never enable under load, keeps results in memory)" enabled="false">
+        <boolProp name="ResultCollector.error_logging">false</boolProp>
+        <stringProp name="filename" />
+      </ResultCollector>
+      <hashTree />
+    </hashTree>
+  </hashTree>
+</jmeterTestPlan>

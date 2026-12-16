@@ -1,0 +1,66 @@
+
+[demo   0s] 0. Chuan bi
+  ok   gateway, Mailpit, 3 tai khoan seed (organizer, moderator, ops) dang nhap duoc
+
+[demo   1s] 1. Dang ky khach hang: email OTP (Mailpit) -> xac minh -> dang nhap
+  ok   khach1.179741191215313@example.com dang ky + OTP + dang nhap (JWT)
+  ok   GET /auth/me -> vai tro buyer
+
+[demo   3s] 2. Organizer tao su kien -> AI kiem duyet -> (Moderator) -> len lich mo ban
+  ok   tao su kien demo-179741191215313 (gio mo ban 2026-12-16T09:06:29Z)
+  ok   hang ve Standard, 200 ve, 500.000 VND
+  ok   kiem duyet xong -> SCHEDULED
+  ok   khach an danh thay su kien trong GET /events/public
+
+[demo   6s] 3. Phong cho: join truoc gio mo ban (LOBBY) -> boc tham -> ADMITTED
+  ok   ticketing tu nap kho cho su kien moi, availability cong khai: AVAILABLE
+  ok   join -> LOBBY (chua toi gio mo ban)
+  ..   cho gio mo ban... LOBBY (15s)
+  ..   cho gio mo ban... LOBBY (32s)
+  ..   cho gio mo ban... LOBBY (49s)
+  ..   cho gio mo ban... QUEUED (64s)
+  ok   toi gio mo ban: boc tham xong, ADMITTED
+  ok   su kien tu chuyen ON_SALE dung gio (khong can Ops bam tay)
+
+[demo  82s] 4. Giu ghe -> thanh toan sandbox -> ve tu phat -> email
+  ok   giu 1 ve -> hold edbbe71f-f0c2-71f0-59c4-86c72a994705, het han 2026-12-16T09:16:33.640077709Z
+  ok   don 7bf3a3d4-e924-4683-9c1a-3282838e1b92: HELD, 50000000 cent
+  ok   thanh toan sandbox 3644e2ad-4ceb-4bb5-9a46-f6906c3227b5
+  ok   webhook cong thanh toan -> don PAID
+  ok   ve TU PHAT (outbox -> RabbitMQ -> ticketing): don ISSUED
+  ok   Mailpit co email xac nhan thanh toan va email ve dien tu
+
+[demo  86s] 5. Cong soat ve: kiem QR, check-in dung mot lan
+  ok   lay ve (idempotent, khong tao ve thu hai)
+  ok   QR hop le: ve hop le, duoc phep vao cua
+  ok   QR bi sua 1 ky tu chu ky bi tu choi (400 tampered-qr)
+  ok   khach khong tu check-in ve duoc (403): chi nhan vien van hanh
+  ok   check-in lan 1 -> vao cua (CHECKED_IN)
+  ok   quet lai cung ve -> 409 ve da duoc su dung (dung mot lan)
+
+[demo  87s] 6. Khach thu hai: huy giu ghe tra kho
+  ok   khach2.179741191215313@example.com dang ky + dang nhap
+  ok   khach 2 giu 2 ve
+  ok   huy giu ghe -> don CANCELLED, kho duoc tra
+  ok   huy lai cung Idempotency-Key -> thanh cong (idempotent)
+
+[demo  90s] 7. Bao mat
+  ok   /internal/* bi chan tu ngoai (404)
+  ok   gia X-Identity-Id khong co JWT -> 401
+  ok   khach 2 xem don cua khach 1 -> 404 (khong lo don ton tai)
+  ok   dung queue token cua khach 1 bang tai khoan khach 2 -> 403
+  ok   buyer khong vao duoc danh sach su kien cua organizer (403)
+
+[demo  91s] 8. Tro ly AI trong luc cho
+  ok   tro ly tra loi (58 ky tu, nguon llm): [mock] Day la cau tra loi gia lap cho muc dich phat trien.
+
+[demo  93s] 9. Het ve: ton kho ve 0 -> khach moi nhan SOLD_OUT
+  ok   GET availability -> SOLD_OUT
+  ok   khach moi join khi da het ve -> SOLD_OUT ngay (khong cap token)
+  ok   khach da co cho khong bi day them vao hang vo vong (ADMITTED)
+
+[demo 104s] 10. Quan sat: mot yeu cau = mot trace xuyen nhieu service (Jaeger)
+  ok   co trace xuyen 4 service: gateway,notification,payment,ticketing-worker (http://localhost:16686/trace/bda0031688fbdff28cf1bd8e427b8c70)
+  ..   Mailpit http://localhost:8025 | RabbitMQ http://localhost:15672 (eventflow/eventflow) | Grafana http://localhost:3001
+
+[demo] DAT: 37 buoc trong 104s.
