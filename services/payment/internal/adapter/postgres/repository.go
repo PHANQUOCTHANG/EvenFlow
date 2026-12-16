@@ -339,7 +339,14 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		RETURNING id;
 	`
 	var finalPaymentID string
-	err = tx.QueryRow(ctx, upsertPaymentQuery,
+	// EV-206 (DEF-UT-005): chay upsert trong SAVEPOINT. Neu INSERT loi (vd trung khoa chinh vi webhook mang
+	// payment_id cua ban ghi PENDING nhung provider_txn_id khac), Postgres huy ca transaction; phai rollback
+	// ve savepoint thi nhanh du phong UPDATE ben duoi moi chay duoc.
+	sp, err := tx.Begin(ctx)
+	if err != nil {
+		return domain.WebhookProcessResult{}, fmt.Errorf("tao savepoint that bai: %w", err)
+	}
+	err = sp.QueryRow(ctx, upsertPaymentQuery,
 		paymentID,
 		orderID,
 		string(params.Provider),
@@ -347,7 +354,14 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		totalCents,
 		rawBytes,
 	).Scan(&finalPaymentID)
-	if err != nil {
+	if err == nil {
+		if cErr := sp.Commit(ctx); cErr != nil {
+			return domain.WebhookProcessResult{}, fmt.Errorf("giai phong savepoint that bai: %w", cErr)
+		}
+	} else {
+		if rbErr := sp.Rollback(ctx); rbErr != nil {
+			return domain.WebhookProcessResult{}, fmt.Errorf("rollback savepoint that bai: %w", rbErr)
+		}
 		// Neu co ban ghi payments theo order_id ma chua gan provider_txn_id
 		updateExistingPaymentQuery := `
 			UPDATE payments
@@ -993,6 +1007,10 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 			CreatedAt:     createdAt,
 			UpdatedAt:     updatedAt,
 		})
+	}
+	// EV-206 (DEF-UT-006): loi xay ra trong luc duyet (vd event_id sai) khong duoc bi coi la "khong co don".
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("duyet don hang can hoan tien that bai: %w", err)
 	}
 
 	return results, nil
