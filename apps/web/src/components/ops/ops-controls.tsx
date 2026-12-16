@@ -13,6 +13,7 @@ import { SignInRequired } from "@/components/auth/SignInRequired";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { cn } from "@/lib/cn";
 import {
   MAX_OVERRIDE_RATE,
   clearAdmitOverride,
@@ -36,6 +37,7 @@ interface FieldErrors {
 }
 
 const RATE_ERROR = `Tốc độ phải là số nguyên từ 0 đến ${MAX_OVERRIDE_RATE}.`;
+const ADMIT_PRESETS = [10, 50, 100, 500] as const;
 const REASON_ERROR = "Lý do phải dài từ 3 đến 200 ký tự.";
 const REASON_CONTROL_ERROR = "Lý do không được chứa ký tự điều khiển (tab, xuống dòng, ...).";
 const REASON_BIDI_ERROR = "Lý do không được chứa ký tự điều khiển hướng văn bản (bidi).";
@@ -209,6 +211,33 @@ export function OpsControlsPanel({ eventId, snapshot, onApplied }: OpsControlsPa
             aria-describedby={errors.rate ? rateErrId : undefined}
             className="ef-focus-ring w-full rounded-control border border-border bg-surface px-md py-sm text-body-md text-fg"
           />
+          <div
+            className="flex flex-wrap items-center gap-xs pt-xxs"
+            role="group"
+            aria-label="Mốc tốc độ admit nhanh"
+          >
+            {ADMIT_PRESETS.map((preset) => {
+              const selected = rate.trim() === String(preset);
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => setRate(String(preset))}
+                  aria-label={`Chọn nhanh tốc độ ${preset} khách/giây`}
+                  aria-pressed={selected}
+                  className={cn(
+                    "ef-focus-ring rounded-control border px-sm py-xxs text-label-sm tabular-nums transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+                    selected
+                      ? "border-primary bg-info-soft text-primary"
+                      : "border-border bg-surface-subtle text-fg-muted hover:border-border-strong hover:text-fg",
+                  )}
+                >
+                  {preset}/s
+                </button>
+              );
+            })}
+          </div>
           {errors.rate ? (
             <p id={rateErrId} role="alert" className="text-body-sm text-danger">
               {errors.rate}
@@ -237,13 +266,14 @@ export function OpsControlsPanel({ eventId, snapshot, onApplied }: OpsControlsPa
         </div>
       </div>
 
-      <div className="flex flex-wrap gap-sm">
+      <div className="flex flex-col sm:flex-row sm:flex-wrap gap-sm">
         <Button
           variant="secondary"
           onClick={submitOverride}
           disabled={disabled}
           aria-busy={busy ? true : undefined}
           aria-describedby={blocked ? blockedId : undefined}
+          className="w-full sm:w-auto"
         >
           Ghi đè admit rate
         </Button>
@@ -252,6 +282,7 @@ export function OpsControlsPanel({ eventId, snapshot, onApplied }: OpsControlsPa
           onClick={() => setConfirmPause(true)}
           disabled={disabled}
           aria-describedby={blocked ? blockedId : undefined}
+          className="w-full sm:w-auto"
         >
           Tạm dừng khẩn cấp
         </Button>
@@ -261,6 +292,7 @@ export function OpsControlsPanel({ eventId, snapshot, onApplied }: OpsControlsPa
             onClick={submitClear}
             disabled={disabled}
             aria-describedby={blocked ? blockedId : undefined}
+            className="w-full sm:w-auto"
           >
             Bỏ ghi đè / Tiếp tục tự động
           </Button>
@@ -268,16 +300,16 @@ export function OpsControlsPanel({ eventId, snapshot, onApplied }: OpsControlsPa
       </div>
 
       {confirmPause ? (
-        <div className="space-y-sm rounded-control border-2 border-danger p-md">
+        <div className="space-y-sm rounded-control border-2 border-danger bg-danger-soft/40 p-md">
           <p className="text-body-md font-semibold text-fg">
             Tạm dừng khẩn cấp sẽ đặt admit rate về 0: không khách nào được vào mua thêm cho tới khi bỏ ghi đè.
             Nhập lý do ở trên rồi xác nhận.
           </p>
-          <div className="flex flex-wrap gap-sm">
-            <Button variant="destructive" onClick={confirmPauseNow} disabled={disabled}>
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-sm">
+            <Button variant="destructive" onClick={confirmPauseNow} disabled={disabled} className="w-full sm:w-auto">
               Xác nhận tạm dừng
             </Button>
-            <Button variant="tertiary" onClick={() => setConfirmPause(false)} disabled={busy}>
+            <Button variant="tertiary" onClick={() => setConfirmPause(false)} disabled={busy} className="w-full sm:w-auto">
               Hủy
             </Button>
           </div>

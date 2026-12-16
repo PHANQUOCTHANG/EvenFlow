@@ -11,10 +11,13 @@
 import Link from "next/link";
 import React, { useState } from "react";
 
+import { EventCard, type EventPublicState } from "@/components/event/event-card";
 import { Alert } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { EyeIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { formatVnd } from "@/lib/format";
 import {
@@ -350,12 +353,12 @@ export function EventWizard({
 
   if (quotaOnly && initialEvent) {
     return (
-      <Card className={cn("p-lg max-w-4xl mx-auto space-y-lg", className)}>
+      <Card className={cn("p-md sm:p-lg max-w-4xl mx-auto space-y-lg", className)}>
         <div className="border-b border-border pb-md">
-          <h2 className="text-heading-lg font-bold text-fg">
+          <h2 className="text-headline-lg font-bold text-fg">
             Tăng số lượng vé: {initialEvent.title}
           </h2>
-          <p className="text-body-xs text-fg-muted mt-xs">
+          <p className="text-body-sm text-fg-muted mt-xs">
             Sự kiện đang mở bán hoặc đã hết vé ({initialEvent.state}): thông tin sự kiện chỉ đọc, chỉ được tăng số lượng vé
             (BR-E3 cấm giảm).
           </p>
@@ -420,14 +423,34 @@ export function EventWizard({
     );
   }
 
+  const previewState: EventPublicState =
+    initialEvent?.state === "ON_SALE" ||
+    initialEvent?.state === "SOLD_OUT" ||
+    initialEvent?.state === "CLOSED" ||
+    initialEvent?.state === "COMPLETED" ||
+    initialEvent?.state === "CANCELLED"
+      ? initialEvent.state
+      : "SCHEDULED";
+
+  const parsedPreviewStartsAt = (() => {
+    if (!startsAt) return undefined;
+    const d = new Date(startsAt);
+    return Number.isNaN(d.getTime()) ? undefined : d.toISOString();
+  })();
+
+  const totalPreviewQuota = tiers.reduce((acc, t) => acc + Math.max(0, Number(t.quota) || 0), 0);
+  const lowestPreviewPrice =
+    tiers.length > 0 ? Math.min(...tiers.map((t) => Math.max(0, Number(t.price) || 0))) : 0;
+
   return (
-    <Card className={cn("p-lg max-w-4xl mx-auto space-y-lg", className)}>
+    <div className={cn("mx-auto grid max-w-6xl grid-cols-1 gap-lg xl:grid-cols-12 items-start", className)}>
+      <Card className="p-md sm:p-lg space-y-lg xl:col-span-8">
       {/* Stepper Header */}
       <div className="border-b border-border pb-md">
-        <h2 className="text-heading-lg font-bold text-fg">
+        <h2 className="text-headline-lg font-bold text-fg">
           {isEditing ? `Chỉnh sửa: ${initialEvent?.title}` : "Tạo sự kiện mới"}
         </h2>
-        <div className="flex items-center justify-between mt-md">
+        <div className="grid grid-cols-2 gap-xs sm:grid-cols-4 mt-md">
           {[
             { s: 1, label: "1. Thông tin cơ bản" },
             { s: 2, label: "2. Hạng vé & Quota" },
@@ -436,13 +459,14 @@ export function EventWizard({
           ].map((item) => (
             <div
               key={item.s}
+              aria-current={step === item.s ? "step" : undefined}
               className={cn(
-                "flex items-center gap-xs text-label-sm font-semibold",
+                "flex items-center gap-xs rounded-control border px-sm py-xs text-label-sm font-semibold transition-colors",
                 step === item.s
-                  ? "text-primary border-b-2 border-primary pb-xs"
+                  ? "border-primary bg-info-soft text-primary"
                   : step > item.s
-                    ? "text-success"
-                    : "text-fg-muted",
+                    ? "border-success/40 bg-success-soft text-success"
+                    : "border-border bg-surface-subtle text-fg-muted",
               )}
             >
               <span>{item.label}</span>
@@ -540,15 +564,15 @@ export function EventWizard({
       {/* BƯỚC 2: HẠNG VÉ & QUOTA */}
       {step === 2 && (
         <div className="space-y-md" role="region" aria-label="Bước 2: Hạng vé và Quota">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-sm">
             <div>
-              <h3 className="text-heading-sm font-semibold text-fg">Danh sách hạng vé</h3>
-              <p className="text-body-xs text-fg-muted">
+              <h3 className="text-headline-sm font-semibold text-fg">Danh sách hạng vé</h3>
+              <p className="text-body-sm text-fg-muted">
                 Quy tắc BR-E1: Phải có ít nhất 1 hạng vé với quota &gt; 0 và price &ge; 0.
                 {isCurrentOnSale && " (Đang mở bán: Tuyệt đối CẤM giảm quota - BR-E3)"}
               </p>
             </div>
-            <Button variant="secondary" onClick={handleAddTier}>
+            <Button variant="secondary" onClick={handleAddTier} className="w-full sm:w-auto shrink-0">
               + Thêm hạng vé
             </Button>
           </div>
@@ -561,7 +585,7 @@ export function EventWizard({
                     Hạng vé #{idx + 1}
                   </span>
                   {existingTierIds.has(tier.id) ? (
-                    <span className="text-body-xs text-fg-muted">
+                    <span className="text-body-sm text-fg-muted">
                       Hạng vé đã tạo — chỉ được đổi số lượng
                     </span>
                   ) : (
@@ -569,7 +593,7 @@ export function EventWizard({
                     <button
                       type="button"
                       onClick={() => handleRemoveTier(tier.id)}
-                      className="text-danger text-body-xs hover:underline"
+                      className="ef-focus-ring rounded-control px-xs text-danger text-body-sm hover:underline"
                     >
                       Xoá hạng vé
                     </button>
@@ -639,8 +663,8 @@ export function EventWizard({
       {step === 3 && (
         <div className="space-y-md" role="region" aria-label="Bước 3: Lịch mở bán">
           <div>
-            <h3 className="text-heading-sm font-semibold text-fg">Thời điểm mở bán (T0)</h3>
-            <p className="text-body-xs text-fg-muted">
+            <h3 className="text-headline-sm font-semibold text-fg">Thời điểm mở bán (T0)</h3>
+            <p className="text-body-sm text-fg-muted">
               Quy tắc BR-E2: Thời gian mở bán (sale_start_at) phải cách thời điểm hiện tại tối
               thiểu 30 phút để hệ thống kịp pre-warm hạ tầng chịu tải 300.000 rps.
             </p>
@@ -680,9 +704,9 @@ export function EventWizard({
       {/* BƯỚC 4: XEM LẠI & GỬI DUYỆT */}
       {step === 4 && (
         <div className="space-y-md" role="region" aria-label="Bước 4: Xem lại và gửi duyệt">
-          <h3 className="text-heading-sm font-semibold text-fg">Xác nhận thông tin sự kiện</h3>
+          <h3 className="text-headline-sm font-semibold text-fg">Xác nhận thông tin sự kiện</h3>
 
-          <div className="bg-surface-elevated p-md rounded-control space-y-sm text-body-sm">
+          <div className="bg-surface-subtle border border-border p-md rounded-control space-y-sm text-body-sm tabular-nums">
             <p>
               <strong>Tên sự kiện:</strong> {title}
             </p>
@@ -717,24 +741,24 @@ export function EventWizard({
       )}
 
       {/* Footer Navigation Buttons */}
-      <div className="flex items-center justify-between pt-md border-t border-border">
+      <div className="sticky bottom-2 z-20 -mx-sm flex flex-col-reverse gap-sm rounded-card border border-border bg-surface/95 p-sm shadow-float backdrop-blur-md sm:static sm:mx-0 sm:flex-row sm:items-center sm:justify-between sm:rounded-none sm:border-0 sm:border-t sm:bg-transparent sm:px-0 sm:pb-0 sm:pt-md sm:shadow-none">
         <div>
           {step > 1 ? (
-            <Button variant="secondary" onClick={handleBack} disabled={isSubmitting}>
+            <Button variant="secondary" onClick={handleBack} disabled={isSubmitting} className="w-full sm:w-auto">
               ← Quay lại
             </Button>
           ) : (
             onCancel && (
-              <Button variant="tertiary" onClick={onCancel} disabled={isSubmitting}>
+              <Button variant="tertiary" onClick={onCancel} disabled={isSubmitting} className="w-full sm:w-auto">
                 Huỷ bỏ
               </Button>
             )
           )}
         </div>
 
-        <div className="flex gap-sm">
+        <div className="flex flex-col sm:flex-row gap-sm">
           {step < 4 ? (
-            <Button variant="primary" onClick={handleNext}>
+            <Button variant="primary" onClick={handleNext} className="w-full sm:w-auto">
               Tiếp tục →
             </Button>
           ) : (
@@ -743,6 +767,7 @@ export function EventWizard({
                 variant="secondary"
                 onClick={() => handleSubmit(false)}
                 disabled={isSubmitting || blocked}
+                className="w-full sm:w-auto"
               >
                 Lưu nháp
               </Button>
@@ -751,6 +776,7 @@ export function EventWizard({
                   variant="primary"
                   onClick={() => handleSubmit(true)}
                   disabled={isSubmitting || blocked}
+                  className="w-full sm:w-auto"
                 >
                   {isSubmitting ? "Đang xử lý..." : "🚀 Gửi kiểm duyệt"}
                 </Button>
@@ -760,5 +786,47 @@ export function EventWizard({
         </div>
       </div>
     </Card>
+
+      <aside
+        aria-label="Xem trước thẻ sự kiện"
+        className="hidden space-y-md xl:sticky xl:top-20 xl:col-span-4 xl:block"
+      >
+        <Card className="space-y-md p-md">
+          <div className="flex items-center justify-between gap-xs">
+            <span className="inline-flex items-center gap-xs text-label-md text-fg">
+              <EyeIcon size={15} className="text-primary" />
+              <span>Xem trước hiển thị</span>
+            </span>
+            <Badge variant="neutral">Bước {step}/4</Badge>
+          </div>
+
+          <EventCard
+            state={previewState}
+            title={title.trim() || "Tên sự kiện của bạn"}
+            venue={venue.trim() || "Địa điểm tổ chức"}
+            startsAt={parsedPreviewStartsAt}
+          />
+
+          <div className="grid grid-cols-3 gap-xs rounded-control border border-border bg-surface-subtle/50 p-sm text-center">
+            <div>
+              <p className="text-label-sm text-fg-muted">Hạng vé</p>
+              <p className="tabular-nums text-label-lg font-bold text-fg">{tiers.length}</p>
+            </div>
+            <div>
+              <p className="text-label-sm text-fg-muted">Tổng vé</p>
+              <p className="tabular-nums text-label-lg font-bold text-fg">
+                {totalPreviewQuota.toLocaleString("vi-VN")}
+              </p>
+            </div>
+            <div>
+              <p className="text-label-sm text-fg-muted">Giá từ</p>
+              <p className="tabular-nums text-label-lg font-bold text-primary">
+                {formatVnd(lowestPreviewPrice)}
+              </p>
+            </div>
+          </div>
+        </Card>
+      </aside>
+    </div>
   );
 }

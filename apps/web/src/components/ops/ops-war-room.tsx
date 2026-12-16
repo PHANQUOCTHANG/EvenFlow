@@ -24,7 +24,26 @@ import {
   saleStateLabel,
   tierInventoryViolation,
   type OpsWarRoomSnapshot,
+  type SourceHealth,
 } from "@/lib/ops-service";
+
+const SOURCE_HEALTH_META: Record<
+  SourceHealth,
+  { variant: "admitted" | "pending" | "failed"; label: string }
+> = {
+  ok: { variant: "admitted", label: "Sẵn sàng" },
+  stale: { variant: "pending", label: "Cũ" },
+  unavailable: { variant: "failed", label: "Mất kết nối" },
+};
+
+const SOURCE_ITEMS: Array<{
+  key: keyof OpsWarRoomSnapshot["sources"];
+  label: string;
+}> = [
+  { key: "waitingroom", label: "Waitingroom" },
+  { key: "ticketing", label: "Ticketing" },
+  { key: "ai", label: "AI" },
+];
 
 import { OpsControlsPanel } from "./ops-controls";
 import { OpsAdmissionPanel, OpsAiPanel, OpsFunnelPanel, OpsInventoryPanel } from "./ops-panels";
@@ -170,7 +189,19 @@ function LiveWarRoom({
               ) : null}
             </div>
           </div>
-          <div className="flex flex-wrap items-center gap-sm">
+          <div className="flex flex-wrap items-center gap-xs sm:gap-sm">
+            <a
+              href="#ops-monitor-heading"
+              className="ef-focus-ring inline-flex min-h-11 items-center rounded-control border border-border bg-surface px-md py-xs text-label-md text-fg transition-colors hover:bg-surface-subtle md:min-h-10"
+            >
+              Giám sát
+            </a>
+            <a
+              href="#ops-controls-heading"
+              className="ef-focus-ring inline-flex min-h-11 items-center rounded-control border border-border bg-surface px-md py-xs text-label-md text-fg transition-colors hover:bg-surface-subtle md:min-h-10"
+            >
+              Điều khiển
+            </a>
             <Button
               variant="secondary"
               aria-busy={isRefreshing ? true : undefined}
@@ -188,11 +219,27 @@ function LiveWarRoom({
             Số liệu minh họa, chưa nối với nguồn thật. Không dùng để ra quyết định vận hành.
           </Alert>
         ) : null}
-        <div className="flex flex-wrap gap-x-md gap-y-xs text-body-md text-fg-muted">
-          <p>Cập nhật lúc {formatTimeVn(snapshot.generatedAt)}</p>
-          {ageMs !== null && Number.isFinite(ageMs) ? (
-            <p>Tuổi dữ liệu: {Math.floor(ageMs / 1000)} giây</p>
-          ) : null}
+        <div className="flex flex-wrap items-center justify-between gap-x-md gap-y-xs rounded-control border border-border bg-surface-subtle px-md py-xs text-body-sm text-fg-muted tabular-nums">
+          <div className="flex flex-wrap gap-x-md gap-y-xs">
+            <p>Cập nhật lúc {formatTimeVn(snapshot.generatedAt)}</p>
+            {ageMs !== null && Number.isFinite(ageMs) ? (
+              <p>Tuổi dữ liệu: {Math.floor(ageMs / 1000)} giây</p>
+            ) : null}
+          </div>
+          <div
+            className="flex flex-wrap items-center gap-xs"
+            aria-label="Trạng thái 3 nguồn dữ liệu vận hành"
+          >
+            {SOURCE_ITEMS.map((item) => {
+              const health = snapshot.sources[item.key];
+              const meta = SOURCE_HEALTH_META[health];
+              return (
+                <Badge key={item.key} variant={meta.variant} className="text-label-sm">
+                  {item.label}: {meta.label}
+                </Badge>
+              );
+            })}
+          </div>
         </div>
       </div>
 
@@ -210,7 +257,7 @@ function LiveWarRoom({
         </Alert>
       ) : null}
 
-      <section aria-labelledby="ops-monitor-heading" className="space-y-md">
+      <section aria-labelledby="ops-monitor-heading" className="scroll-mt-20 space-y-md">
         <h2 id="ops-monitor-heading" className="text-headline-md font-bold text-fg">
           Giám sát
         </h2>
@@ -222,7 +269,7 @@ function LiveWarRoom({
         <OpsInventoryPanel snapshot={snapshot} />
       </section>
 
-      <section aria-labelledby="ops-controls-heading" className="space-y-md">
+      <section aria-labelledby="ops-controls-heading" className="scroll-mt-20 space-y-md">
         <h2 id="ops-controls-heading" className="text-headline-md font-bold text-fg">
           Điều khiển
         </h2>

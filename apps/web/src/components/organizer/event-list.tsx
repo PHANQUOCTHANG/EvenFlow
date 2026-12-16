@@ -63,22 +63,55 @@ export function EventList({ events, className }: EventListProps) {
       {/* Thanh tiêu đề và nút CTA Tạo sự kiện */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md">
         <div>
-          <h1 className="text-heading-xl font-bold text-fg">Sự kiện của tôi</h1>
+          <h1 className="text-headline-xl font-bold text-fg">Sự kiện của tôi</h1>
           <p className="text-body-sm text-fg-muted mt-xs">
             Quản lý các sự kiện, theo dõi trạng thái kiểm duyệt và doanh số bán vé trực tiếp.
           </p>
         </div>
         <Link href="/organizer/events/new" className="inline-block">
-          <Button variant="primary">
+          <Button variant="primary" className="w-full sm:w-auto">
             + Tạo sự kiện mới
           </Button>
         </Link>
       </div>
 
+      {/* Thẻ KPI tổng quan từ dữ liệu thật */}
+      {events.length > 0 && (
+        <div
+          aria-label="Thống kê nhanh sự kiện"
+          className="grid grid-cols-2 gap-sm sm:grid-cols-4"
+        >
+          <Card className="p-md space-y-xxs">
+            <span className="text-label-sm text-fg-muted">Tổng sự kiện</span>
+            <p className="text-headline-md font-bold text-fg tabular-nums">
+              {events.length}
+            </p>
+          </Card>
+          <Card className="p-md space-y-xxs">
+            <span className="text-label-sm text-fg-muted">Đang mở bán</span>
+            <p className="text-headline-md font-bold text-success tabular-nums">
+              {events.filter((e) => e.state === "ON_SALE").length}
+            </p>
+          </Card>
+          <Card className="p-md space-y-xxs">
+            <span className="text-label-sm text-fg-muted">Chờ duyệt</span>
+            <p className="text-headline-md font-bold text-warning-fg tabular-nums">
+              {events.filter((e) => e.state === "PENDING_REVIEW").length}
+            </p>
+          </Card>
+          <Card className="p-md space-y-xxs">
+            <span className="text-label-sm text-fg-muted">Bị từ chối</span>
+            <p className="text-headline-md font-bold text-danger tabular-nums">
+              {events.filter((e) => e.state === "REJECTED").length}
+            </p>
+          </Card>
+        </div>
+      )}
+
       {/* Bộ lọc và ô tìm kiếm */}
       <Card className="p-md space-y-md">
-        <div className="flex flex-col md:flex-row gap-md items-center justify-between">
-          <div className="w-full md:w-80">
+        <div className="flex flex-col md:flex-row gap-md md:items-end justify-between">
+          <div className="w-full md:w-80 shrink-0">
             <Input
               id={searchInputId}
               label="Tìm kiếm sự kiện"
@@ -88,38 +121,44 @@ export function EventList({ events, className }: EventListProps) {
             />
           </div>
 
-          <div className="flex flex-wrap gap-xs w-full md:w-auto" role="tablist" aria-label="Lọc theo trạng thái">
-            {[
-              { id: "ALL", label: "Tất cả" },
-              { id: "ON_SALE", label: "Đang mở bán" },
-              { id: "SCHEDULED", label: "Đã lên lịch" },
-              { id: "PENDING_REVIEW", label: "Chờ duyệt" },
-              { id: "REJECTED", label: "Bị từ chối" },
-              { id: "DRAFT", label: "Bản nháp" },
-              { id: "SOLD_OUT", label: "Hết vé" },
-              { id: "CLOSED", label: "Đã đóng" },
-              { id: "COMPLETED", label: "Đã kết thúc" },
-              { id: "CANCELLED", label: "Đã huỷ" },
-            ].map((tab) => {
-              const isActive = selectedState === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => setSelectedState(tab.id)}
-                  className={cn(
-                    "px-sm py-xs text-label-sm rounded-control transition-colors font-medium",
-                    isActive
-                      ? "bg-primary text-fg-inverse shadow-sm"
-                      : "bg-surface-elevated text-fg-muted hover:text-fg hover:bg-neutral-soft",
-                  )}
-                >
-                  {tab.label}
-                </button>
-              );
-            })}
+          <div className="-mx-xxs w-full overflow-x-auto px-xxs pb-xxs md:mx-0 md:w-auto md:overflow-visible md:px-0 md:pb-0">
+            <div
+              className="flex w-max gap-xs md:w-auto md:flex-wrap"
+              role="tablist"
+              aria-label="Lọc theo trạng thái"
+            >
+              {[
+                { id: "ALL", label: "Tất cả" },
+                { id: "ON_SALE", label: "Đang mở bán" },
+                { id: "SCHEDULED", label: "Đã lên lịch" },
+                { id: "PENDING_REVIEW", label: "Chờ duyệt" },
+                { id: "REJECTED", label: "Bị từ chối" },
+                { id: "DRAFT", label: "Bản nháp" },
+                { id: "SOLD_OUT", label: "Hết vé" },
+                { id: "CLOSED", label: "Đã đóng" },
+                { id: "COMPLETED", label: "Đã kết thúc" },
+                { id: "CANCELLED", label: "Đã huỷ" },
+              ].map((tab) => {
+                const isActive = selectedState === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedState(tab.id)}
+                    className={cn(
+                      "ef-focus-ring min-h-9 whitespace-nowrap px-sm py-xs text-label-sm rounded-control transition-colors font-medium",
+                      isActive
+                        ? "bg-primary text-primary-fg shadow-card"
+                        : "bg-surface-subtle text-fg-muted hover:text-fg hover:bg-neutral-soft",
+                    )}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
         </div>
       </Card>
@@ -127,7 +166,7 @@ export function EventList({ events, className }: EventListProps) {
       {/* Danh sách thẻ sự kiện */}
       {filteredEvents.length === 0 ? (
         <Card className="p-xl text-center space-y-sm">
-          <p className="text-heading-sm font-semibold text-fg">Không tìm thấy sự kiện nào</p>
+          <p className="text-headline-sm font-semibold text-fg">Không tìm thấy sự kiện nào</p>
           <p className="text-body-sm text-fg-muted max-w-md mx-auto">
             {searchTerm || selectedState !== "ALL"
               ? "Không có sự kiện nào khớp với từ khoá hoặc bộ lọc hiện tại. Vui lòng thử lại."
@@ -164,17 +203,17 @@ export function EventList({ events, className }: EventListProps) {
             return (
               <Card
                 key={event.id}
-                className="p-lg hover:border-primary/50 transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-md"
+                className="p-md sm:p-lg hover:border-primary/50 transition-all flex flex-col md:flex-row justify-between items-start md:items-center gap-md"
               >
                 <div className="space-y-xs max-w-2xl">
                   <div className="flex flex-wrap items-center gap-sm">
-                    <h2 className="text-heading-md font-semibold text-fg hover:text-primary transition-colors">
+                    <h2 className="text-headline-md font-semibold text-fg hover:text-primary transition-colors">
                       {event.title}
                     </h2>
                     <Badge variant={badge.variant}>{badge.label}</Badge>
                   </div>
 
-                  <p className="text-body-sm text-fg-muted">
+                  <p className="text-body-sm text-fg-muted tabular-nums">
                     📍 {event.venue} • 🗓️ Diễn ra:{" "}
                     {new Date(event.startsAt).toLocaleDateString("vi-VN", {
                       day: "2-digit",
@@ -183,7 +222,7 @@ export function EventList({ events, className }: EventListProps) {
                     })}
                   </p>
 
-                  <div className="flex flex-wrap gap-md text-label-sm text-fg-muted pt-xs">
+                  <div className="flex flex-wrap gap-x-md gap-y-xs text-label-sm text-fg-muted tabular-nums pt-xs">
                     {hasTiers && (
                       <>
                         <span>
@@ -206,7 +245,7 @@ export function EventList({ events, className }: EventListProps) {
                   </div>
 
                   {event.state === "REJECTED" && event.moderation?.reasons && (
-                    <div className="bg-danger-soft text-danger p-xs rounded-control text-body-xs font-medium">
+                    <div className="bg-danger-soft text-danger p-xs rounded-control text-body-sm font-medium">
                       ⚠️ Bị từ chối: {event.moderation.reasons[0]}
                     </div>
                   )}
@@ -214,20 +253,20 @@ export function EventList({ events, className }: EventListProps) {
 
                 <div className="flex flex-wrap items-center gap-xs w-full md:w-auto pt-sm md:pt-0 border-t md:border-t-0 border-border">
                   <Link href={`/organizer/events/${event.id}/sales`}>
-                    <Button variant="secondary" className="text-body-xs">
+                    <Button variant="secondary" className="text-body-sm">
                       📊 Doanh số
                     </Button>
                   </Link>
 
                   <Link href={`/organizer/events/${event.id}/review-status`}>
-                    <Button variant="secondary" className="text-body-xs">
+                    <Button variant="secondary" className="text-body-sm">
                       🔍 Kiểm duyệt
                     </Button>
                   </Link>
 
                   {canOpenEventEditor(event.state) && (
                     <Link href={`/organizer/events/${event.id}/edit`}>
-                      <Button variant="tertiary" className="text-body-xs">
+                      <Button variant="tertiary" className="text-body-sm">
                         {canEditEvent(event.state) ? "✏️ Chỉnh sửa" : "✏️ Tăng số lượng vé"}
                       </Button>
                     </Link>

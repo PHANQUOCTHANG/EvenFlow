@@ -39,7 +39,7 @@ export function FunnelBarChart({
           : Math.min(100, Math.max(2, Math.round((Math.max(0, step.value) / maxVal) * 100)));
 
         return (
-          <div key={step.label} aria-hidden="true" className="grid grid-cols-[128px_1fr] items-center gap-sm">
+          <div key={step.label} aria-hidden="true" className="grid grid-cols-[minmax(92px,116px)_1fr] items-center gap-sm sm:grid-cols-[128px_1fr]">
             <span className="truncate text-body-sm text-fg-muted">{step.label}</span>
             <div className="h-2.5 w-full overflow-hidden rounded-full bg-neutral-soft">
               {isUnavailable ? (
@@ -179,9 +179,9 @@ export function TierFillChart({
       aria-label="Biểu đồ tỷ lệ lấp đầy và doanh thu theo hạng vé"
       className={cn("space-y-sm rounded-control border border-border bg-surface-subtle/40 p-md", className)}
     >
-      <div className="flex items-center justify-between text-body-sm text-fg-muted">
+      <div className="flex flex-wrap items-center justify-between gap-x-sm gap-y-xxs text-body-sm text-fg-muted">
         <span className="font-medium text-fg">So sánh hiệu suất hạng vé</span>
-        <span>Tỷ lệ lấp đầy (%)</span>
+        <span className="shrink-0 whitespace-nowrap">Tỷ lệ lấp đầy (%)</span>
       </div>
       <div aria-hidden="true" className="space-y-xs">
         {tiers.map((tier) => {
@@ -190,9 +190,9 @@ export function TierFillChart({
 
           return (
             <div key={tier.id} className="space-y-xxs">
-              <div className="flex items-center justify-between text-body-sm">
-                <span className="font-medium text-fg">{`${tier.name} (${fillPct}%)`}</span>
-                <span className="tabular-nums text-fg-muted">
+              <div className="flex items-baseline justify-between gap-sm text-body-sm">
+                <span className="min-w-0 break-words font-medium text-fg">{`${tier.name} (${fillPct}%)`}</span>
+                <span className="shrink-0 whitespace-nowrap tabular-nums text-fg-muted">
                   {formatVnd(tier.revenue)}
                 </span>
               </div>

@@ -88,14 +88,14 @@ export function ModerationStatusCard({
   return (
     <div className={cn("space-y-lg max-w-4xl mx-auto", className)}>
       {/* Thẻ trạng thái chính */}
-      <Card className="p-lg space-y-md">
+      <Card className="p-md sm:p-lg space-y-md">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-md border-b border-border pb-md">
           <div>
-            <span className="text-body-xs text-fg-muted uppercase tracking-wider font-semibold">
+            <span className="text-label-sm text-fg-muted uppercase tracking-wider font-semibold">
               Trạng thái kiểm duyệt
             </span>
-            <h1 className="text-heading-lg font-bold text-fg mt-xs">{event.title}</h1>
-            <p className="text-body-sm text-fg-muted mt-xs">
+            <h1 className="text-headline-lg font-bold text-fg mt-xs">{event.title}</h1>
+            <p className="text-body-sm text-fg-muted tabular-nums mt-xs">
               📍 {event.venue} • Mở bán: {new Date(event.saleStartAt).toLocaleString("vi-VN")}
             </p>
           </div>
@@ -176,12 +176,12 @@ export function ModerationStatusCard({
 
         {/* Chi tiết điểm rủi ro tổng hợp */}
         {moderation && (
-          <div className="bg-surface-elevated p-md rounded-control space-y-sm">
+          <div className="bg-surface-subtle border border-border p-md rounded-control space-y-sm">
             <div className="flex items-center justify-between text-body-sm font-semibold">
               <span className="text-fg">Điểm rủi ro tổng hợp (AI Risk Score):</span>
               <span
                 className={cn(
-                  "text-heading-sm font-bold",
+                  "text-headline-sm font-bold tabular-nums",
                   moderation.overallRiskScore >= 0.8
                     ? "text-danger"
                     : moderation.overallRiskScore >= 0.3
@@ -208,17 +208,17 @@ export function ModerationStatusCard({
                   moderation.overallRiskScore >= 0.8
                     ? "bg-danger"
                     : moderation.overallRiskScore >= 0.3
-                      ? "bg-warning"
+                      ? "bg-accent"
                       : "bg-success",
                 )}
                 style={{ width: `${Math.min(100, Math.round(moderation.overallRiskScore * 100))}%` }}
               />
             </div>
 
-            <div className="flex justify-between text-body-xs text-fg-muted pt-xs">
+            <div className="grid grid-cols-1 gap-xxs sm:grid-cols-3 text-body-sm text-fg-muted pt-xs">
               <span>0% (An toàn - AUTO_APPROVED)</span>
-              <span>30% (Cần Moderator rà soát)</span>
-              <span>80% (Nguy hiểm - AUTO_REJECTED)</span>
+              <span className="sm:text-center">30% (Cần Moderator rà soát)</span>
+              <span className="sm:text-right">80% (Nguy hiểm - AUTO_REJECTED)</span>
             </div>
           </div>
         )}
@@ -226,7 +226,7 @@ export function ModerationStatusCard({
         {/* Phân tích 4 trục AI kiểm duyệt (BR-E4) */}
         {moderation?.axes && (
           <div className="space-y-sm pt-sm">
-            <h3 className="text-heading-sm font-semibold text-fg">
+            <h3 className="text-headline-sm font-semibold text-fg">
               Phân tích 4 trục kiểm duyệt tự động (BR-E4)
             </h3>
 
@@ -241,17 +241,17 @@ export function ModerationStatusCard({
                       : "border-danger/40 bg-danger-soft/20",
                   )}
                 >
-                  <div className="flex items-center justify-between">
+                  <div className="flex items-center justify-between gap-sm">
                     <span className="font-semibold text-body-sm text-fg">{axis.title}</span>
                     <Badge variant={axis.passed ? "admitted" : "failed"}>
                       {axis.passed ? "Đạt" : "Cảnh báo"}
                     </Badge>
                   </div>
-                  <p className="text-body-xs text-fg-muted">
+                  <p className="text-body-sm text-fg-muted tabular-nums">
                     Điểm rủi ro: {(axis.riskScore * 100).toFixed(0)}%
                   </p>
                   {axis.notes && (
-                    <p className="text-body-xs text-danger font-medium mt-xs">
+                    <p className="text-body-sm text-danger font-medium mt-xs">
                       💬 {axis.notes}
                     </p>
                   )}
@@ -265,7 +265,7 @@ export function ModerationStatusCard({
         {moderation?.reasons && moderation.reasons.length > 0 && (
           <div className="space-y-xs pt-sm">
             <h4 className="text-body-sm font-semibold text-fg">Ghi chú &amp; Lý do thẩm định:</h4>
-            <ul className="list-disc list-inside space-y-xs text-body-sm text-fg-muted bg-surface-elevated p-md rounded-control">
+            <ul className="list-disc list-inside space-y-xs text-body-sm text-fg-muted bg-surface-subtle border border-border p-md rounded-control">
               {moderation.reasons.map((reason, idx) => (
                 <li key={idx}>{reason}</li>
               ))}
@@ -311,7 +311,7 @@ export function ModerationStatusCard({
             <Button variant="secondary">← Danh sách sự kiện</Button>
           </Link>
 
-          <div className="flex gap-sm">
+          <div className="flex flex-wrap gap-sm">
             {canOpenEventEditor(event.state) && (
               <Link href={`/organizer/events/${event.id}/edit`}>
                 <Button variant="secondary">

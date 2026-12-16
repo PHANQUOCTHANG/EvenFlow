@@ -82,7 +82,18 @@ export function SalesDashboard({
         {/* Realtime control toolbar */}
         <div className="flex flex-wrap items-center gap-sm">
           <Badge variant="neutral" className="flex items-center gap-xs text-label-sm">
-            Realtime (≤ 5s)
+            <span aria-hidden="true" className="relative flex h-2 w-2">
+              {autoRefresh ? (
+                <span className="ef-heartbeat-ping absolute inline-flex h-full w-full rounded-full bg-success" />
+              ) : null}
+              <span
+                className={cn(
+                  "relative inline-flex h-2 w-2 rounded-full",
+                  autoRefresh ? "bg-success" : "bg-fg-muted",
+                )}
+              />
+            </span>
+            <span>Realtime (≤ 5s)</span>
           </Badge>
 
           <Button
@@ -114,7 +125,7 @@ export function SalesDashboard({
         </Alert>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-body-sm text-fg-muted bg-surface-subtle px-md py-xs rounded-control gap-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-body-sm text-fg-muted bg-surface-subtle px-md py-xs rounded-control gap-xs tabular-nums">
         <span>
           🕒 Lần cập nhật gần nhất:{" "}
           <strong className="text-fg">
@@ -125,14 +136,14 @@ export function SalesDashboard({
       </div>
 
       {/* Tab chuyển đổi: Realtime Dashboard vs Báo cáo sau bán */}
-      <div className="flex gap-xs border-b border-border" role="tablist">
+      <div className="flex gap-xs overflow-x-auto border-b border-border" role="tablist">
         <button
           type="button"
           role="tab"
           aria-selected={activeTab === "realtime"}
           onClick={() => setActiveTab("realtime")}
           className={cn(
-            "px-md py-sm font-semibold text-body-sm border-b-2 transition-colors",
+            "shrink-0 whitespace-nowrap px-md py-sm font-semibold text-body-sm border-b-2 transition-colors",
             activeTab === "realtime"
               ? "border-primary text-primary"
               : "border-transparent text-fg-muted hover:text-fg",
@@ -146,7 +157,7 @@ export function SalesDashboard({
           aria-selected={activeTab === "report"}
           onClick={() => setActiveTab("report")}
           className={cn(
-            "px-md py-sm font-semibold text-body-sm border-b-2 transition-colors",
+            "shrink-0 whitespace-nowrap px-md py-sm font-semibold text-body-sm border-b-2 transition-colors",
             activeTab === "report"
               ? "border-primary text-primary"
               : "border-transparent text-fg-muted hover:text-fg",
@@ -163,12 +174,12 @@ export function SalesDashboard({
         </Card>
       ) : data ? (
         activeTab === "realtime" ? (
-          <div className="space-y-lg" role="region" aria-label="Khu vực doanh số realtime">
+          <div key="realtime" className="ef-tab-enter space-y-lg" role="region" aria-label="Khu vực doanh số realtime">
             {/* 4 Thẻ chỉ số tổng quan (Metric Cards) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
               <Card className="p-md space-y-xs">
                 <span className="text-body-sm text-fg-muted font-medium">Tổng doanh thu</span>
-                <p className="text-headline-lg font-bold text-primary">
+                <p className="text-headline-lg font-bold text-primary tabular-nums">
                   {formatVnd(data.grossRevenue)}
                 </p>
                 <span className="text-label-sm text-fg-muted">Đơn đã thanh toán / đã phát hành vé</span>
@@ -176,20 +187,20 @@ export function SalesDashboard({
 
               <Card className="p-md space-y-xs">
                 <span className="text-body-sm text-fg-muted font-medium">Tổng vé đã bán</span>
-                <p className="text-headline-lg font-bold text-fg">
+                <p className="text-headline-lg font-bold text-fg tabular-nums">
                   {data.totalTicketsSold.toLocaleString("vi-VN")}{" "}
                   <span className="text-body-sm text-fg-muted">
                     / {data.totalQuota.toLocaleString("vi-VN")}
                   </span>
                 </p>
-                <span className="text-label-sm text-fg-muted">
+                <span className="text-label-sm text-fg-muted tabular-nums">
                   Tỷ lệ lấp đầy: <strong>{data.overallFillRatePercentage}%</strong>
                 </span>
               </Card>
 
               <Card className="p-md space-y-xs">
                 <span className="text-body-sm text-fg-muted font-medium">Đơn hàng thành công</span>
-                <p className="text-headline-lg font-bold text-fg">
+                <p className="text-headline-lg font-bold text-fg tabular-nums">
                   {data.paidOrdersCount.toLocaleString("vi-VN")}
                 </p>
                 <span className="text-label-sm text-fg-muted">Giao dịch thành công</span>
@@ -197,7 +208,7 @@ export function SalesDashboard({
 
               <Card className="p-md space-y-xs">
                 <span className="text-body-sm text-fg-muted font-medium">Vé đang giữ (Hold)</span>
-                <p className="text-headline-lg font-bold text-warning-fg">
+                <p className="text-headline-lg font-bold text-warning-fg tabular-nums">
                   {data.activeHoldsCount.toLocaleString("vi-VN")}
                 </p>
                 <span className="text-label-sm text-warning-fg">
@@ -235,28 +246,28 @@ export function SalesDashboard({
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-body-sm border-collapse">
                   <thead>
-                    <tr className="border-b border-border text-fg-muted text-label-sm uppercase">
-                      <th className="py-sm px-sm font-semibold">Hạng vé</th>
-                      <th className="py-sm px-sm font-semibold">Giá vé</th>
-                      <th className="py-sm px-sm font-semibold">Đã bán / Hạn mức</th>
-                      <th className="py-sm px-sm font-semibold">Đang giữ (Hold)</th>
-                      <th className="py-sm px-sm font-semibold">Doanh thu</th>
-                      <th className="py-sm px-sm font-semibold">Tỷ lệ lấp đầy</th>
+                    <tr className="border-b border-border bg-surface-subtle/50 text-fg-muted text-label-sm uppercase">
+                      <th className="py-sm px-sm font-semibold whitespace-nowrap">Hạng vé</th>
+                      <th className="py-sm px-sm font-semibold whitespace-nowrap">Giá vé</th>
+                      <th className="py-sm px-sm font-semibold whitespace-nowrap">Đã bán / Hạn mức</th>
+                      <th className="py-sm px-sm font-semibold whitespace-nowrap">Đang giữ (Hold)</th>
+                      <th className="py-sm px-sm font-semibold whitespace-nowrap">Doanh thu</th>
+                      <th className="py-sm px-sm font-semibold whitespace-nowrap">Tỷ lệ lấp đầy</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-border">
+                  <tbody className="divide-y divide-border tabular-nums">
                     {data.tierSales.map((tier) => (
                       <tr key={tier.tierId} className="hover:bg-neutral-soft/50 transition-colors">
-                        <td className="py-md px-sm font-semibold text-fg">{tier.name}</td>
-                        <td className="py-md px-sm text-fg">{formatVnd(tier.price)}</td>
-                        <td className="py-md px-sm text-fg">
+                        <td className="py-md px-sm font-semibold text-fg whitespace-nowrap">{tier.name}</td>
+                        <td className="py-md px-sm text-fg whitespace-nowrap">{formatVnd(tier.price)}</td>
+                        <td className="py-md px-sm text-fg whitespace-nowrap">
                           {tier.sold.toLocaleString("vi-VN")} /{" "}
                           <span className="text-fg-muted">{tier.quota.toLocaleString("vi-VN")}</span>
                         </td>
-                        <td className="py-md px-sm text-warning-fg font-medium">
+                        <td className="py-md px-sm text-warning-fg font-medium whitespace-nowrap">
                           {tier.activeHolds.toLocaleString("vi-VN")}
                         </td>
-                        <td className="py-md px-sm font-semibold text-primary">
+                        <td className="py-md px-sm font-semibold text-primary whitespace-nowrap">
                           {formatVnd(tier.revenue)}
                         </td>
                         <td className="py-md px-sm w-44">
@@ -295,13 +306,13 @@ export function SalesDashboard({
           </div>
         ) : (
           /* TAB BÁO CÁO SAU BÁN (AC-5) */
-          <div className="space-y-lg" role="region" aria-label="Khu vực báo cáo sau bán">
+          <div key="report" className="ef-tab-enter space-y-lg" role="region" aria-label="Khu vực báo cáo sau bán">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
               <Card className="p-md space-y-xs">
                 <span className="text-body-sm text-fg-muted font-medium">
                   Giá trị trung bình mỗi đơn (AOV)
                 </span>
-                <p className="text-headline-lg font-bold text-fg">
+                <p className="text-headline-lg font-bold text-fg tabular-nums">
                   {formatVnd(data.postSaleReport.averageOrderValue)}
                 </p>
                 <span className="text-label-sm text-fg-muted">Doanh thu / Số đơn</span>
@@ -344,7 +355,7 @@ export function SalesDashboard({
                     {data.postSaleReport.paymentBreakdown.map((p) => (
                       <li
                         key={p.provider}
-                        className="p-md rounded-control bg-surface-subtle border border-border space-y-xs"
+                        className="p-md rounded-control bg-surface-subtle border border-border space-y-xs tabular-nums"
                       >
                         <span className="font-semibold text-body-sm text-fg">{p.provider}</span>
                         <p className="text-headline-sm font-bold text-primary">{formatVnd(p.amount)}</p>
