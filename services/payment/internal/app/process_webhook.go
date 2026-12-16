@@ -214,6 +214,18 @@ func (uc *ProcessWebhookUseCase) Execute(ctx context.Context, in ProcessWebhookI
 				}, nil
 			}
 
+			if errors.Is(err, domain.ErrAmountMismatch) {
+				// EV-200 (DEF-EXP-001): khong danh dau PAID khi so tien khong khop; cong se gui lai, ghi WARN de doi soat.
+				uc.log.Warn("tu choi webhook: so tien khong khop tong don",
+					"provider", provider,
+					"order_id", orderID,
+					"provider_txn_id", cb.ProviderTxnID,
+					"amount_cents", cb.AmountCents,
+					"err", err,
+					"trace_id", in.TraceID,
+				)
+				return res, err
+			}
 			uc.log.Error("xu ly transaction webhook thanh toan that bai",
 				"provider", provider,
 				"order_id", orderID,

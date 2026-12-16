@@ -12,6 +12,7 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/eventflow/eventflow/libs/go/authx"
 	"github.com/eventflow/eventflow/libs/go/httpx"
 	"github.com/eventflow/eventflow/libs/go/otelx"
 	"github.com/eventflow/eventflow/services/payment/internal/app"
@@ -153,6 +154,13 @@ func (h *Handler) initiatePayment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// EV-200 (DEF-EXP-004): danh tinh do gateway xac minh va gan; thieu/sai thi 401 truoc khi doc body.
+	principal, ok := authx.PrincipalFromHeaders(r.Header)
+	if !ok {
+		httpx.WriteProblem(w, http.StatusUnauthorized, "cần đăng nhập")
+		return
+	}
+
 	var req InitiatePaymentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		httpx.WriteProblem(w, http.StatusBadRequest, "dữ liệu JSON không hợp lệ")
@@ -165,6 +173,7 @@ func (h *Handler) initiatePayment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	out, err := h.initiator.Execute(r.Context(), app.InitiatePaymentInput{
+		IdentityID:     principal.ID,
 		EventID:        eventID,
 		OrderID:        req.OrderID,
 		HoldID:         req.HoldID,
@@ -330,6 +339,12 @@ func (h *Handler) handleWebhook(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteProblem(w, http.StatusBadRequest, "cổng thanh toán không được hỗ trợ")
 		case errors.Is(err, domain.ErrOrderNotFound):
 			httpx.WriteProblem(w, http.StatusNotFound, "không tìm thấy đơn hàng")
+		case errors.Is(err, domain.ErrAmountMismatch):
+			// EV-200 (DEF-EXP-001): so tien cong bao khac tong don -> khong danh dau PAID.
+			httpx.WriteProblem(w, http.StatusUnprocessableEntity, "số tiền thanh toán không khớp với giá trị đơn hàng")
+		case errors.Is(err, domain.ErrOrderNotHeld):
+			// EV-200 AC-4b: don o trang thai khong nhan thanh toan (vd CANCELLED) la xung dot, khong phai loi he thong.
+			httpx.WriteProblem(w, http.StatusConflict, err.Error())
 		default:
 			h.log.Error("xu ly webhook loi he thong",
 				"provider", providerStr,
