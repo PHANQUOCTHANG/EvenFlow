@@ -83,7 +83,8 @@ export function WaitingRoom({
             } else if (err.code === "DEVICE_REQUIRED") {
               setJoinError({ kind: "device" });
             } else if (err.status === 401) {
-              setJoinError({ kind: "generic", message: "Bạn cần đăng nhập và xác thực OTP trước khi vào phòng chờ." });
+              // DEF-UI-001 (EV-202): 401 khi join = chua dang nhap -> man moi dang nhap co lien ket /auth/sign-in.
+              setJoinError({ kind: "auth" });
             } else if (err.status === 403) {
               setJoinError({ kind: "generic", message: "Yêu cầu cần xác minh thêm trước khi vào phòng chờ." });
             } else {

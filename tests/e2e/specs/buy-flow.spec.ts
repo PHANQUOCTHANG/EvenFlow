@@ -115,7 +115,7 @@ test.describe("EV-198 luong mua ve (backend gia lap)", () => {
     });
   });
 
-  test("AC-5: join tra 401 -> phong cho bao can dang nhap/OTP, khong chuyen trang", async ({ page, api }) => {
+  test("AC-5: join tra 401 -> phong cho moi dang nhap (lien ket /auth/sign-in), khong chuyen trang", async ({ page, api }) => {
     api.on("POST", P.join, {
       status: 401,
       json: { title: "Unauthorized", detail: "identity required" },
@@ -125,9 +125,11 @@ test.describe("EV-198 luong mua ve (backend gia lap)", () => {
 
     await clickJoinFromEvent(page);
 
-    const alert = page.getByRole("alert").filter({ hasText: "Bạn cần đăng nhập và xác thực OTP" });
+    // DEF-UI-001 (EV-202): 401 khi join -> man moi dang nhap co lien ket /auth/sign-in, khong con nut "Thử lại".
+    const alert = page.getByRole("alert").filter({ hasText: "Bạn cần đăng nhập trước khi vào phòng chờ." });
     await expect(alert).toBeVisible();
-    await expect(alert).toContainText("Không thể vào phòng chờ");
+    await expect(alert.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/auth/sign-in");
+    await expect(alert.getByRole("button", { name: /Thử lại/ })).toHaveCount(0);
     expect(new URL(page.url()).pathname).toBe(`/waiting/${EVENT_ID}`);
     expect(api.calls("POST", P.join)).toHaveLength(1);
   });
