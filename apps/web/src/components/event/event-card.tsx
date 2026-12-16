@@ -186,9 +186,11 @@ export function EventCard({
         </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-sm p-md">
-        <Badge variant={copy.badge}>{copy.badgeText}</Badge>
-        <h3 className="text-headline-sm text-fg">{title}</h3>
+      <div className="flex min-w-0 flex-1 flex-col gap-sm p-md">
+        <Badge variant={copy.badge} className="self-start">
+          {copy.badgeText}
+        </Badge>
+        <h3 className="break-words text-headline-sm text-fg">{title}</h3>
 
         {venue ? (
           <p className="flex items-center gap-xs text-body-md text-fg-muted">

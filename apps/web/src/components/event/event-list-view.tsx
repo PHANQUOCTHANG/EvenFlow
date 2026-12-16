@@ -178,32 +178,30 @@ export function EventListView({ events, error = false }: EventListViewProps) {
         </div>
 
         <div className="flex flex-col gap-sm border-t border-border/60 pt-sm sm:flex-row sm:items-center sm:justify-between">
-          <div className="-mx-xxs overflow-x-auto px-xxs pb-xxs sm:overflow-visible sm:pb-0">
-            <div
-              className="flex w-max items-center gap-xs sm:w-auto sm:flex-wrap"
-              role="group"
-              aria-label="Lọc theo trạng thái mở bán"
-            >
-              {STATUS_FILTERS.map((item) => {
-                const active = statusFilter === item.id;
-                return (
-                  <button
-                    key={item.id}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setStatusFilter(item.id)}
-                    className={cn(
-                      "ef-focus-ring h-10 shrink-0 whitespace-nowrap rounded-full border px-md text-label-md transition-colors sm:h-9",
-                      active
-                        ? "border-primary bg-primary text-primary-fg"
-                        : "border-border bg-surface text-fg-muted hover:border-primary/40 hover:text-fg",
-                    )}
-                  >
-                    {item.label}
-                  </button>
-                );
-              })}
-            </div>
+          <div
+            className="flex flex-wrap items-center gap-xs"
+            role="group"
+            aria-label="Lọc theo trạng thái mở bán"
+          >
+            {STATUS_FILTERS.map((item) => {
+              const active = statusFilter === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(item.id)}
+                  className={cn(
+                    "ef-focus-ring h-10 shrink-0 whitespace-nowrap rounded-full border px-sm text-label-md transition-colors sm:h-9 sm:px-md",
+                    active
+                      ? "border-primary bg-primary text-primary-fg"
+                      : "border-border bg-surface text-fg-muted hover:border-primary/40 hover:text-fg",
+                  )}
+                >
+                  {item.label}
+                </button>
+              );
+            })}
           </div>
 
           <p className="text-body-sm text-fg-muted tabular-nums">

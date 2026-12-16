@@ -148,14 +148,14 @@ export function EventStageTiers({
                           : "border-white/15 bg-white/10 text-cosmos-fg hover:-translate-y-0.5 hover:border-primary/60 hover:bg-primary/15",
                     )}
                   >
-                    <span className="flex items-center gap-xs text-label-md">
+                    <span className="flex min-w-0 items-center gap-xs text-label-md">
                       <span
                         aria-hidden="true"
                         className={cn("h-2 w-2 shrink-0 rounded-full", ZONE_DOT[zone.availability])}
                       />
-                      <span>{`Khu ${index + 1}`}</span>
+                      <span className="truncate">{`Khu ${index + 1}`}</span>
                     </span>
-                    <span className="tabular-nums text-body-sm text-cosmos-fg-muted">
+                    <span className="shrink-0 whitespace-nowrap tabular-nums text-body-sm text-cosmos-fg-muted">
                       {formatVnd(zone.price)}
                     </span>
                   </div>

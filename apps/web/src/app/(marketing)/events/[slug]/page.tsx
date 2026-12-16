@@ -143,16 +143,39 @@ export default async function EventDetailPage({ params }: PageProps) {
           <p className="max-w-3xl text-body-lg leading-relaxed text-cosmos-fg-muted">
             {event.description}
           </p>
+
+          <div className="mt-lg flex flex-wrap gap-xs pt-sm border-t border-white/10">
+            <a
+              href="#sale-action-panel"
+              className="ef-focus-ring inline-flex min-h-9 items-center rounded-full border border-white/20 bg-white/10 px-md py-xxs text-label-md text-cosmos-fg transition-colors hover:bg-white/15"
+            >
+              Vào hàng chờ
+            </a>
+            <a
+              href="#fair-queue-rules"
+              className="ef-focus-ring inline-flex min-h-9 items-center rounded-full border border-white/20 bg-white/10 px-md py-xxs text-label-md text-cosmos-fg transition-colors hover:bg-white/15"
+            >
+              Quy chế công bằng
+            </a>
+            {hasTiers ? (
+              <a
+                href={`#${TICKET_TIERS_HEADING_ID}`}
+                className="ef-focus-ring inline-flex min-h-9 items-center rounded-full border border-white/20 bg-white/10 px-md py-xxs text-label-md text-cosmos-fg transition-colors hover:bg-white/15"
+              >
+                Sơ đồ &amp; hạng vé
+              </a>
+            ) : null}
+          </div>
         </div>
       </header>
 
       {/* Fair Queue Lobby notice (BR-Q1) */}
-      <div className="mb-xl">
+      <div id="fair-queue-rules" className="mb-xl scroll-mt-20">
         <LobbyNotice />
       </div>
 
       {/* Ticket Action Panel with Countdown & Jitter (BR-O2, BR-Q5) */}
-      <div className="mb-2xl">
+      <div id="sale-action-panel" className="sticky bottom-3 z-30 mb-2xl scroll-mt-20 md:static">
         <EventActionPanel
           eventId={event.id}
           state={event.state}
