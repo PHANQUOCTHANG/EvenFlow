@@ -142,3 +142,51 @@ def load_results():
         for m in re.finditer(r"--- (PASS|FAIL): (\S+)", f.read_text(encoding="utf-8", errors="replace")):
             res[m.group(2)] = m.group(1)
     return res
+
+# ---------- Use case testing (chay that: raw/usecase/uc01-demo-run.txt, 37/37 buoc dat) ----------
+USECASES = [
+    ("UC-01", "Mua vé trong đợt mở bán", "Người mua; cổng thanh toán; hệ thống email",
+     "Đã đăng ký, xác thực OTP; sự kiện SCHEDULED/ON_SALE còn vé",
+     "1. Đăng nhập. 2. Vào phòng chờ trước T0 (LOBBY). 3. Đến T0 bốc thăm, xếp hàng, được ADMITTED. 4. Chọn hạng vé, số lượng, giữ chỗ 10 phút. 5. Tạo thanh toán. 6. Cổng thanh toán báo thành công, đơn PAID. 7. Hệ thống phát vé QR, gửi email.",
+     "A1 huỷ giữ chỗ; A2 bấm mua lại khi đang giữ; A3 hết vé khi đang chờ; A4 hỏi trợ lý trong lúc chờ; A5 hết 10 phút chưa thanh toán",
+     "E1 chưa đăng nhập / giả danh tính; E2 dùng queue token người khác; E3 số lượng vượt hạn mức; E4 webhook gửi lặp",
+     "Đơn ISSUED, vé có QR, tồn kho giảm đúng số lượng"),
+    ("UC-02", "Soát vé tại cổng", "Nhân viên vận hành (ops)", "Vé đã phát (ISSUED)",
+     "1. Quét QR, hệ thống kiểm chữ ký. 2. Check-in, vé chuyển CHECKED_IN.",
+     "-", "E1 QR bị sửa; E2 quét lại vé đã dùng; E3 người mua tự check-in", "Vé CHECKED_IN, chỉ vào cửa một lần"),
+    ("UC-03", "Tạo và mở bán sự kiện", "Ban tổ chức; AI kiểm duyệt; Moderator", "Tài khoản organizer",
+     "1. Tạo sự kiện. 2. Thêm hạng vé. 3. Nộp duyệt. 4. AI chấm điểm, Moderator duyệt nếu cần. 5. Sự kiện SCHEDULED. 6. Đến T0 tự chuyển ON_SALE.",
+     "-", "E1 người mua truy cập trang quản trị", "Sự kiện ON_SALE đúng giờ, xuất hiện trong danh sách công khai"),
+]
+UC_SCENARIOS = [
+    ("UC01-S01", "UC-01 luồng chính (bước 1-7)", "Demo bước 1, 3, 4: đăng ký, LOBBY → ADMITTED, giữ 1 vé, thanh toán, webhook, đơn ISSUED, có 2 email", "Đạt"),
+    ("UC01-S02", "UC-01 A1 huỷ giữ chỗ (huỷ lặp cùng Idempotency-Key)", "Demo bước 6: đơn CANCELLED, huỷ lần 2 vẫn thành công", "Đạt"),
+    ("UC01-S03", "UC-01 A2 bấm mua lại khi đang giữ", "WB-CH-P13; API-073", "Đạt"),
+    ("UC01-S04", "UC-01 A3 hết vé", "Demo bước 9: availability SOLD_OUT, khách mới nhận SOLD_OUT ngay", "Đạt"),
+    ("UC01-S05", "UC-01 A4 hỏi trợ lý khi chờ", "Demo bước 8 (trợ lý chạy chế độ mock, không gọi LLM thật)", "Đạt"),
+    ("UC01-S06", "UC-01 A5 giữ chỗ hết hạn", "Selenium UI-014 (giả lập expires_at); unit test hold_sweeper", "Đạt"),
+    ("UC01-S07", "UC-01 E1 giả header danh tính, không JWT", "Demo bước 7: 401", "Đạt"),
+    ("UC01-S08", "UC-01 E2 dùng queue token người khác", "Demo bước 7: 403", "Đạt"),
+    ("UC01-S09", "UC-01 E3 vượt hạn mức", "API-069 (5 vé/đơn → 422); WB-CH-P06, P09", "Đạt"),
+    ("UC01-S10", "UC-01 E4 webhook gửi lặp", "API-093: lần 2 không xử lý lại", "Đạt"),
+    ("UC02-S01", "UC-02 luồng chính", "Demo bước 5: QR hợp lệ, check-in → CHECKED_IN", "Đạt"),
+    ("UC02-S02", "UC-02 E1 QR bị sửa 1 ký tự chữ ký", "Demo bước 5: 400 tampered-qr", "Đạt"),
+    ("UC02-S03", "UC-02 E2 quét lại vé đã dùng", "Demo bước 5: 409", "Đạt"),
+    ("UC02-S04", "UC-02 E3 người mua tự check-in", "Demo bước 5: 403", "Đạt"),
+    ("UC03-S01", "UC-03 luồng chính", "Demo bước 2, 3: tạo → duyệt → SCHEDULED → tự ON_SALE tại T0", "Đạt"),
+    ("UC03-S02", "UC-03 E1 người mua vào trang quản trị", "Demo bước 7: 403", "Đạt"),
+]
+
+# ---------- Exploratory testing (chay that 2 lan giong nhau: raw/exploratory/sessions-run1.json, run2) ----------
+EXP_CHARTERS = [
+    ("EXP-01", "Khám phá API giữ vé và thanh toán bằng dữ liệu bất thường để tìm lỗi kiểm tra đầu vào và lỗi tiền", "30 phút", "21 thao tác (X01-X21)", "DEF-EXP-001, 002, 003, 004, 006"),
+    ("EXP-02", "Khám phá phòng chờ và trợ lý với thao tác bất thường (join lặp, id lạ, poll dồn dập, payload độc hại)", "20 phút", "13 thao tác (Y01-Y09)", "DEF-EXP-005"),
+]
+EXP_FINDINGS = [
+    ("DEF-EXP-001", "Webhook báo SUCCESS với số tiền 1 đồng cho đơn 50.000.000 đồng vẫn được chấp nhận: đơn PAID và vé được phát. Webhook không đối chiếu số tiền với giá trị đơn.", "X14, X15", "Major"),
+    ("DEF-EXP-002", "Webhook FAILED đến sau khi đơn đã PAID làm thanh toán chuyển FAILED, đơn có failure_reason trong khi vé đã ISSUED (trạng thái lệch nhau).", "X16, X17, X21", "Major"),
+    ("DEF-EXP-003", "Webhook SUCCESS gửi tiếp sau đó trả 500 'lỗi xử lý webhook' thay vì xử lý lũy đẳng.", "X19", "Minor"),
+    ("DEF-EXP-004", "Người mua B tạo được thanh toán cho đơn của người mua A (200): API tạo thanh toán không kiểm tra chủ đơn (OWASP A01).", "X12", "Major"),
+    ("DEF-EXP-005", "Vào phòng chờ của sự kiện không tồn tại hoặc id không phải UUID vẫn được 200 và cấp queue token.", "Y02, Y03", "Minor"),
+    ("DEF-EXP-006", "Giữ vé với ticket_type_id không phải UUID trả 503 'hệ thống đang bận'; UUID không tồn tại trả 409 'hạng vé đã hết' (mã lỗi và thông báo sai).", "X05, X06", "Minor"),
+]

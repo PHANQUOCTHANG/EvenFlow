@@ -11,7 +11,7 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 
 import report_data as d
 
-OUT = Path(__file__).parent / "EventFlow_Testcase_WhiteBox_RTM_Security.xlsx"
+OUT = Path(__file__).parent / "EventFlow_Testcase_WhiteBox_RTM_Security.xlsx"  # gom ca UC va EXP
 F = Font(name="Times New Roman", size=12)
 FB = Font(name="Times New Roman", size=12, bold=True)
 FT = Font(name="Times New Roman", size=16, bold=True)
@@ -112,6 +112,33 @@ def main():
             c.font, c.border, c.alignment = F, BOX, WRAP
         ws.merge_cells(start_row=i, start_column=3, end_row=i, end_column=6)
 
+    ws = sheet(wb, "UC", "KIỂM THỬ THEO CA SỬ DỤNG (USE CASE TESTING)",
+               "Đặc tả ca sử dụng; kịch bản ở bảng dưới. Chạy thật: deploy/scripts/demo.sh, log tests/report/raw/usecase/uc01-demo-run.txt (37/37 bước đạt).",
+               ["Mã", "Tên ca sử dụng", "Tác nhân", "Tiền điều kiện", "Luồng chính", "Luồng thay thế", "Ngoại lệ", "Hậu điều kiện"],
+               d.USECASES, [8, 20, 22, 24, 50, 34, 34, 26])
+    r0 = 5 + len(d.USECASES) + 1
+    for j, h in enumerate(["Mã kịch bản", "Kịch bản", "Bằng chứng thực thi", "Trạng thái"], 1):
+        c = ws.cell(row=r0, column=j, value=h)
+        c.font, c.fill, c.border, c.alignment = FB, HEAD, BOX, CENTER
+    for i, r in enumerate(d.UC_SCENARIOS, r0 + 1):
+        for j, v in enumerate(r, 1):
+            c = ws.cell(row=i, column=j, value=v)
+            c.font, c.border, c.alignment = F, BOX, WRAP
+        ws.cell(row=i, column=4).fill = GREEN if r[3] == "Đạt" else RED
+
+    ws = sheet(wb, "EXP", "KIỂM THỬ KHÁM PHÁ (EXPLORATORY TESTING)",
+               "Phiên có charter và giới hạn thời gian; mọi thao tác được ghi lại và chạy lại lần 2 cho kết quả giống hệt "
+               "(tests/exploratory/explore.py; log raw/exploratory/sessions-run1.json, sessions-run2.json).",
+               ["Phiên", "Charter (mục tiêu khám phá)", "Thời lượng", "Số thao tác", "Lỗi tìm được"], d.EXP_CHARTERS, [10, 60, 12, 22, 34])
+    r0 = 5 + len(d.EXP_CHARTERS) + 1
+    for j, h in enumerate(["Mã lỗi", "Phát hiện", "Thao tác", "Mức độ"], 1):
+        c = ws.cell(row=r0, column=j, value=h)
+        c.font, c.fill, c.border, c.alignment = FB, HEAD, BOX, CENTER
+    for i, r in enumerate(d.EXP_FINDINGS, r0 + 1):
+        for j, v in enumerate(r, 1):
+            c = ws.cell(row=i, column=j, value=v)
+            c.font, c.border, c.alignment = F, BOX, WRAP
+
     rtm_rows = [(r[0], r[1], r[2], r[3], r[4], r[5], d.rtm_status(r)) for r in d.RTM]
     ws = sheet(wb, "RTM", "MA TRẬN TRUY VẾT YÊU CẦU (RTM)",
                "Yêu cầu: luật nghiệp vụ trong docs/01-nghiep-vu.md. Cột Unit/Integration: số tệp test có ghi mã BR (grep). "
@@ -124,7 +151,7 @@ def main():
 
     # Report sheet first
     rep = wb.create_sheet("Report", 0)
-    rep["A1"] = "TỔNG HỢP KIỂM THỬ HỘP TRẮNG, CHUYỂN TRẠNG THÁI, BẢO MẬT VÀ RTM"
+    rep["A1"] = "TỔNG HỢP KIỂM THỬ HỘP TRẮNG, CHUYỂN TRẠNG THÁI, BẢO MẬT, CA SỬ DỤNG, KHÁM PHÁ VÀ RTM"
     rep["A1"].font = FT
     head = ["Sheet", "Kỹ thuật", "Tổng ca", "Pass", "Fail", "Not Run"]
     for j, h in enumerate(head, 1):
@@ -134,7 +161,8 @@ def main():
                ("WB-PollInterval", "Basis path + BVA", [r[-1] for r in po_rows]),
                ("LOOP", "Kiểm thử vòng lặp", [r[-1] for r in lp_rows]),
                ("ST-EventLifecycle", "Chuyển trạng thái (0-switch + ca âm)", [r[-1] for r in st_rows]),
-               ("SEC", "Bảo mật OWASP (probe thủ công)", [r[-1] for r in sec_rows])]
+               ("SEC", "Bảo mật OWASP (probe thủ công)", [r[-1] for r in sec_rows]),
+               ("UC", "Kiểm thử theo ca sử dụng", ["Pass" if r[3] == "Đạt" else "Fail" for r in d.UC_SCENARIOS])]
     for i, (n, k, sts) in enumerate(summary, 4):
         vals = [n, k, len(sts), sum(s.startswith("Pass") for s in sts), sum(s.startswith("Fail") for s in sts), sum(s == "Not Run" for s in sts)]
         for j, v in enumerate(vals, 1):
