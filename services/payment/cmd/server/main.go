@@ -53,26 +53,45 @@ func main() {
 		"sandbox_mode", cfg.SandboxMode,
 	)
 
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
-	defer cancel()
-
 	var repo port.PaymentRepository
 	var idemStore idem.Store
 	var dbPool *pgxpool.Pool // nil khi chay memory repository
 
-	pool, err := pgxpool.New(ctx, cfg.DatabaseURL)
-	if err != nil {
-		log.Warn("khong the ket noi postgres, su dung memory repository cho che do sandbox local", "err", err)
-		repo = postgres.NewMemoryRepository()
-	} else if pingErr := pool.Ping(ctx); pingErr != nil {
-		log.Warn("postgres ping that bai, su dung memory repository cho che do sandbox local", "err", pingErr)
-		repo = postgres.NewMemoryRepository()
-	} else {
+	var pool *pgxpool.Pool
+	var dbErr error
+	const dbMaxAttempts = 10
+	for attempt := 1; attempt <= dbMaxAttempts; attempt++ {
+		attemptCtx, attemptCancel := context.WithTimeout(context.Background(), 3*time.Second)
+		pool, dbErr = pgxpool.New(attemptCtx, cfg.DatabaseURL)
+		if dbErr == nil {
+			dbErr = pool.Ping(attemptCtx)
+			if dbErr != nil {
+				pool.Close()
+				pool = nil
+			}
+		}
+		attemptCancel()
+		if dbErr == nil {
+			break
+		}
+		log.Warn("cho ket noi postgres", "attempt", attempt, "max_attempts", dbMaxAttempts, "err", dbErr)
+		if attempt < dbMaxAttempts {
+			time.Sleep(1500 * time.Millisecond)
+		}
+	}
+
+	if pool != nil {
 		log.Info("ket noi postgres thanh cong")
 		repo = postgres.NewRepository(pool)
 		idemStore = idem.NewPostgresStore(pool)
 		dbPool = pool
 		defer pool.Close()
+	} else if os.Getenv("DATABASE_URL") != "" {
+		log.Error("khong the ket noi postgres khi DATABASE_URL da cau hinh", "err", dbErr)
+		os.Exit(1)
+	} else {
+		log.Warn("khong the ket noi postgres, su dung memory repository cho che do sandbox local", "err", dbErr)
+		repo = postgres.NewMemoryRepository()
 	}
 
 	// Khoi tao va dang ky cac cong thanh toan vao Gateway Registry (AC-1..AC-5, AC-7)

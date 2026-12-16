@@ -194,10 +194,10 @@ services:
     # Chi loopback, xem ghi chu o waitingroom.
     ports: ["127.0.0.1:8082:8082"]
     depends_on:
+      pgbouncer: {condition: service_started}
       redis: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
       migrate: {condition: service_completed_successfully}
-
 
   ticketing-worker:
     build:
@@ -217,6 +217,7 @@ services:
       HMAC_QR_SECRET: "${HMAC_QR_SECRET:-dev-qr-hmac-secret-change-me-32bytes!}"
       ACTIVE_EVENT_IDS: "${ACTIVE_EVENT_IDS:-11111111-1111-4111-8111-111111111111,22222222-2222-4222-8222-222222222222}"
     depends_on:
+      pgbouncer: {condition: service_started}
       redis: {condition: service_healthy}
       rabbitmq: {condition: service_healthy}
       migrate: {condition: service_completed_successfully}
@@ -315,6 +316,7 @@ services:
       # Relay outbox: order.paid -> ticketing phat ve + notification gui email.
       RABBITMQ_URL: "amqp://eventflow:eventflow@rabbitmq:5672/"
     depends_on:
+      pgbouncer: {condition: service_started}
       rabbitmq: {condition: service_healthy}
       migrate: {condition: service_completed_successfully}
     restart: unless-stopped
@@ -334,6 +336,7 @@ services:
       SMTP_PORT: "1025"
       SMTP_FROM: "no-reply@eventflow.local"
     depends_on:
+      pgbouncer: {condition: service_started}
       rabbitmq: {condition: service_healthy}
       mailpit: {condition: service_started}
     restart: unless-stopped
