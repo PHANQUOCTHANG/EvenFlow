@@ -333,12 +333,14 @@ export function SalesDashboard({
               {data.postSaleReport.paymentBreakdown.length === 0 ? (
                 <p className="text-body-md text-fg-muted">Chưa có đơn thanh toán thành công.</p>
               ) : (
-                <div className="space-y-md">
+                <div className="flex flex-col items-center gap-md md:flex-row md:items-stretch">
                   <PaymentDonutChart
                     breakdown={data.postSaleReport.paymentBreakdown}
                     totalAmount={data.grossRevenue}
+                    showLegend={false}
+                    className="shrink-0 justify-center"
                   />
-                  <ul className="grid grid-cols-1 md:grid-cols-3 gap-md">
+                  <ul className="grid flex-1 grid-cols-1 gap-md md:grid-cols-3">
                     {data.postSaleReport.paymentBreakdown.map((p) => (
                       <li
                         key={p.provider}

@@ -61,7 +61,11 @@ export function EventStageTiers({
         </div>
 
         {/* Cac vanh dai phan khu */}
-        <div className="flex flex-col gap-xs" role="group" aria-label="Các khu vực trên sơ đồ sân khấu">
+        <div
+          className="flex flex-col gap-xs"
+          role="listbox"
+          aria-label="Các khu vực trên sơ đồ sân khấu"
+        >
           {orderedZones.map((zone, index) => {
             const isActive = activeTierId === zone.id;
             const soldOut = zone.availability === "SOLD_OUT";
@@ -69,15 +73,24 @@ export function EventStageTiers({
             const widthClass = widthSteps[Math.min(index, widthSteps.length - 1)];
 
             return (
-              <button
+              <div
                 key={zone.id}
-                type="button"
-                aria-pressed={isActive}
+                role="option"
+                tabIndex={0}
+                aria-selected={isActive}
+                aria-label={`Khu ${index + 1}: ${zone.name}`}
+                title={zone.name}
                 onMouseEnter={() => setActiveTierId(zone.id)}
                 onMouseLeave={() => setActiveTierId(null)}
                 onClick={() => setActiveTierId(isActive ? null : zone.id)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    setActiveTierId(isActive ? null : zone.id);
+                  }
+                }}
                 className={cn(
-                  "ef-focus-ring mx-auto flex items-center justify-between gap-sm rounded-control border px-md py-sm text-left transition-all",
+                  "ef-focus-ring mx-auto flex cursor-pointer items-center justify-between gap-sm rounded-control border px-md py-sm text-left transition-all",
                   widthClass,
                   isActive
                     ? "border-primary bg-primary/25 text-cosmos-fg shadow-float"
@@ -91,12 +104,12 @@ export function EventStageTiers({
                     aria-hidden="true"
                     className={cn("h-2 w-2 shrink-0 rounded-full", ZONE_DOT[zone.availability])}
                   />
-                  <span>{zone.name}</span>
+                  <span>{`Khu ${index + 1}`}</span>
                 </span>
                 <span className="tabular-nums text-body-sm text-cosmos-fg-muted">
                   {formatVnd(zone.price)}
                 </span>
-              </button>
+              </div>
             );
           })}
         </div>

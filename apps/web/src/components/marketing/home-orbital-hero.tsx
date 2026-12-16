@@ -97,8 +97,12 @@ export function HomeOrbitalHero() {
           </div>
 
           <h1 className="text-headline-xl font-bold text-cosmos-fg sm:text-[2.625rem] sm:leading-[3.125rem]">
-            Đặt vé sự kiện quy mô lớn — Công bằng từ giây đầu tiên.
+            EventFlow
           </h1>
+
+          <p className="text-headline-lg font-semibold text-cosmos-fg">
+            Đặt vé sự kiện quy mô lớn — Công bằng từ giây đầu tiên.
+          </p>
 
           <p className="text-body-lg text-cosmos-fg-muted">
             Nền tảng bán vé chịu tải đột biến với phòng chờ ảo xáo trộn ngẫu nhiên tại T0, giữ ghế chính xác 10:00 và trợ lý AI đồng hành xuyên suốt.

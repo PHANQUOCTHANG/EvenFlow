@@ -21,10 +21,10 @@ describe("EventStageTiers", () => {
     );
     expect(screen.getByText("Sơ đồ khu vực sân khấu")).toBeInTheDocument();
 
-    const vipZone = screen.getByRole("button", { name: /VIP/ });
+    const vipZone = screen.getByRole("option", { name: /VIP/ });
     fireEvent.click(vipZone);
 
-    expect(vipZone).toHaveAttribute("aria-pressed", "true");
+    expect(vipZone).toHaveAttribute("aria-selected", "true");
     expect(container.querySelector('[data-tier-id="vip"]')).toHaveAttribute("data-active", "true");
 
     // Tuan thu BR-A4: khong lo so luong ton kho cu the

@@ -22,6 +22,18 @@ describe("HolographicTicketPass", () => {
     expect(screen.queryByText(/DEMO/i)).toBeNull();
 
     const card = container.querySelector("article") as HTMLElement;
+    card.getBoundingClientRect = () =>
+      ({
+        left: 0,
+        top: 0,
+        width: 320,
+        height: 420,
+        right: 320,
+        bottom: 420,
+        x: 0,
+        y: 0,
+        toJSON: () => {},
+      }) as DOMRect;
     fireEvent.pointerMove(card, { clientX: 120, clientY: 80 });
     expect(card).toHaveAttribute("data-tilt-active", "true");
 

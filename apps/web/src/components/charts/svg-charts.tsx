@@ -233,10 +233,12 @@ const DONUT_COLORS = ["#5b55e7", "#18794e", "#e6a23c", "#34496b", "#b42318"];
 export function PaymentDonutChart({
   breakdown,
   totalAmount,
+  showLegend = true,
   className,
 }: {
   breakdown: PaymentBreakdownItem[];
   totalAmount: number;
+  showLegend?: boolean;
   className?: string;
 }) {
   const sumFromItems = breakdown.reduce((acc, item) => acc + Math.max(0, item.amount), 0);
@@ -296,23 +298,25 @@ export function PaymentDonutChart({
         })}
       </svg>
 
-      <ul className="flex flex-1 flex-col gap-xs text-body-sm">
-        {breakdown.map((item, idx) => {
-          const pct = Math.round((Math.max(0, item.amount) / denominator) * 100);
-          return (
-            <li key={item.provider} className="flex items-center justify-between gap-sm">
-              <span className="flex items-center gap-xs font-medium text-fg">
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-2.5 w-2.5 rounded-full"
-                  style={{ backgroundColor: DONUT_COLORS[idx % DONUT_COLORS.length] }}
-                />
-                <span>{`${item.provider} (${pct}%)`}</span>
-              </span>
-            </li>
-          );
-        })}
-      </ul>
+      {showLegend ? (
+        <ul className="flex flex-1 flex-col gap-xs text-body-sm">
+          {breakdown.map((item, idx) => {
+            const pct = Math.round((Math.max(0, item.amount) / denominator) * 100);
+            return (
+              <li key={item.provider} className="flex items-center justify-between gap-sm">
+                <span className="flex items-center gap-xs font-medium text-fg">
+                  <span
+                    aria-hidden="true"
+                    className="inline-block h-2.5 w-2.5 rounded-full"
+                    style={{ backgroundColor: DONUT_COLORS[idx % DONUT_COLORS.length] }}
+                  />
+                  <span>{`${item.provider} (${pct}%)`}</span>
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      ) : null}
     </div>
   );
 }
