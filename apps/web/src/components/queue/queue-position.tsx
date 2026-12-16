@@ -80,11 +80,20 @@ export function QueuePosition({
   const showRing = state === "QUEUED" && hasProgress(rank, initialRank);
   const validEta = typeof etaSeconds === "number" && etaSeconds >= 0 ? etaSeconds : null;
 
+  const statusRingClass =
+    state === "ADMITTED"
+      ? "border-success bg-success-soft/40 shadow-[0_0_28px_-6px_rgba(24,121,78,0.28)]"
+      : isShuffling
+        ? "border-accent shadow-[0_0_24px_-6px_rgba(230,162,60,0.35)]"
+        : state === "QUEUED"
+          ? "border-primary/45 shadow-[0_0_24px_-6px_rgba(91,85,231,0.22)]"
+          : "border-border";
+
   return (
     <div
       className={cn(
-        "ef-fade-slide-up flex flex-col gap-lg rounded-panel border bg-surface p-lg shadow-card",
-        state === "ADMITTED" ? "border-success bg-success-soft/40" : "border-border",
+        "ef-fade-slide-up flex flex-col gap-lg rounded-panel border bg-surface p-lg shadow-card transition-[border-color,box-shadow] duration-300",
+        statusRingClass,
         className,
       )}
     >

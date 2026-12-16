@@ -100,7 +100,7 @@ export function ChatPanel({
         role="region"
         aria-label="Bảng điều khiển trợ lý AI"
         className={cn(
-          "ef-drawer-enter fixed inset-y-0 right-0 z-50 flex flex-col w-full sm:w-[420px] bg-surface border-l border-border shadow-modal",
+          "ef-drawer-enter fixed inset-y-0 right-0 z-50 flex flex-col w-full sm:w-[420px] bg-surface/95 backdrop-blur-md border-l border-border shadow-modal",
           className,
         )}
       >
@@ -123,12 +123,22 @@ export function ChatPanel({
 
           <div className="flex items-center gap-xs">
             {mode === "NORMAL" && (
-              <span
-                className="text-label-sm text-fg-muted bg-surface-subtle px-xs py-xxs rounded-full border border-border"
+              <div
+                className="flex items-center gap-xs rounded-full border border-border bg-surface-subtle px-xs py-xxs text-label-sm text-fg-muted tabular-nums"
                 title="Hạn mức 10 câu hỏi trong 15 phút"
               >
-                Lượt: {quota.max - quota.used}/{quota.max}
-              </span>
+                <span>
+                  Lượt: {quota.max - quota.used}/{quota.max}
+                </span>
+                <span aria-hidden="true" className="h-1.5 w-8 overflow-hidden rounded-full bg-neutral-soft">
+                  <span
+                    className="block h-full rounded-full bg-primary transition-[width] duration-300"
+                    style={{
+                      width: `${Math.max(0, Math.min(100, ((quota.max - quota.used) / Math.max(1, quota.max)) * 100))}%`,
+                    }}
+                  />
+                </span>
+              </div>
             )}
 
             {mode === "SAVING" && (
@@ -266,6 +276,20 @@ export function ChatPanel({
                   }
                 />
               ))}
+              {isPending && (
+                <div
+                  role="status"
+                  aria-label="Trợ lý đang suy nghĩ"
+                  className="inline-flex items-center gap-xs rounded-card border border-border bg-surface-subtle px-md py-sm text-body-sm text-fg-muted"
+                >
+                  <span aria-hidden="true" className="flex items-center gap-1">
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.2s] motion-reduce:animate-none" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary [animation-delay:-0.1s] motion-reduce:animate-none" />
+                    <span className="h-1.5 w-1.5 animate-bounce rounded-full bg-primary motion-reduce:animate-none" />
+                  </span>
+                  <span>Đang xử lý câu hỏi...</span>
+                </div>
+              )}
               <div ref={messagesEndRef} />
             </div>
 

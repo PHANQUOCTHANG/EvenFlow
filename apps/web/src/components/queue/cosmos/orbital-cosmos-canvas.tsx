@@ -12,6 +12,7 @@ import {
   rgbString,
   rotatePoint3D,
   type CosmosVisualState,
+  type RgbTuple,
 } from "./orbital-math";
 
 export interface OrbitalCosmosCanvasProps {
@@ -47,12 +48,24 @@ export function OrbitalCosmosCanvas({
   const particles = useMemo(() => generateOrbitalParticles(320), []);
   const targetRef = useRef(getCosmosConfig(visualState, progress));
   const visualStateRef = useRef<CosmosVisualState>(visualState);
+  const progressRef = useRef<number | null>(progress);
+  const lastPulseStateRef = useRef<CosmosVisualState>(visualState);
+  const shockwavesRef = useRef<Array<{ age: number; maxAge: number; rgb: RgbTuple }>>([]);
   const pointerRef = useRef({ targetX: 0, targetY: 0, x: 0, y: 0 });
   const unavailableCalledRef = useRef(false);
 
   useEffect(() => {
     targetRef.current = getCosmosConfig(visualState, progress);
     visualStateRef.current = visualState;
+    progressRef.current = progress;
+    if (visualState !== lastPulseStateRef.current) {
+      if (visualState === "SHUFFLING") {
+        shockwavesRef.current.push({ age: 0, maxAge: 1.4, rgb: [240, 179, 85] });
+      } else if (visualState === "ADMITTED") {
+        shockwavesRef.current.push({ age: 0, maxAge: 1.8, rgb: [69, 199, 138] });
+      }
+      lastPulseStateRef.current = visualState;
+    }
   }, [visualState, progress]);
 
   useEffect(() => {
@@ -108,6 +121,8 @@ export function OrbitalCosmosCanvas({
     let curCameraZ = initial.cameraZ;
     let curPortalScale = initial.portalScale;
     let curRingSpread = initial.ringSpread;
+    let curBeaconRadius = 4.35;
+    let shufflePulseTimer = 0;
     let phase = 0;
     let lastTime = performance.now();
     let rafId = 0;
@@ -269,6 +284,92 @@ export function OrbitalCosmosCanvas({
         ctx.beginPath();
         ctx.arc(pt.x, pt.y, pt.radiusPx, 0, Math.PI * 2);
         ctx.fill();
+      }
+
+      // 6. Song xung kich 3D khi SHUFFLING hoac ADMITTED
+      if (stateNow === "SHUFFLING") {
+        shufflePulseTimer += dt;
+        if (shufflePulseTimer >= 1.7 && shockwavesRef.current.length < 3) {
+          shufflePulseTimer = 0;
+          shockwavesRef.current.push({ age: 0, maxAge: 1.45, rgb: [240, 179, 85] });
+        }
+      } else {
+        shufflePulseTimer = 0;
+      }
+
+      for (let i = shockwavesRef.current.length - 1; i >= 0; i--) {
+        const wave = shockwavesRef.current[i];
+        wave.age += dt;
+        if (wave.age >= wave.maxAge) {
+          shockwavesRef.current.splice(i, 1);
+          continue;
+        }
+        const t = wave.age / wave.maxAge;
+        const ease = 1 - Math.pow(1 - t, 3);
+        const waveR = 0.65 + ease * 4.8;
+        const waveAlpha = (1 - t) * 0.72;
+
+        ctx.beginPath();
+        for (let s = 0; s <= 48; s++) {
+          const theta = (s / 48) * Math.PI * 2;
+          const rot = rotatePoint3D(
+            Math.cos(theta) * waveR,
+            0,
+            Math.sin(theta) * waveR,
+            1.08 + pitchOffset,
+            yawOffset * 0.6,
+            0.18 + yawOffset,
+          );
+          const proj = projectPoint3D(rot.x, rot.y, rot.z, width, height, curCameraZ, fov);
+          if (s === 0) ctx.moveTo(proj.x, proj.y);
+          else ctx.lineTo(proj.x, proj.y);
+        }
+        ctx.strokeStyle = rgbString(wave.rgb, waveAlpha);
+        ctx.lineWidth = 2 * (1 - t * 0.5);
+        ctx.stroke();
+      }
+
+      // 7. Hat dinh vi nguoi dung tien dan vao loi khi dang xep hang that
+      const qProgress = progressRef.current;
+      if ((stateNow === "QUEUED" || stateNow === "QUEUED_SSE") && qProgress !== null) {
+        const targetBeaconR = lerp(4.35, 1.45, clamp(qProgress, 0, 1));
+        curBeaconRadius = lerp(curBeaconRadius, targetBeaconR, smooth);
+        const baseAngle = phase * 1.15;
+
+        for (let step = 4; step >= 0; step--) {
+          const a = baseAngle - step * 0.12;
+          const rot = rotatePoint3D(
+            Math.cos(a) * curBeaconRadius,
+            0,
+            Math.sin(a) * curBeaconRadius,
+            1.08 + pitchOffset,
+            yawOffset * 0.6,
+            0.22 + yawOffset,
+          );
+          const proj = projectPoint3D(rot.x, rot.y, rot.z, width, height, curCameraZ, fov);
+          if (!proj.visible) continue;
+
+          if (step === 0) {
+            const beaconGlow = ctx.createRadialGradient(proj.x, proj.y, 1, proj.x, proj.y, 15);
+            beaconGlow.addColorStop(0, "rgba(69, 199, 138, 0.95)");
+            beaconGlow.addColorStop(0.5, "rgba(139, 135, 245, 0.35)");
+            beaconGlow.addColorStop(1, "rgba(69, 199, 138, 0)");
+            ctx.fillStyle = beaconGlow;
+            ctx.beginPath();
+            ctx.arc(proj.x, proj.y, 15, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = "rgba(241, 245, 249, 0.98)";
+            ctx.beginPath();
+            ctx.arc(proj.x, proj.y, 3.6, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = rgbString([69, 199, 138], 0.55 - step * 0.11);
+            ctx.beginPath();
+            ctx.arc(proj.x, proj.y, Math.max(1.1, 3.2 - step * 0.5), 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
       }
 
       if (!hidden) {

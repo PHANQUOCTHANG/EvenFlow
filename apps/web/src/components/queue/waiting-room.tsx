@@ -313,9 +313,15 @@ export function WaitingRoom({
   }
 
   return (
-    <div className={cn("flex flex-col gap-lg w-full max-w-3xl mx-auto py-lg", className)}>
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-3xl flex-col gap-md py-sm transition-[padding] duration-200 motion-reduce:transition-none sm:gap-lg sm:py-lg",
+        isAssistantOpen ? "xl:max-w-5xl xl:pr-[436px]" : null,
+        className,
+      )}
+    >
       {/* Tiêu đề & điều khiển trải nghiệm */}
-      <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-md border-b border-border pb-md">
+      <header className="flex flex-col items-start justify-between gap-sm border-b border-border pb-md sm:flex-row sm:items-center sm:gap-md">
         <div>
           <span className="text-label-md text-fg-muted block">Phòng chờ trực tuyến</span>
           <h1 className="text-headline-lg text-fg">

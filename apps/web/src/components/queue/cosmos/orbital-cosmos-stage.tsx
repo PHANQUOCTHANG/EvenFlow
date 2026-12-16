@@ -57,7 +57,7 @@ export function OrbitalCosmosStage({
       data-cosmos-state={visualState}
       data-cosmos-renderer={use3DCanvas ? "canvas3d" : "fallback"}
       className={cn(
-        "relative h-[220px] w-full overflow-hidden rounded-panel border border-border bg-cosmos-bg shadow-float sm:h-[268px]",
+        "relative h-[172px] w-full overflow-hidden rounded-panel border border-border bg-cosmos-bg shadow-float sm:h-[240px] md:h-[268px]",
         className,
       )}
     >
