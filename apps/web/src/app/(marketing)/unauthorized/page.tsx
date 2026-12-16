@@ -3,15 +3,18 @@
 import Link from "next/link";
 import { useAuth } from "@/hooks/use-auth";
 
+// Nam trong (marketing) de co PublicShell: header, skip link va landmark <main id="main">.
 // lang="vi" o goc: trang chua dich, tranh bi doc nhu tieng Anh khi <html lang> la en (WCAG 3.1.2).
+// Mau lay tu design token (bg-surface/text-fg...) de dat tuong phan o ca theme sang lan toi.
 export default function UnauthorizedPage() {
   const { user, logout } = useAuth();
 
   return (
-    <div lang="vi" className="flex min-h-[80vh] flex-col items-center justify-center px-4 text-center">
-      <div className="mx-auto max-w-md rounded-2xl border border-red-500/20 bg-slate-900/60 p-8 shadow-2xl backdrop-blur-xl">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10 text-red-500 ring-8 ring-red-500/5">
+    <div lang="vi" className="flex min-h-[60vh] flex-col items-center justify-center text-center">
+      <div className="mx-auto w-full max-w-md rounded-card border border-border bg-surface p-xl shadow-card">
+        <div className="mx-auto mb-lg flex h-16 w-16 items-center justify-center rounded-full bg-danger-soft text-danger">
           <svg
+            aria-hidden="true"
             className="h-8 w-8"
             fill="none"
             viewBox="0 0 24 24"
@@ -26,14 +29,14 @@ export default function UnauthorizedPage() {
           </svg>
         </div>
 
-        <h1 className="mb-2 text-2xl font-bold tracking-tight text-white">
+        <h1 className="mb-sm text-headline-md text-fg">
           403 - Quyền truy cập bị từ chối
         </h1>
 
-        <p className="mb-6 text-sm text-slate-400">
+        <p className="mb-lg text-body-md text-fg-muted">
           Tài khoản của bạn{" "}
           {user ? (
-            <span className="font-semibold text-indigo-400">
+            <span className="font-semibold text-fg">
               (vai trò: {user.role})
             </span>
           ) : (
@@ -42,17 +45,18 @@ export default function UnauthorizedPage() {
           không có đủ đặc quyền để truy cập vào tài nguyên hoặc thực hiện hành động này theo quy định phân quyền của EventFlow.
         </p>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <div className="flex flex-col gap-sm sm:flex-row sm:justify-center">
           <Link
             href="/events"
-            className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-indigo-500/20 transition-all hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900"
+            className="ef-focus-ring inline-flex items-center justify-center rounded-control border border-transparent bg-primary px-md py-sm text-label-md text-primary-fg hover:bg-primary-hover"
           >
             Khám phá sự kiện
           </Link>
 
           <button
+            type="button"
             onClick={() => void logout()}
-            className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-2.5 text-sm font-medium text-slate-300 transition-all hover:bg-slate-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-slate-500"
+            className="ef-focus-ring inline-flex items-center justify-center rounded-control border border-border bg-surface px-md py-sm text-label-md text-fg hover:bg-surface-subtle"
           >
             Đổi tài khoản khác
           </button>

@@ -2,6 +2,7 @@ import { render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import * as useAuthHook from "@/hooks/use-auth";
+import type { AuthUser } from "@/hooks/use-auth";
 import { RoleGuard } from "./RoleGuard";
 
 const pushMock = vi.fn();
@@ -14,20 +15,35 @@ vi.mock("@/hooks/use-auth", () => ({
   useAuth: vi.fn(),
 }));
 
+type AuthState = ReturnType<typeof useAuthHook.useAuth>;
+
+/** Trang thai useAuth day du kieu: chi khai bao phan khac mac dinh. */
+function authState(overrides: Partial<AuthState> & { user?: AuthUser | null } = {}): AuthState {
+  const user = overrides.user ?? null;
+  const role = user?.role ?? null;
+  return {
+    user,
+    token: user ? "token" : null,
+    loading: false,
+    isAuthenticated: !!user,
+    role,
+    isBuyer: role === "buyer",
+    isOrganizer: role === "organizer",
+    isModerator: role === "moderator",
+    isOps: role === "ops",
+    hasRole: () => false,
+    logout: vi.fn(),
+    ...overrides,
+  };
+}
+
 describe("RoleGuard", () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
   it("renders loading spinner while auth state is resolving", () => {
-    vi.mocked(useAuthHook.useAuth).mockReturnValue({
-      user: null,
-      loading: true,
-      isAuthenticated: false,
-      hasRole: () => false,
-      logout: vi.fn(),
-      refreshUser: vi.fn(),
-    });
+    vi.mocked(useAuthHook.useAuth).mockReturnValue(authState({ loading: true }));
 
     const { container } = render(
       <RoleGuard allowedRoles={["ops"]}>
@@ -41,14 +57,7 @@ describe("RoleGuard", () => {
   });
 
   it("redirects unauthenticated user to sign-in with current path", async () => {
-    vi.mocked(useAuthHook.useAuth).mockReturnValue({
-      user: null,
-      loading: false,
-      isAuthenticated: false,
-      hasRole: () => false,
-      logout: vi.fn(),
-      refreshUser: vi.fn(),
-    });
+    vi.mocked(useAuthHook.useAuth).mockReturnValue(authState());
 
     render(
       <RoleGuard allowedRoles={["ops"]} fallback={<div>Fallback</div>}>
@@ -63,14 +72,12 @@ describe("RoleGuard", () => {
   });
 
   it("redirects authenticated user without required role to redirectTo", async () => {
-    vi.mocked(useAuthHook.useAuth).mockReturnValue({
-      user: { id: "u1", role: "buyer", identifier: "b@example.com", otpVerified: true },
-      loading: false,
-      isAuthenticated: true,
-      hasRole: () => false,
-      logout: vi.fn(),
-      refreshUser: vi.fn(),
-    });
+    vi.mocked(useAuthHook.useAuth).mockReturnValue(
+      authState({
+        user: { id: "u1", role: "buyer", email: "b@example.com" },
+        hasRole: () => false,
+      }),
+    );
 
     render(
       <RoleGuard allowedRoles={["ops"]} redirectTo="/forbidden">
@@ -85,14 +92,12 @@ describe("RoleGuard", () => {
   });
 
   it("renders children when user is authenticated and holds allowed role", () => {
-    vi.mocked(useAuthHook.useAuth).mockReturnValue({
-      user: { id: "u2", role: "ops", identifier: "ops@example.com", otpVerified: true },
-      loading: false,
-      isAuthenticated: true,
-      hasRole: () => true,
-      logout: vi.fn(),
-      refreshUser: vi.fn(),
-    });
+    vi.mocked(useAuthHook.useAuth).mockReturnValue(
+      authState({
+        user: { id: "u2", role: "ops", email: "ops@example.com" },
+        hasRole: () => true,
+      }),
+    );
 
     render(
       <RoleGuard allowedRoles={["ops"]}>

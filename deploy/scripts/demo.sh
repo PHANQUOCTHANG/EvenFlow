@@ -159,7 +159,7 @@ done
 [[ "$AV" == AVAILABLE ]] || die "kho ve chua duoc nap sau 30s (availability=$AV): ticketing-worker co chay khong?"
 TT="$(jget "d['tiers'][0]['ticket_type_id']")"
 ok "ticketing tu nap kho cho su kien moi, availability cong khai: AVAILABLE"
-call POST "$GW/v1/events/$EV/queue/join" -H "$(auth "$T1")" -H 'Content-Type: application/json' -d '{"signals":{}}'
+call POST "$GW/v1/events/$EV/queue/join" -H "$(auth "$T1")" -H 'Content-Type: application/json' -d '{"signals":{},"turnstile_token":"mock-turnstile-pass"}'
 expect 200 "join"; Q1="$(jget "d['queue_token']")"; ok "join -> $(jget "d['state']") (chua toi gio mo ban)"
 ADMITTED=""; LOOP0=$SECONDS; DEADLINE=$((SECONDS + LEAD + 90)); NEXT=$((SECONDS + 15))
 while (( SECONDS < DEADLINE )); do
@@ -224,7 +224,7 @@ expect 409 "check-in lan 2"; ok "quet lai cung ve -> 409 ve da duoc su dung (dun
 step "6. Khach thu hai: huy giu ghe tra kho"
 T2="$(register_and_login "$EMAIL2")"; [[ -n "$T2" ]] || die "khong co access_token khach 2"
 ok "$EMAIL2 dang ky + dang nhap"
-call POST "$GW/v1/events/$EV/queue/join" -H "$(auth "$T2")" -H 'Content-Type: application/json' -d '{"signals":{}}'
+call POST "$GW/v1/events/$EV/queue/join" -H "$(auth "$T2")" -H 'Content-Type: application/json' -d '{"signals":{},"turnstile_token":"mock-turnstile-pass"}'
 expect 200 "join khach 2"; Q2="$(jget "d['queue_token']")"
 DEADLINE=$((SECONDS + 60))
 while (( SECONDS < DEADLINE )); do
@@ -288,7 +288,7 @@ if [[ "$SOLDOUT" == 1 ]]; then
     ok "GET availability -> SOLD_OUT"
     # Co "het ve han" can 3 lan quan sat lien tiep (EV-146) de khong bao nham khi con hold co the het han.
     EMAIL3="khach3.$STAMP@example.com"; T3="$(register_and_login "$EMAIL3")"
-    call POST "$GW/v1/events/$EV/queue/join" -H "$(auth "$T3")" -H 'Content-Type: application/json' -d '{"signals":{}}'
+    call POST "$GW/v1/events/$EV/queue/join" -H "$(auth "$T3")" -H 'Content-Type: application/json' -d '{"signals":{},"turnstile_token":"mock-turnstile-pass"}'
     expect 200 "join khach 3"; Q3="$(jget "d['queue_token']")"; ST="$(jget "d['state']")"
     if [[ "$ST" == SOLD_OUT ]]; then
       # Co het ve da bat truoc luc join: nguoi moi bi tu choi ngay, khong cap token, khong vao hang.
@@ -302,7 +302,7 @@ if [[ "$SOLDOUT" == 1 ]]; then
       [[ "$ST" == SOLD_OUT ]] || die "khach dang cho phai nhan SOLD_OUT trong 30s, dang '$ST'"
       ok "khach dang cho duoc bao SOLD_OUT"
     fi
-    call POST "$GW/v1/events/$EV/queue/join" -H "$(auth "$T1")" -H 'Content-Type: application/json' -d '{"signals":{}}'
+    call POST "$GW/v1/events/$EV/queue/join" -H "$(auth "$T1")" -H 'Content-Type: application/json' -d '{"signals":{},"turnstile_token":"mock-turnstile-pass"}'
     ok "khach da co cho khong bi day them vao hang vo vong ($(jget "d['state']"))"
   else
     info "bo qua: khong chay duoc docker compose exec postgres (DEMO_SOLDOUT=0 de tat buoc nay)"
