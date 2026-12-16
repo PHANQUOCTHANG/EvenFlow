@@ -122,7 +122,7 @@ bash tests/load/seed-load.sh verify          # kiểm tra trong Postgres: không
 ```
 Mở `tests/jmeter/report/index.html`. Bảng **Statistics** có các cột **95th pct**, **Throughput** và **Error %**.
 
-Kết quả gần nhất (bản smoke): 392 mẫu, **0% lỗi**, p95 tổng 22 ms. Vào hàng chờ p99 35 ms (SLO dưới 300 ms), đọc trạng thái p99 12 ms (SLO dưới 150 ms). Không có 429, không bán vượt.
+Kết quả gần nhất (bản smoke, JMeter 5.6.3 trên máy): 394 mẫu, **0% lỗi**, p95 tổng 19 ms, p99 tổng 50 ms. Vào hàng chờ p99 50 ms (SLO dưới 300 ms), đọc trạng thái p99 8 ms (SLO dưới 150 ms). Không có 429, không bán vượt. Số liệu chi tiết ở `tests/jmeter/results/stats-summary.txt`.
 
 ---
 

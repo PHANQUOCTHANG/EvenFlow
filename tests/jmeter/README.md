@@ -158,8 +158,9 @@ profile and `-Jquota=3`). The extra buyers must get `409 sold out` or `SOLD_OUT`
 
 ## Recorded run
 
-`results/` and `report/` hold the smoke run of 2026-12-16 (Docker `justb4/jmeter:5.5`, heap 1 GB, compose stack with
-`ANTIBOT_MODE=shadow`, reseeded with `USERS=50`): `results/results.jtl`, `results/run-cli.txt` (console output),
+`results/` and `report/` hold the smoke run of 2026-12-16 on the local JMeter 5.6.3 (`D:\Tools\apache-jmeter-5.6.3`,
+heap 1 GB, compose stack with `ANTIBOT_MODE=shadow`, reseeded with `USERS=50`): 394 samples, 0% errors, overall p95 19 ms /
+p99 50 ms. Files: `results/results.jtl`, `results/jmeter.log`,
 `results/stats-summary.txt` (per-label n, error %, p95, p99, throughput) and `results/verify.txt` (oversell check).
 
 ## Files
