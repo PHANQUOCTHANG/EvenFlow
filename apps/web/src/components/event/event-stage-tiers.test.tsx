@@ -36,4 +36,17 @@ describe("EventStageTiers", () => {
     expect(screen.queryByText("Sơ đồ khu vực sân khấu")).toBeNull();
     expect(screen.getByText(/Chưa có thông tin hạng vé/)).toBeInTheDocument();
   });
+
+  it("chuyen doi 3D Isometric / Phang 2D bang switch va khong render <button> trong so do", () => {
+    const { container } = render(<EventStageTiers tiers={TIERS} />);
+
+    expect(container.querySelectorAll("button")).toHaveLength(0);
+    const viewSwitch = screen.getByRole("switch", { name: "Chuyển góc nhìn sân khấu 3D" });
+    expect(viewSwitch).toHaveAttribute("aria-checked", "true");
+    expect(container.querySelector('[data-stage-mode="3d"]')).toBeInTheDocument();
+
+    fireEvent.click(viewSwitch);
+    expect(viewSwitch).toHaveAttribute("aria-checked", "false");
+    expect(container.querySelector('[data-stage-mode="2d"]')).toBeInTheDocument();
+  });
 });

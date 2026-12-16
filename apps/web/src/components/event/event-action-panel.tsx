@@ -104,7 +104,11 @@ export function EventActionPanel({
           100,
           Math.max(
             4,
-            Math.round((jitterProgress.elapsedMs / Math.max(1, jitterProgress.totalMs)) * 100),
+            Math.round(
+              ((jitterProgress.totalJitterMs - jitterProgress.remainingMs) /
+                Math.max(1, jitterProgress.totalJitterMs)) *
+                100,
+            ),
           ),
         )
       : 12;
@@ -145,7 +149,7 @@ export function EventActionPanel({
   if (!isTimeForSale) {
     return (
       <div className={className} lang={locale}>
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-md p-md rounded-panel border border-border bg-surface">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-md p-md rounded-panel border border-border bg-surface/95 shadow-float backdrop-blur-md">
           <div>
             <span className="text-label-md text-fg-muted block mb-xs">
               {t("eventAction.saleStartsAt")}
@@ -175,7 +179,7 @@ export function EventActionPanel({
         variant="primary"
         size="lg"
         onClick={handleAction}
-        className="w-full font-bold shadow-md"
+        className="w-full font-bold shadow-float"
       >
         {t("eventAction.joinQueue")}
       </Button>

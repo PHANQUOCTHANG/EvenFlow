@@ -67,4 +67,63 @@ describe("EventListView (AC-17)", () => {
     expect(screen.getByText("Concert Ha Noi")).toBeInTheDocument();
     expect(screen.getByText("Acoustic Night")).toBeInTheDocument();
   });
+
+  it("sap xep su kien va cap nhat bo dem ket qua", () => {
+    render(
+      <EventListView
+        events={[
+          ev({
+            id: "1",
+            slug: "z-show",
+            title: "Zeta Live",
+            startsAt: "2026-12-20T12:00:00Z",
+            state: "ON_SALE",
+          }),
+          ev({
+            id: "2",
+            slug: "a-show",
+            title: "Alpha Fest",
+            startsAt: "2026-12-05T12:00:00Z",
+            state: "SCHEDULED",
+          }),
+        ]}
+      />,
+    );
+
+    const sortSelect = screen.getByRole("combobox", { name: "Sắp xếp sự kiện" });
+    fireEvent.change(sortSelect, { target: { value: "soonest" } });
+    const linksSoonest = screen.getAllByRole("link", { name: /Xem chi tiết/ });
+    expect(linksSoonest.map((l) => l.getAttribute("href"))).toEqual([
+      "/events/a-show",
+      "/events/z-show",
+    ]);
+
+    fireEvent.change(sortSelect, { target: { value: "title-asc" } });
+    const linksAlpha = screen.getAllByRole("link", { name: /Xem chi tiết/ });
+    expect(linksAlpha.map((l) => l.getAttribute("href"))).toEqual([
+      "/events/a-show",
+      "/events/z-show",
+    ]);
+  });
+
+  it("chuyen doi giua che do xem Luoi va Danh sach ma khong lam mat link su kien", () => {
+    render(
+      <EventListView
+        events={[
+          ev({ id: "1", slug: "show-1", title: "Show 1", state: "ON_SALE" }),
+          ev({ id: "2", slug: "show-2", title: "Show 2", state: "SCHEDULED" }),
+        ]}
+      />,
+    );
+
+    const listBtn = screen.getByRole("button", { name: "Danh sách" });
+    fireEvent.click(listBtn);
+    expect(listBtn).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelector('[data-layout="list"]')).toBeInTheDocument();
+
+    const gridBtn = screen.getByRole("button", { name: "Lưới" });
+    fireEvent.click(gridBtn);
+    expect(gridBtn).toHaveAttribute("aria-pressed", "true");
+    expect(document.querySelector('[data-layout="grid"]')).toBeInTheDocument();
+  });
 });

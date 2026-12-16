@@ -90,6 +90,8 @@ export interface EventCardProps {
   /** Khong co thi KHONG render link — mot link dan toi 404 te hon khong co link. */
   href?: string;
   loading?: boolean;
+  /** Che do bo cuc the: dang luoi (mac dinh) hoac danh sach ngang tren desktop/tablet. */
+  layout?: "grid" | "list";
   className?: string;
 }
 
@@ -104,6 +106,7 @@ export function EventCard({
   imageUrl,
   href,
   loading = false,
+  layout = "grid",
   className,
 }: EventCardProps) {
   if (loading) {
@@ -127,8 +130,10 @@ export function EventCard({
   return (
     <div
       data-state={state}
+      data-layout={layout}
       className={cn(
         SHELL,
+        layout === "list" && "md:flex-row",
         copy.dimmed
           ? "border-dashed"
           : "hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-float",
@@ -142,6 +147,7 @@ export function EventCard({
           alt=""
           className={cn(
             "aspect-[16/9] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]",
+            layout === "list" && "md:aspect-auto md:h-auto md:min-h-[172px] md:w-64 md:shrink-0",
             copy.dimmed && "opacity-60 grayscale",
           )}
         />
@@ -149,7 +155,10 @@ export function EventCard({
         /* Nen artwork toi gian Orbital Cosmos (tuyet doi KHONG dung lop opacity-* ngoai <img>). */
         <div
           aria-hidden="true"
-          className="relative aspect-[16/9] w-full overflow-hidden bg-cosmos-bg"
+          className={cn(
+            "relative aspect-[16/9] w-full overflow-hidden bg-cosmos-bg",
+            layout === "list" && "md:aspect-auto md:min-h-[172px] md:w-64 md:shrink-0",
+          )}
         >
           <div
             className="absolute inset-0"
@@ -170,6 +179,9 @@ export function EventCard({
               r="7"
               fill={copy.dimmed ? "rgba(148, 163, 184, 0.5)" : "rgba(139, 135, 245, 0.9)"}
             />
+            {state === "ON_SALE" ? (
+              <circle cx="248" cy="54" r="4" fill="rgba(69, 199, 138, 0.95)" />
+            ) : null}
           </svg>
         </div>
       )}
