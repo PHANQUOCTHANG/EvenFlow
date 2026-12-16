@@ -12,6 +12,8 @@ import {
   ZapIcon,
 } from "@/components/ui/icons";
 
+import { HomeLiveEvents } from "./home-live-events";
+
 const FAIR_QUEUE_STEPS = [
   {
     step: "01",
@@ -65,7 +67,7 @@ export function HomeOrbitalHero() {
   return (
     <div className="flex flex-col gap-xl">
       {/* 1. Orbital Cosmos Hero */}
-      <section className="relative overflow-hidden rounded-panel border border-border bg-cosmos-bg p-lg text-cosmos-fg shadow-modal sm:p-2xl">
+      <section className="relative overflow-hidden rounded-panel border border-border bg-cosmos-bg p-md text-cosmos-fg shadow-modal sm:p-xl lg:p-2xl">
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
@@ -90,37 +92,37 @@ export function HomeOrbitalHero() {
           <circle cx="790" cy="285" r="2.5" fill="rgba(240, 179, 85, 0.8)" />
         </svg>
 
-        <div className="relative z-10 flex max-w-2xl flex-col gap-md">
-          <div className="inline-flex w-fit items-center gap-xs rounded-full border border-white/15 bg-white/5 px-sm py-xxs text-label-sm text-cosmos-fg">
-            <OrbitIcon size={14} />
-            <span>EventFlow · High-Throughput Ticketing</span>
+        <div className="relative z-10 flex w-full max-w-2xl flex-col gap-md">
+          <div className="inline-flex max-w-full w-fit items-center gap-xs rounded-full border border-white/15 bg-white/5 px-sm py-xxs text-label-sm text-cosmos-fg">
+            <OrbitIcon size={14} className="shrink-0" />
+            <span className="truncate">EventFlow · High-Throughput Ticketing</span>
           </div>
 
           <h1 className="text-headline-xl font-bold text-cosmos-fg sm:text-[2.625rem] sm:leading-[3.125rem]">
             EventFlow
           </h1>
 
-          <p className="text-headline-lg font-semibold text-cosmos-fg">
+          <p className="text-headline-md font-semibold text-cosmos-fg sm:text-headline-lg">
             Đặt vé sự kiện quy mô lớn — Công bằng từ giây đầu tiên.
           </p>
 
-          <p className="text-body-lg text-cosmos-fg-muted">
+          <p className="text-body-md text-cosmos-fg-muted sm:text-body-lg">
             Nền tảng bán vé chịu tải đột biến với phòng chờ ảo xáo trộn ngẫu nhiên tại T0, giữ ghế chính xác 10:00 và trợ lý AI đồng hành xuyên suốt.
           </p>
 
-          <div className="flex flex-wrap gap-sm pt-xs">
+          <div className="flex flex-col gap-sm pt-xs sm:flex-row sm:flex-wrap">
             <Link
               href="/events"
-              className="ef-focus-ring inline-flex h-12 items-center gap-xs rounded-control bg-primary px-lg text-label-lg text-primary-fg shadow-float transition-colors hover:bg-primary-hover md:h-11"
+              className="ef-focus-ring inline-flex min-h-12 items-center justify-center gap-xs rounded-control bg-primary px-lg py-sm text-center text-label-lg text-primary-fg shadow-float transition-colors hover:bg-primary-hover md:min-h-11"
             >
               <span>Khám phá sự kiện</span>
-              <ArrowRightIcon size={16} />
+              <ArrowRightIcon size={16} className="shrink-0" />
             </Link>
             <Link
               href="/showcase"
-              className="ef-focus-ring inline-flex h-12 items-center gap-xs rounded-control border border-white/25 bg-white/10 px-lg text-label-lg text-cosmos-fg transition-colors hover:bg-white/15 md:h-11"
+              className="ef-focus-ring inline-flex min-h-12 items-center justify-center gap-xs rounded-control border border-white/25 bg-white/10 px-lg py-sm text-center text-label-lg text-cosmos-fg transition-colors hover:bg-white/15 md:min-h-11"
             >
-              <SparklesIcon size={16} />
+              <SparklesIcon size={16} className="shrink-0" />
               <span>Trải nghiệm phòng chờ 3D</span>
             </Link>
           </div>
@@ -142,7 +144,10 @@ export function HomeOrbitalHero() {
         </div>
       </section>
 
-      {/* 2. Quy trinh Phong cho cong bang */}
+      {/* 2. Su kien that dang & sap mo ban (client hydration, khong chan SSR/ISR) */}
+      <HomeLiveEvents />
+
+      {/* 3. Quy trinh Phong cho cong bang */}
       <section aria-labelledby="fair-queue-heading" className="space-y-md">
         <div className="space-y-xs">
           <h2 id="fair-queue-heading" className="text-headline-lg text-fg">

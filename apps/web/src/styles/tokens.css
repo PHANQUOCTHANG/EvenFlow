@@ -291,6 +291,18 @@
   --radius-card: 16px;
   --radius-panel: 20px;
 
+  /* Khoi phuc thang max-w-xs..2xl chuan cua Tailwind v4: `max-w-*` tra cuu
+   * theo thu tu `--max-width` -> `--spacing` -> `--container`. Vi ben duoi khai bao
+   * `--spacing-xs..2xl` (0.25rem..3rem), neu thieu `--max-width-*` thi `max-w-2xl`
+   * bi ep thanh 3rem (48px) thay vi 42rem (672px). */
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+  --max-width-2xl: 42rem;
+  --max-width-content: 75rem;
+
   --spacing-xxs: 0.125rem;
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
