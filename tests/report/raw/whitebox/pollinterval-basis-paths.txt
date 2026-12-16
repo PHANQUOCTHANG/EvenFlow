@@ -1,0 +1,26 @@
+=== RUN   TestPollInterval_BasisPaths
+=== RUN   TestPollInterval_BasisPaths/P01_Lobby
+=== RUN   TestPollInterval_BasisPaths/P02_Admitted
+=== RUN   TestPollInterval_BasisPaths/P03_Expired
+=== RUN   TestPollInterval_BasisPaths/P04_SoldOut
+=== RUN   TestPollInterval_BasisPaths/P05_Dropped
+=== RUN   TestPollInterval_BasisPaths/P06_Queued_rank0
+=== RUN   TestPollInterval_BasisPaths/P07_Queued_rank1
+=== RUN   TestPollInterval_BasisPaths/P08_Queued_rank500
+=== RUN   TestPollInterval_BasisPaths/P09_Queued_rank10000
+=== RUN   TestPollInterval_BasisPaths/P10_Unknown
+--- PASS: TestPollInterval_BasisPaths (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P01_Lobby (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P02_Admitted (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P03_Expired (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P04_SoldOut (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P05_Dropped (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P06_Queued_rank0 (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P07_Queued_rank1 (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P08_Queued_rank500 (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P09_Queued_rank10000 (0.00s)
+    --- PASS: TestPollInterval_BasisPaths/P10_Unknown (0.00s)
+PASS
+coverage: 31.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/domain	(cached)	coverage: 31.0% of statements
+github.com/eventflow/eventflow/services/waitingroom/internal/domain/position.go:48:	PollInterval		100.0%

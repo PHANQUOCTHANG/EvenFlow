@@ -1,0 +1,51 @@
+# Security probes against local compose stack (2026-12-16T08:37:07Z)
+
+## SEC-01 SQL injection in login identifier
+$ curl -s -o /dev/stdout -w '\nHTTP %{http_code}' -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' -d '{"identifier":"admin@x.local'\'' OR 1=1--","password":"x","device_fingerprint":"sec-probe-0001"}'
+
+HTTP 401
+
+## SEC-02 SQL injection in event slug path
+$ curl -s -w '\nHTTP %{http_code}' "http://localhost:8080/api/v1/events/slug/x'%20OR%20'1'='1"
+{"detail":"event not found","status":404,"title":"Not Found","type":"about:blank"}
+
+HTTP 404
+
+## SEC-03 Forged JWT with alg=none and role=ops
+$ curl -s -w '\nHTTP %{http_code}' http://localhost:8080/v1/ops/ai/mode -H 'Authorization: Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoib3BzIiwiZXhwIjo5OTk5OTk5OTk5fQ.'
+{"detail":"can dang nhap","status":401,"title":"Unauthorized","type":"/problems/unauthorized"}
+
+HTTP 401
+
+## SEC-04 Spoofed X-Identity-Id / X-Role headers without JWT on ops endpoint
+$ curl -s -w '\nHTTP %{http_code}' http://localhost:8080/v1/ops/ai/mode -H 'X-Identity-Id: 00000000-0000-4000-8000-000000000001' -H 'X-Role: ops'
+{"detail":"can dang nhap","status":401,"title":"Unauthorized","type":"/problems/unauthorized"}
+
+HTTP 401
+
+## SEC-05 Path traversal in event id
+$ curl -s -w '\nHTTP %{http_code}' --path-as-is http://localhost:8080/api/v1/events/../../etc/passwd
+<a href="/api/etc/passwd">Temporary Redirect</a>.
+
+
+HTTP 307
+
+## SEC-06 Oversized request body (2 MB) on login
+$ curl -s -w '\nHTTP %{http_code}' -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' --data-binary @/tmp/big.json | tail -c 300
+{"detail":"noi dung request qua lon","status":413,"title":"Request Entity Too Large","type":"/problems/payload-too-large"}
+
+HTTP 413
+
+## SEC-07 Security response headers
+$ curl -s -D - -o /dev/null http://localhost:8080/api/v1/events/public | grep -iE 'x-content-type|referrer-policy|strict-transport|content-security|x-frame'
+Referrer-Policy: no-referrer
+X-Content-Type-Options: nosniff
+
+
+## SEC-05b Follow the redirect of SEC-05
+$ curl -s -L --path-as-is http://localhost:8080/api/v1/events/../../etc/passwd
+{"detail":"khong tim thay duong dan","status":404,"title":"Not Found","type":"/problems/not-found"}
+
+HTTP 404
+
+## SEC-07b Security headers on web app :3000

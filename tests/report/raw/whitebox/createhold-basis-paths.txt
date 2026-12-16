@@ -1,0 +1,46 @@
+=== RUN   TestCreateHold_BasisPaths
+=== RUN   TestCreateHold_BasisPaths/P01_luong_thanh_cong:_da_admit,_so_luong_hop_le,_Redis_OK,_Postgres_OK
+=== RUN   TestCreateHold_BasisPaths/P02_loi_khi_kiem_tra_admit_->_bao_loi_ha_tang,_khong_cham_ton_kho
+=== RUN   TestCreateHold_BasisPaths/P03_chua_duoc_phong_cho_tha_vao_->_ErrNotAdmitted
+=== RUN   TestCreateHold_BasisPaths/P04_khong_doc_duoc_cau_hinh_ban_ve_->_tra_loi_do
+=== RUN   TestCreateHold_BasisPaths/P05_so_luong_=_0_(bien_duoi)_->_ErrQuantityNotAllowed
+=== RUN   TestCreateHold_BasisPaths/P06_so_luong_=_MaxPerOrder+1_=_5_->_ErrQuantityNotAllowed
+=== RUN   TestCreateHold_BasisPaths/P07_khong_dem_duoc_so_ve_da_mua_->_tra_loi_do
+=== RUN   TestCreateHold_BasisPaths/P08_vuot_han_muc_nguoi_nhung_dang_co_hold_con_han_->_tra_lai_hold_cu_(BR-O3)
+=== RUN   TestCreateHold_BasisPaths/P09_vuot_han_muc_nguoi_va_khong_co_hold_->_ErrPerIdentityLimit_(BR-O4)
+=== RUN   TestCreateHold_BasisPaths/P10_vuot_han_muc_nguoi_va_tra_cuu_hold_loi_->_tra_loi_do
+=== RUN   TestCreateHold_BasisPaths/P11_cong_Redis_loi_->_bao_'redis_gate',_khong_ghi_Postgres
+=== RUN   TestCreateHold_BasisPaths/P12_Redis_bao_het_ve_->_ErrSoldOut,_khong_ghi_Postgres_(BR-O1)
+=== RUN   TestCreateHold_BasisPaths/P13_Redis_bao_dang_giu_ghe_->_tra_lai_hold_dang_co_(BR-O3)
+=== RUN   TestCreateHold_BasisPaths/P14_Redis_tra_trang_thai_la_->_bao_loi,_khong_ghi_Postgres
+=== RUN   TestCreateHold_BasisPaths/P15_Postgres_tu_choi_(loi_khac)_->_tra_kho_Redis_dung_1_lan_va_bao_loi
+=== RUN   TestCreateHold_BasisPaths/P16_Postgres_tu_choi_va_tra_kho_Redis_cung_loi_->_van_bao_loi_goc
+=== RUN   TestCreateHold_BasisPaths/P17_Postgres_bao_het_kho_trong_khi_Redis_con_->_tin_Postgres,_ErrSoldOut_(BR-O1)
+--- PASS: TestCreateHold_BasisPaths (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P01_luong_thanh_cong:_da_admit,_so_luong_hop_le,_Redis_OK,_Postgres_OK (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P02_loi_khi_kiem_tra_admit_->_bao_loi_ha_tang,_khong_cham_ton_kho (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P03_chua_duoc_phong_cho_tha_vao_->_ErrNotAdmitted (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P04_khong_doc_duoc_cau_hinh_ban_ve_->_tra_loi_do (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P05_so_luong_=_0_(bien_duoi)_->_ErrQuantityNotAllowed (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P06_so_luong_=_MaxPerOrder+1_=_5_->_ErrQuantityNotAllowed (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P07_khong_dem_duoc_so_ve_da_mua_->_tra_loi_do (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P08_vuot_han_muc_nguoi_nhung_dang_co_hold_con_han_->_tra_lai_hold_cu_(BR-O3) (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P09_vuot_han_muc_nguoi_va_khong_co_hold_->_ErrPerIdentityLimit_(BR-O4) (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P10_vuot_han_muc_nguoi_va_tra_cuu_hold_loi_->_tra_loi_do (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P11_cong_Redis_loi_->_bao_'redis_gate',_khong_ghi_Postgres (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P12_Redis_bao_het_ve_->_ErrSoldOut,_khong_ghi_Postgres_(BR-O1) (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P13_Redis_bao_dang_giu_ghe_->_tra_lai_hold_dang_co_(BR-O3) (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P14_Redis_tra_trang_thai_la_->_bao_loi,_khong_ghi_Postgres (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P15_Postgres_tu_choi_(loi_khac)_->_tra_kho_Redis_dung_1_lan_va_bao_loi (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P16_Postgres_tu_choi_va_tra_kho_Redis_cung_loi_->_van_bao_loi_goc (0.00s)
+    --- PASS: TestCreateHold_BasisPaths/P17_Postgres_bao_het_kho_trong_khi_Redis_con_->_tin_Postgres,_ErrSoldOut_(BR-O1) (0.00s)
+PASS
+coverage: 17.8% of statements in ./internal/app/
+ok  	github.com/eventflow/eventflow/services/ticketing/internal/app	(cached)	coverage: 17.8% of statements in ./internal/app/
+github.com/eventflow/eventflow/services/ticketing/internal/app/create_hold.go:35:		NewCreateHold		100.0%
+github.com/eventflow/eventflow/services/ticketing/internal/app/create_hold.go:46:		WithMetrics		0.0%
+github.com/eventflow/eventflow/services/ticketing/internal/app/create_hold.go:53:		HoldAttempt		0.0%
+github.com/eventflow/eventflow/services/ticketing/internal/app/create_hold.go:54:		OversellGuardRejected	0.0%
+github.com/eventflow/eventflow/services/ticketing/internal/app/create_hold.go:69:		Execute			100.0%
+github.com/eventflow/eventflow/services/ticketing/internal/app/create_hold.go:77:		outcomeOf		100.0%
+github.com/eventflow/eventflow/services/ticketing/internal/app/create_hold.go:92:		execute			100.0%

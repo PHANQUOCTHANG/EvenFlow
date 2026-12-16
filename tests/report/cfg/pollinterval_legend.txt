@@ -1,0 +1,1 @@
+1: state = LOBBY?; 2: return 15s; 3: state = ADMITTED?; 4: return 3s; 5: state = EXPIRED?; 6: state = SOLD_OUT?; 7: return 30s; 8: state = DROPPED?; 9: state = QUEUED?; 10: rank <= 0?; 11: return 3s; 12: rank < 500?; 13: rank < 10000?; 14: return 10s; 15: return 30s; 16: return 30s (default)
