@@ -19,6 +19,7 @@ DEF-EXP-003 (500 khi gửi SUCCESS sau FAILED) là hệ quả của 002; không 
 - **AC-4** Given payment của giao dịch đã SUCCEEDED (hoặc đơn đã PAID/ISSUED), When webhook FAILED cùng giao dịch, Then trả **200 `already_processed=true`**, payment giữ SUCCEEDED, đơn không đổi.
 - **AC-5** Given payment PENDING, When webhook FAILED, Then payment FAILED (hành vi cũ, hồi quy).
 - **AC-6** When người gọi không phải chủ đơn gọi `POST /v1/events/{id}/payments` (kể cả khi đơn đang PAYMENT_PENDING), Then trả **404** "Không tìm thấy đơn hàng" (không lộ đơn tồn tại, giống `GET /v1/orders/{id}` của người khác), không tạo/không trả payment.
+  - Làm rõ sau review (CH-1): người khác gửi lại Idempotency-Key của chủ đơn nhận **422** (xung đột idempotency) thay vì 404; không có dữ liệu thanh toán nào bị trả về.
 - **AC-7** When không có danh tính (thiếu header danh tính do gateway gắn), Then trả **401**.
 - **AC-8** Đường replay `payment_inbox` và job đối soát vẫn hoạt động: đối soát dùng `order.TotalCents` nên khớp; inbox có số tiền sai thì không được đánh PAID (ở lại inbox).
 - **AC-9** Chạy lại `tests/exploratory/explore.py` trên stack đã build lại: X12 → 404; X14 → 422 và X15 đơn chưa PAID; X16 → 200 (payment còn PENDING nên ghi FAILED là hợp lệ). Thêm kịch bản đúng thứ tự lỗi gốc: SUCCESS đúng số tiền → FAILED → phải 200 `already_processed=true` và payment vẫn SUCCEEDED; không còn phản hồi 500.
