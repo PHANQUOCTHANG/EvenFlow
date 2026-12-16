@@ -15,6 +15,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { SignInRequired } from "@/components/auth/SignInRequired";
+import { PaymentDonutChart, TierFillChart } from "@/components/charts/svg-charts";
 import { Alert } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -64,14 +65,14 @@ export function SalesDashboard({
       {/* Header thanh công cụ & realtime status */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-md border-b border-border pb-md">
         <div>
-          <div className="flex items-center gap-xs text-body-xs text-fg-muted">
+          <div className="flex items-center gap-xs text-body-sm text-fg-muted">
             <Link href="/organizer/events" className="hover:text-primary transition-colors">
               ← Sự kiện của tôi
             </Link>
             <span>/</span>
             <span>Doanh số trực tiếp</span>
           </div>
-          <h1 className="text-heading-xl font-bold text-fg mt-xs">{event.title}</h1>
+          <h1 className="text-headline-xl font-bold text-fg mt-xs">{event.title}</h1>
           <p className="text-body-sm text-fg-muted mt-xs">
             📍 {event.venue} • Trạng thái:{" "}
             <span className="font-semibold text-fg">{event.state}</span>
@@ -87,7 +88,7 @@ export function SalesDashboard({
           <Button
             variant={autoRefresh ? "secondary" : "tertiary"}
             onClick={() => setAutoRefresh(!autoRefresh)}
-            className="text-body-xs"
+            className="text-body-sm"
             aria-pressed={autoRefresh}
           >
             {autoRefresh ? "⏸ Tắt tự động cập nhật" : "▶️ Bật tự động (4s)"}
@@ -97,7 +98,7 @@ export function SalesDashboard({
             variant="primary"
             onClick={refresh}
             disabled={isRefreshing}
-            className="text-body-xs flex items-center gap-xs"
+            className="text-body-sm flex items-center gap-xs"
           >
             {isRefreshing && <Spinner size="sm" />}
             {isRefreshing ? "Đang đồng bộ..." : "🔄 Làm mới ngay"}
@@ -113,7 +114,7 @@ export function SalesDashboard({
         </Alert>
       )}
 
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-body-xs text-fg-muted bg-surface-elevated px-md py-xs rounded-control gap-xs">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between text-body-sm text-fg-muted bg-surface-subtle px-md py-xs rounded-control gap-xs">
         <span>
           🕒 Lần cập nhật gần nhất:{" "}
           <strong className="text-fg">
@@ -166,16 +167,16 @@ export function SalesDashboard({
             {/* 4 Thẻ chỉ số tổng quan (Metric Cards) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-md">
               <Card className="p-md space-y-xs">
-                <span className="text-body-xs text-fg-muted font-medium">Tổng doanh thu</span>
-                <p className="text-heading-lg font-bold text-primary">
+                <span className="text-body-sm text-fg-muted font-medium">Tổng doanh thu</span>
+                <p className="text-headline-lg font-bold text-primary">
                   {formatVnd(data.grossRevenue)}
                 </p>
                 <span className="text-label-sm text-fg-muted">Đơn đã thanh toán / đã phát hành vé</span>
               </Card>
 
               <Card className="p-md space-y-xs">
-                <span className="text-body-xs text-fg-muted font-medium">Tổng vé đã bán</span>
-                <p className="text-heading-lg font-bold text-fg">
+                <span className="text-body-sm text-fg-muted font-medium">Tổng vé đã bán</span>
+                <p className="text-headline-lg font-bold text-fg">
                   {data.totalTicketsSold.toLocaleString("vi-VN")}{" "}
                   <span className="text-body-sm text-fg-muted">
                     / {data.totalQuota.toLocaleString("vi-VN")}
@@ -187,16 +188,16 @@ export function SalesDashboard({
               </Card>
 
               <Card className="p-md space-y-xs">
-                <span className="text-body-xs text-fg-muted font-medium">Đơn hàng thành công</span>
-                <p className="text-heading-lg font-bold text-fg">
+                <span className="text-body-sm text-fg-muted font-medium">Đơn hàng thành công</span>
+                <p className="text-headline-lg font-bold text-fg">
                   {data.paidOrdersCount.toLocaleString("vi-VN")}
                 </p>
                 <span className="text-label-sm text-fg-muted">Giao dịch thành công</span>
               </Card>
 
               <Card className="p-md space-y-xs">
-                <span className="text-body-xs text-fg-muted font-medium">Vé đang giữ (Hold)</span>
-                <p className="text-heading-lg font-bold text-warning-fg">
+                <span className="text-body-sm text-fg-muted font-medium">Vé đang giữ (Hold)</span>
+                <p className="text-headline-lg font-bold text-warning-fg">
                   {data.activeHoldsCount.toLocaleString("vi-VN")}
                 </p>
                 <span className="text-label-sm text-warning-fg">
@@ -208,16 +209,28 @@ export function SalesDashboard({
             {/* Bảng chi tiết doanh số từng hạng vé */}
             <Card className="p-lg space-y-md">
               <div className="flex items-center justify-between">
-                <h2 className="text-heading-md font-semibold text-fg">
+                <h2 className="text-headline-md font-semibold text-fg">
                   Chi tiết doanh số theo từng hạng vé
                 </h2>
-                <span className="text-body-xs text-fg-muted">
+                <span className="text-body-sm text-fg-muted">
                   {data.tierSales.length} hạng vé
                 </span>
               </div>
 
               {data.tierSales.length === 0 || data.totalTicketsSold === 0 ? (
                 <p className="text-body-md text-fg-muted">Chưa bán được vé nào cho sự kiện này.</p>
+              ) : null}
+              {data.tierSales.length > 0 ? (
+                <TierFillChart
+                  tiers={data.tierSales.map((t) => ({
+                    id: t.tierId,
+                    name: t.name,
+                    fillRatePercentage: t.fillRatePercentage,
+                    revenue: t.revenue,
+                    sold: t.sold,
+                    quota: t.quota,
+                  }))}
+                />
               ) : null}
               <div className="overflow-x-auto">
                 <table className="w-full text-left text-body-sm border-collapse">
@@ -248,7 +261,7 @@ export function SalesDashboard({
                         </td>
                         <td className="py-md px-sm w-44">
                           <div className="space-y-xs">
-                            <div className="flex justify-between text-body-xs">
+                            <div className="flex justify-between text-body-sm">
                               <span>{tier.fillRatePercentage}%</span>
                             </div>
                             <div
@@ -285,56 +298,62 @@ export function SalesDashboard({
           <div className="space-y-lg" role="region" aria-label="Khu vực báo cáo sau bán">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-md">
               <Card className="p-md space-y-xs">
-                <span className="text-body-xs text-fg-muted font-medium">
+                <span className="text-body-sm text-fg-muted font-medium">
                   Giá trị trung bình mỗi đơn (AOV)
                 </span>
-                <p className="text-heading-lg font-bold text-fg">
+                <p className="text-headline-lg font-bold text-fg">
                   {formatVnd(data.postSaleReport.averageOrderValue)}
                 </p>
                 <span className="text-label-sm text-fg-muted">Doanh thu / Số đơn</span>
               </Card>
 
               <Card className="p-md space-y-xs">
-                <span className="text-body-xs text-fg-muted font-medium">
+                <span className="text-body-sm text-fg-muted font-medium">
                   Tốc độ giao dịch cao điểm
                 </span>
-                <p className="text-heading-lg font-bold text-fg-muted">—</p>
+                <p className="text-headline-lg font-bold text-fg-muted">—</p>
                 <span className="text-label-sm text-fg-muted">Chưa có dữ liệu</span>
               </Card>
 
               <Card className="p-md space-y-xs">
-                <span className="text-body-xs text-fg-muted font-medium">
+                <span className="text-body-sm text-fg-muted font-medium">
                   Tỷ lệ hoàn thành đơn
                 </span>
-                <p className="text-heading-lg font-bold text-fg-muted">—</p>
+                <p className="text-headline-lg font-bold text-fg-muted">—</p>
                 <span className="text-label-sm text-fg-muted">Chưa có dữ liệu</span>
               </Card>
             </div>
 
             {/* Phân bổ phương thức thanh toán */}
             <Card className="p-lg space-y-md">
-              <h3 className="text-heading-sm font-semibold text-fg">
+              <h3 className="text-headline-sm font-semibold text-fg">
                 Cơ cấu doanh thu theo phương thức thanh toán
               </h3>
 
               {data.postSaleReport.paymentBreakdown.length === 0 ? (
                 <p className="text-body-md text-fg-muted">Chưa có đơn thanh toán thành công.</p>
               ) : (
-                <ul className="grid grid-cols-1 md:grid-cols-3 gap-md">
-                  {data.postSaleReport.paymentBreakdown.map((p) => (
-                    <li
-                      key={p.provider}
-                      className="p-md rounded-control bg-surface-elevated border border-border space-y-xs"
-                    >
-                      <span className="font-semibold text-body-sm text-fg">{p.provider}</span>
-                      <p className="text-heading-sm font-bold text-primary">{formatVnd(p.amount)}</p>
-                      <span className="text-body-xs text-fg-muted">
-                        {p.orders.toLocaleString("vi-VN")} đơn ·{" "}
-                        {data.grossRevenue > 0 ? Math.round((p.amount / data.grossRevenue) * 100) : 0}% doanh thu
-                      </span>
-                    </li>
-                  ))}
-                </ul>
+                <div className="space-y-md">
+                  <PaymentDonutChart
+                    breakdown={data.postSaleReport.paymentBreakdown}
+                    totalAmount={data.grossRevenue}
+                  />
+                  <ul className="grid grid-cols-1 md:grid-cols-3 gap-md">
+                    {data.postSaleReport.paymentBreakdown.map((p) => (
+                      <li
+                        key={p.provider}
+                        className="p-md rounded-control bg-surface-subtle border border-border space-y-xs"
+                      >
+                        <span className="font-semibold text-body-sm text-fg">{p.provider}</span>
+                        <p className="text-headline-sm font-bold text-primary">{formatVnd(p.amount)}</p>
+                        <span className="text-body-sm text-fg-muted">
+                          {p.orders.toLocaleString("vi-VN")} đơn ·{" "}
+                          {data.grossRevenue > 0 ? Math.round((p.amount / data.grossRevenue) * 100) : 0}% doanh thu
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               )}
             </Card>
           </div>

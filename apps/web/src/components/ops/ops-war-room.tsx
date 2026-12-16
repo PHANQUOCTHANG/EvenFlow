@@ -9,7 +9,7 @@
  * - Không dùng Date/locale trong lần render đầu: ageMs là null cho tới khi mount (tránh hydration). */
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
 import { SignInRequired } from "@/components/auth/SignInRequired";
 import { Alert } from "@/components/ui/alert";
@@ -96,6 +96,24 @@ function LiveWarRoom({
     eventId,
     initialSnapshot,
   });
+
+  const [history, setHistory] = useState<{
+    admitRate: number[];
+    queueDepth: number[];
+    p99Ms: number[];
+  }>({ admitRate: [], queueDepth: [], p99Ms: [] });
+
+  useEffect(() => {
+    if (!snapshot || snapshot.sources.waitingroom !== "ok") return;
+    setHistory((prev) => ({
+      admitRate: [...prev.admitRate, snapshot.admission.ratePerSec].slice(-30),
+      queueDepth: [...prev.queueDepth, snapshot.admission.queueDepth].slice(-30),
+      p99Ms:
+        snapshot.checkout !== null
+          ? [...prev.p99Ms, snapshot.checkout.p99Ms].slice(-30)
+          : prev.p99Ms,
+    }));
+  }, [snapshot]);
 
   const errorStatus = error ? opsErrorStatus(error) : snapshot ? undefined : initialError?.status;
 
@@ -198,7 +216,7 @@ function LiveWarRoom({
         </h2>
         <OpsFunnelPanel snapshot={snapshot} />
         <div className="grid grid-cols-1 gap-md lg:grid-cols-2">
-          <OpsAdmissionPanel snapshot={snapshot} />
+          <OpsAdmissionPanel snapshot={snapshot} history={history} />
           <OpsAiPanel snapshot={snapshot} />
         </div>
         <OpsInventoryPanel snapshot={snapshot} />

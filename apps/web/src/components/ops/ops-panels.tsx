@@ -5,6 +5,7 @@
 
 import type { ReactNode } from "react";
 
+import { FunnelBarChart, LiveSparkline } from "@/components/charts/svg-charts";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatCount, formatDecimal } from "@/lib/format";
@@ -103,11 +104,31 @@ export function OpsFunnelPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }) {
           </li>
         ))}
       </ol>
+      <FunnelBarChart
+        steps={FUNNEL_STEPS.map((step) => ({
+          label: step.label,
+          value: snapshot.funnel[step.key],
+          unit: step.unit,
+          health: snapshot.sources[step.source],
+        }))}
+      />
     </Card>
   );
 }
 
-export function OpsAdmissionPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }) {
+export interface OpsAdmissionHistory {
+  admitRate: number[];
+  queueDepth: number[];
+  p99Ms: number[];
+}
+
+export function OpsAdmissionPanel({
+  snapshot,
+  history,
+}: {
+  snapshot: OpsWarRoomSnapshot;
+  history?: OpsAdmissionHistory;
+}) {
   const health = snapshot.sources.waitingroom;
   // Nhan "(cũ)" da nam o tieu de khoi; o con chi can biet co du lieu hay khong.
   const metricHealth = health === "stale" ? "ok" : health;
@@ -168,6 +189,22 @@ export function OpsAdmissionPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }
         </ul>
       ) : null}
       <CheckoutHealth snapshot={snapshot} />
+      {available && history ? (
+        <div className="grid grid-cols-1 gap-sm border-t border-border pt-md sm:grid-cols-2">
+          <LiveSparkline
+            title="Nhịp admit thực tế"
+            values={history.admitRate}
+            unit="khách/giây"
+            strokeColor="#5b55e7"
+          />
+          <LiveSparkline
+            title="Độ sâu hàng chờ"
+            values={history.queueDepth}
+            unit="khách"
+            strokeColor="#e6a23c"
+          />
+        </div>
+      ) : null}
     </Card>
   );
 }
@@ -242,9 +279,23 @@ export function OpsInventoryPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }
               ) : null}
               {snapshot.inventory.map((tier) => {
                 const violation = checked ? tierInventoryViolation(tier) : null;
+                const usedCount = Math.max(0, tier.held + tier.paid + tier.issued);
+                const utilPct =
+                  tier.quota > 0 ? Math.min(100, Math.round((usedCount / tier.quota) * 100)) : 0;
                 return (
                   <tr key={tier.tierId} className="border-b border-border last:border-0">
-                    <th scope="row" className="py-xs pr-md font-medium text-fg">{tier.name}</th>
+                    <th scope="row" className="py-xs pr-md font-medium text-fg">
+                      <div>{tier.name}</div>
+                      <div
+                        aria-hidden="true"
+                        className="mt-xxs h-1 w-24 overflow-hidden rounded-full bg-neutral-soft"
+                      >
+                        <div
+                          className={violation ? "h-full bg-danger" : "h-full bg-primary"}
+                          style={{ width: `${utilPct}%` }}
+                        />
+                      </div>
+                    </th>
                     <NumCell value={tier.quota} />
                     <NumCell value={tier.held} />
                     <NumCell value={tier.paid} />
