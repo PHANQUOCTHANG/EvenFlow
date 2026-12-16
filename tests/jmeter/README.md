@@ -45,7 +45,7 @@ so the shadow decisions stay meaningful.
 
 ## Seed
 
-The identities are `00000000-0000-4000-9000-{n}` with n = 1..N, as for k6. The run scripts write `data/users.csv`
+The identities are `00000000-0000-4000-9000-{n}` with n = 1..N, as for k6 (device ids `00000000-0000-4000-a000-{n}`). The run scripts write `data/users.csv`
 (one `n` per line, read by a CSV Data Set that all thread groups share), so every thread is a distinct, seeded buyer.
 Seed **at least** the number of identities the profile uses. Re-seed before every run: `RESET=1` (the default) gives
 back the full quota and removes the previous run's holds and queue.
@@ -116,7 +116,7 @@ docker run --rm --memory 1536m -e HEAP="-Xms512m -Xmx1g" --add-host=host.docker.
 |---|---|---|
 | 0. setUp | checks the target (refuses non-local targets), runs a **JWT self-test** (the Groovy encoder must reproduce the Go-signed `tests/load/lib/fixtures/access-token.json` byte for byte, otherwise the test stops), `GET /healthz`, finds the ticket type | code 200 |
 | 1. Opening spike | `users` threads within `ramp` s: `POST /v1/events/{event}/queue/join` with signals | 200, `queue_token` or `SOLD_OUT`, Duration 300 ms |
-| 2. Waiting room | join, then `GET /queue/status` with `X-Queue-Token` and `If-None-Match: <ETag>`. A JSR223 Timer waits what the server asked for (`poll_after_ms` on 200, `X-Poll-After-Ms` on 304, `Retry-After` on 429). Stops on ADMITTED, EXPIRED or SOLD_OUT, or after `duration` | 200 or 304 (a 429 means the client polled faster than asked and counts as an error), Duration 150 ms |
+| 2. Waiting room | join, then `GET /queue/status` with `X-Queue-Token` and `If-None-Match: <ETag>`. A JSR223 Timer waits what the server asked for (`poll_after_ms` on 200, `X-Poll-After-Ms` on 304, `Retry-After` on 429). Keeps polling after `ADMITTED` (a small queue is admitted within seconds) and stops on EXPIRED or SOLD_OUT, or after `duration`, so the run measures the status endpoint and its `304` path | 200 or 304 (a 429 means the client polled faster than asked and counts as an error), Duration 150 ms |
 | 3. Admitted checkout | join, poll until `ADMITTED`, `POST /holds` (`Idempotency-Key: lt-<run>-<sub>-hold`), replay with the same key, `GET /v1/orders/{id}`, `POST /payments` (sandbox, own key) plus replay, `POST /v1/payments/webhook/sandbox?...status=SUCCESS` (a 429 from the per-IP limit is retried after `Retry-After`, up to 5 times), poll the order until `ISSUED` (20 x 1 s) | hold 200 with `hold_id` (409 sold out is relabelled as expected), replay returns the same `hold_id` / `payment_id`, payment 200, Duration 800 ms, a `3.8 checkout verdict: ISSUED` sample per paid buyer |
 | 4. AI assistant burst | `ai_questions` x `POST /v1/events/{event}/assistant/messages`, then `GET /v1/assistant/messages/{job_id}` once | **never HTTP 429** (the failure message says whether a gateway limit or something upstream answered it). `202 queued` passes. The per-user quota (10 questions per 15 minutes) is **not** a 429: ai-worker answers `200 {"status":"quota_exceeded"}` with FAQ and CSKH, so that row is labelled `4.1 AI ask (quota_exceeded 200 - expected per-user limit)` in the report. `200 unavailable` (assistant OFF) and a `503 /problems/overloaded` shed are separate rows too |
 | 5. tearDown | `holds_ok <= quota`, `idem_mismatch == 0`, `ai_429 == 0` (counters gathered over HTTP) | one sample, failed if an invariant breaks |
@@ -124,7 +124,7 @@ docker run --rm --memory 1536m -e HEAP="-Xms512m -Xmx1g" --add-host=host.docker.
 All calls go through the gateway with `Authorization: Bearer <token>`, except the sandbox webhook, which is public as
 it is for the real provider. Each thread mints its token once with a JSR223 (Groovy) PreProcessor: HMAC-SHA256 over the
 same claims, in the same order, as `tests/load/lib/jwt.js` (`role, typ, ver, did, iss, sub, aud, exp, iat, jti`;
-`did = ltd-{n}`; `iss = eventflow-identity`; `aud = [eventflow-api]`).
+`did = 00000000-0000-4000-a000-{n}`: the gateway forwards it as `X-Device-Id`, which must be a UUID (`libs/go/authx/principal.go`). The k6 suite's `ltd-{n}` device id is rejected with 401 on join, so this plan does not copy it; `iss = eventflow-identity`; `aud = [eventflow-api]`).
 
 ## Reading the report (`report/index.html`)
 
@@ -155,6 +155,12 @@ bash tests/load/seed-load.sh verify      # or: make load-verify
 It fails (exit 1, `OVERSELL`) if `issued + open holds > quota` for any ticket type of the load event. To test the
 oversell protection itself, seed a quota smaller than the number of buyers (for example `QUOTA=3` with the smoke
 profile and `-Jquota=3`). The extra buyers must get `409 sold out` or `SOLD_OUT`, and `verify` must still PASS.
+
+## Recorded run
+
+`results/` and `report/` hold the smoke run of 2026-12-16 (Docker `justb4/jmeter:5.5`, heap 1 GB, compose stack with
+`ANTIBOT_MODE=shadow`, reseeded with `USERS=50`): `results/results.jtl`, `results/run-cli.txt` (console output),
+`results/stats-summary.txt` (per-label n, error %, p95, p99, throughput) and `results/verify.txt` (oversell check).
 
 ## Files
 

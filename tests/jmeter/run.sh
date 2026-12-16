@@ -32,7 +32,8 @@ NEED=$((USERS + WAIT_USERS + CHECKOUT_USERS + AI_USERS))
 rm -rf results report
 mkdir -p results
 
-if [[ "${USE_DOCKER:-0}" != "1" ]] && command -v "${JMETER:-jmeter}" >/dev/null 2>&1; then
+# JMETER may be a plain path (e.g. D:/Tools/apache-jmeter-5.6.3/bin/jmeter.bat), which `command -v` does not resolve.
+if [[ "${USE_DOCKER:-0}" != "1" ]] && { [[ -n "${JMETER:-}" && -f "$JMETER" ]] || command -v "${JMETER:-jmeter}" >/dev/null 2>&1; }; then
   BASE="${BASE:-http://localhost:8080}"
   RUNNER=("${JMETER:-jmeter}")
 elif command -v docker >/dev/null 2>&1; then

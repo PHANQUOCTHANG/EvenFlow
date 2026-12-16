@@ -325,7 +325,7 @@ if (n.isEmpty() || n == '&lt;EOF&gt;' || vars.get('token_n') == n) return
 long idx = Long.parseLong(n)
 String pad = String.format('%012d', idx)
 String sub = '00000000-0000-4000-9000-' + pad
-String did = 'ltd-' + pad
+String did = '00000000-0000-4000-a000-' + pad  // X-Device-Id must be a UUID (authx.PrincipalFromHeaders)
 long now = (long) (System.currentTimeMillis() / 1000L)
 long exp = now + Long.parseLong(vars.get('DURATION')) + Long.parseLong(vars.get('QUEUE_DEADLINE')) + 3600L
 String jti = 'lt-' + idx + '-' + now
@@ -400,7 +400,7 @@ vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe
             <stringProp name="JSONPostProcessor.referenceNames">queue_token;state;poll_after_ms</stringProp>
             <stringProp name="JSONPostProcessor.jsonPathExprs">$.queue_token;$.state;$.poll_after_ms</stringProp>
             <stringProp name="JSONPostProcessor.match_numbers">1;1;1</stringProp>
-            <stringProp name="JSONPostProcessor.defaultValues">;;1000</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues"> ; ;1000</stringProp>
           </JSONPostProcessor>
           <hashTree />
           <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="init polling state" enabled="true">
@@ -410,13 +410,14 @@ vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">// After join: seed the polling state. deadlineVar names the UDV holding the wait budget in seconds.
 String deadlineVar = 'QUEUE_DEADLINE'
-String state = vars.get('state') ?: ''
+String state = (vars.get('state') ?: '').trim()
 long pa = 1000L
 try { pa = Long.parseLong(vars.get('poll_after_ms') ?: '1000') } catch (ignored) {}
 vars.put('poll_ms', String.valueOf(Math.max(pa, 250L)))
 vars.put('etag', '')
 vars.put('poll_deadline', String.valueOf(System.currentTimeMillis() + Long.parseLong(vars.get(deadlineVar)) * 1000L))
-boolean done = prev.getResponseCode() != '200' || !(vars.get('queue_token')) || state in ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+List&lt;String&gt; terminal = deadlineVar == 'DURATION' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = prev.getResponseCode() != '200' || !((vars.get('queue_token') ?: '').trim()) || state in terminal
 vars.put('poll_done', done ? 'true' : 'false')
 </stringProp>
           </JSR223PostProcessor>
@@ -437,7 +438,7 @@ vars.put('poll_done', done ? 'true' : 'false')
             <stringProp name="filename" />
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">// join must give a queue token, or a clean SOLD_OUT (BR-Q6: 200 without token).
-if (prev.getResponseCode() == '200' &amp;&amp; !(vars.get('queue_token')) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
+if (prev.getResponseCode() == '200' &amp;&amp; !((vars.get('queue_token') ?: '').trim()) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
     AssertionResult.setFailure(true)
     AssertionResult.setFailureMessage('join 200 without queue_token and not SOLD_OUT')
 }
@@ -496,7 +497,7 @@ if (n.isEmpty() || n == '&lt;EOF&gt;' || vars.get('token_n') == n) return
 long idx = Long.parseLong(n)
 String pad = String.format('%012d', idx)
 String sub = '00000000-0000-4000-9000-' + pad
-String did = 'ltd-' + pad
+String did = '00000000-0000-4000-a000-' + pad  // X-Device-Id must be a UUID (authx.PrincipalFromHeaders)
 long now = (long) (System.currentTimeMillis() / 1000L)
 long exp = now + Long.parseLong(vars.get('DURATION')) + Long.parseLong(vars.get('QUEUE_DEADLINE')) + 3600L
 String jti = 'lt-' + idx + '-' + now
@@ -571,7 +572,7 @@ vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe
             <stringProp name="JSONPostProcessor.referenceNames">queue_token;state;poll_after_ms</stringProp>
             <stringProp name="JSONPostProcessor.jsonPathExprs">$.queue_token;$.state;$.poll_after_ms</stringProp>
             <stringProp name="JSONPostProcessor.match_numbers">1;1;1</stringProp>
-            <stringProp name="JSONPostProcessor.defaultValues">;;1000</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues"> ; ;1000</stringProp>
           </JSONPostProcessor>
           <hashTree />
           <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="init polling state" enabled="true">
@@ -581,13 +582,14 @@ vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">// After join: seed the polling state. deadlineVar names the UDV holding the wait budget in seconds.
 String deadlineVar = 'DURATION'
-String state = vars.get('state') ?: ''
+String state = (vars.get('state') ?: '').trim()
 long pa = 1000L
 try { pa = Long.parseLong(vars.get('poll_after_ms') ?: '1000') } catch (ignored) {}
 vars.put('poll_ms', String.valueOf(Math.max(pa, 250L)))
 vars.put('etag', '')
 vars.put('poll_deadline', String.valueOf(System.currentTimeMillis() + Long.parseLong(vars.get(deadlineVar)) * 1000L))
-boolean done = prev.getResponseCode() != '200' || !(vars.get('queue_token')) || state in ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+List&lt;String&gt; terminal = deadlineVar == 'DURATION' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = prev.getResponseCode() != '200' || !((vars.get('queue_token') ?: '').trim()) || state in terminal
 vars.put('poll_done', done ? 'true' : 'false')
 </stringProp>
           </JSR223PostProcessor>
@@ -608,7 +610,7 @@ vars.put('poll_done', done ? 'true' : 'false')
             <stringProp name="filename" />
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">// join must give a queue token, or a clean SOLD_OUT (BR-Q6: 200 without token).
-if (prev.getResponseCode() == '200' &amp;&amp; !(vars.get('queue_token')) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
+if (prev.getResponseCode() == '200' &amp;&amp; !((vars.get('queue_token') ?: '').trim()) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
     AssertionResult.setFailure(true)
     AssertionResult.setFailureMessage('join 200 without queue_token and not SOLD_OUT')
 }
@@ -621,7 +623,7 @@ if (vars.get('state') == 'SOLD_OUT') prev.setSampleLabel(prev.getSampleLabel() +
           </DurationAssertion>
           <hashTree />
         </hashTree>
-        <WhileController guiclass="WhileControllerGui" testclass="WhileController" testname="poll until ADMITTED / terminal / deadline" enabled="true">
+        <WhileController guiclass="WhileControllerGui" testclass="WhileController" testname="poll until deadline (keeps polling after ADMITTED)" enabled="true">
           <stringProp name="WhileController.condition">${__groovy(vars.get('poll_done') != 'true',)}</stringProp>
         </WhileController>
         <hashTree>
@@ -677,7 +679,7 @@ return ms + new Random().nextInt(251)
             <hashTree />
             <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="ETag, next delay, terminal state" enabled="true">
               <stringProp name="scriptLanguage">groovy</stringProp>
-              <stringProp name="parameters" />
+              <stringProp name="parameters">until-deadline</stringProp>
               <stringProp name="filename" />
               <stringProp name="cacheKey">true</stringProp>
               <stringProp name="script">// After status: keep ETag for If-None-Match, read next delay, stop on terminal state or deadline.
@@ -701,7 +703,8 @@ try {
     }
 } catch (ignored) {}
 vars.put('poll_ms', String.valueOf(Math.max(ms, 250L)))
-boolean done = (vars.get('state') in ['ADMITTED', 'EXPIRED', 'SOLD_OUT']) ||
+List&lt;String&gt; terminal = Parameters == 'until-deadline' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = (vars.get('state') in terminal) ||
         System.currentTimeMillis() &gt; Long.parseLong(vars.get('poll_deadline'))
 vars.put('poll_done', done ? 'true' : 'false')
 </stringProp>
@@ -769,7 +772,7 @@ if (n.isEmpty() || n == '&lt;EOF&gt;' || vars.get('token_n') == n) return
 long idx = Long.parseLong(n)
 String pad = String.format('%012d', idx)
 String sub = '00000000-0000-4000-9000-' + pad
-String did = 'ltd-' + pad
+String did = '00000000-0000-4000-a000-' + pad  // X-Device-Id must be a UUID (authx.PrincipalFromHeaders)
 long now = (long) (System.currentTimeMillis() / 1000L)
 long exp = now + Long.parseLong(vars.get('DURATION')) + Long.parseLong(vars.get('QUEUE_DEADLINE')) + 3600L
 String jti = 'lt-' + idx + '-' + now
@@ -844,7 +847,7 @@ vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe
             <stringProp name="JSONPostProcessor.referenceNames">queue_token;state;poll_after_ms</stringProp>
             <stringProp name="JSONPostProcessor.jsonPathExprs">$.queue_token;$.state;$.poll_after_ms</stringProp>
             <stringProp name="JSONPostProcessor.match_numbers">1;1;1</stringProp>
-            <stringProp name="JSONPostProcessor.defaultValues">;;1000</stringProp>
+            <stringProp name="JSONPostProcessor.defaultValues"> ; ;1000</stringProp>
           </JSONPostProcessor>
           <hashTree />
           <JSR223PostProcessor guiclass="TestBeanGUI" testclass="JSR223PostProcessor" testname="init polling state" enabled="true">
@@ -854,13 +857,14 @@ vars.put('signals', '{"v":1,"rt":' + (2500 + rnd.nextInt(42501)) + ',"pe":' + pe
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">// After join: seed the polling state. deadlineVar names the UDV holding the wait budget in seconds.
 String deadlineVar = 'QUEUE_DEADLINE'
-String state = vars.get('state') ?: ''
+String state = (vars.get('state') ?: '').trim()
 long pa = 1000L
 try { pa = Long.parseLong(vars.get('poll_after_ms') ?: '1000') } catch (ignored) {}
 vars.put('poll_ms', String.valueOf(Math.max(pa, 250L)))
 vars.put('etag', '')
 vars.put('poll_deadline', String.valueOf(System.currentTimeMillis() + Long.parseLong(vars.get(deadlineVar)) * 1000L))
-boolean done = prev.getResponseCode() != '200' || !(vars.get('queue_token')) || state in ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+List&lt;String&gt; terminal = deadlineVar == 'DURATION' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = prev.getResponseCode() != '200' || !((vars.get('queue_token') ?: '').trim()) || state in terminal
 vars.put('poll_done', done ? 'true' : 'false')
 </stringProp>
           </JSR223PostProcessor>
@@ -881,7 +885,7 @@ vars.put('poll_done', done ? 'true' : 'false')
             <stringProp name="filename" />
             <stringProp name="cacheKey">true</stringProp>
             <stringProp name="script">// join must give a queue token, or a clean SOLD_OUT (BR-Q6: 200 without token).
-if (prev.getResponseCode() == '200' &amp;&amp; !(vars.get('queue_token')) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
+if (prev.getResponseCode() == '200' &amp;&amp; !((vars.get('queue_token') ?: '').trim()) &amp;&amp; vars.get('state') != 'SOLD_OUT') {
     AssertionResult.setFailure(true)
     AssertionResult.setFailureMessage('join 200 without queue_token and not SOLD_OUT')
 }
@@ -974,7 +978,8 @@ try {
     }
 } catch (ignored) {}
 vars.put('poll_ms', String.valueOf(Math.max(ms, 250L)))
-boolean done = (vars.get('state') in ['ADMITTED', 'EXPIRED', 'SOLD_OUT']) ||
+List&lt;String&gt; terminal = Parameters == 'until-deadline' ? ['EXPIRED', 'SOLD_OUT'] : ['ADMITTED', 'EXPIRED', 'SOLD_OUT']
+boolean done = (vars.get('state') in terminal) ||
         System.currentTimeMillis() &gt; Long.parseLong(vars.get('poll_deadline'))
 vars.put('poll_done', done ? 'true' : 'false')
 </stringProp>
@@ -1051,7 +1056,7 @@ vars.put('poll_done', done ? 'true' : 'false')
               <stringProp name="JSONPostProcessor.referenceNames">hold_id;order_id</stringProp>
               <stringProp name="JSONPostProcessor.jsonPathExprs">$.hold_id;$.order_id</stringProp>
               <stringProp name="JSONPostProcessor.match_numbers">1;1</stringProp>
-              <stringProp name="JSONPostProcessor.defaultValues">;</stringProp>
+              <stringProp name="JSONPostProcessor.defaultValues"> ; </stringProp>
             </JSONPostProcessor>
             <hashTree />
             <JSR223Assertion guiclass="TestBeanGUI" testclass="JSR223Assertion" testname="200 + hold_id (counted) or 409 sold out" enabled="true">
@@ -1061,7 +1066,7 @@ vars.put('poll_done', done ? 'true' : 'false')
               <stringProp name="cacheKey">true</stringProp>
               <stringProp name="script">// 200 + hold_id = seat held (counted for the oversell check); 409 = sold out, a correct business answer.
 String code = prev.getResponseCode()
-if (code == '200' &amp;&amp; vars.get('hold_id')) {
+if (code == '200' &amp;&amp; (vars.get('hold_id') ?: '').trim()) {
     props.get('EF_HOLDS_OK').incrementAndGet()
 } else if (code == '409') {
     prev.setSuccessful(true)
@@ -1255,7 +1260,7 @@ vars.put('issue_tries', String.valueOf(Integer.parseInt(vars.get('issue_tries') 
                 <stringProp name="JSONPostProcessor.referenceNames">payment_id;provider_txn_id</stringProp>
                 <stringProp name="JSONPostProcessor.jsonPathExprs">$.payment_id;$.provider_txn_id</stringProp>
                 <stringProp name="JSONPostProcessor.match_numbers">1;1</stringProp>
-                <stringProp name="JSONPostProcessor.defaultValues">;</stringProp>
+                <stringProp name="JSONPostProcessor.defaultValues"> ; </stringProp>
               </JSONPostProcessor>
               <hashTree />
               <ResponseAssertion guiclass="AssertionGui" testclass="ResponseAssertion" testname="code 200" enabled="true">
@@ -1565,7 +1570,7 @@ if (n.isEmpty() || n == '&lt;EOF&gt;' || vars.get('token_n') == n) return
 long idx = Long.parseLong(n)
 String pad = String.format('%012d', idx)
 String sub = '00000000-0000-4000-9000-' + pad
-String did = 'ltd-' + pad
+String did = '00000000-0000-4000-a000-' + pad  // X-Device-Id must be a UUID (authx.PrincipalFromHeaders)
 long now = (long) (System.currentTimeMillis() / 1000L)
 long exp = now + Long.parseLong(vars.get('DURATION')) + Long.parseLong(vars.get('QUEUE_DEADLINE')) + 3600L
 String jti = 'lt-' + idx + '-' + now
