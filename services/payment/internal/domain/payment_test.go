@@ -416,3 +416,17 @@ func TestDomain_RefundStatus_RestoresQuota(t *testing.T) {
 		t.Errorf("ErrAlreadyRefunded should not be nil")
 	}
 }
+
+func TestPayment_CanBeProcessed_OnlyWhenPending(t *testing.T) {
+	for status, want := range map[domain.PaymentStatus]bool{
+		domain.StatusPending:   true,
+		domain.StatusSucceeded: false,
+		domain.StatusFailed:    false,
+		domain.StatusRefunded:  false,
+	} {
+		p := domain.Payment{Status: status}
+		if got := p.CanBeProcessed(); got != want {
+			t.Errorf("status %s: CanBeProcessed = %v, want %v", status, got, want)
+		}
+	}
+}
