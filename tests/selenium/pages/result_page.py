@@ -27,7 +27,9 @@ class ResultPage(BasePage):
         VNPay moi goi). deploy/scripts/demo.sh cung tu POST /v1/payments/webhook/sandbox. Test lam
         dung buoc do voi tham so cong da tra ve tren URL - khong sua trang thai don truc tiep."""
         query = urllib.parse.parse_qs(urllib.parse.urlsplit(self.driver.current_url).query)
-        params = {k: query[k][0] for k in ("provider_txn_id", "order_id", "payment_id", "status") if k in query}
+        # EV-200: cong sandbox tra kem `amount` tren URL redirect; webhook phai chuyen tiep de server doi chieu
+        # so tien voi tong don (thieu amount -> 422). Ban payment cu khong co `amount` thi bo qua khoa nay.
+        params = {k: query[k][0] for k in ("provider_txn_id", "order_id", "payment_id", "status", "amount") if k in query}
         missing = {"provider_txn_id", "order_id", "payment_id"} - params.keys()
         assert not missing, f"redirect cua cong sandbox thieu tham so {missing}: {self.driver.current_url}"
         url = f"{SETTINGS.api_base}/v1/payments/webhook/sandbox?{urllib.parse.urlencode(params)}"
