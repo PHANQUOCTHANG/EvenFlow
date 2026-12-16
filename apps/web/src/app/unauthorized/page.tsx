@@ -1,63 +1,70 @@
 "use client";
 
 import Link from "next/link";
+
+import { AlertCircleIcon } from "@/components/ui/icons";
 import { useAuth } from "@/hooks/use-auth";
 
 // lang="vi" o goc: trang chua dich, tranh bi doc nhu tieng Anh khi <html lang> la en (WCAG 3.1.2).
 export default function UnauthorizedPage() {
   const { user, logout } = useAuth();
 
+  const workspaceShortcut =
+    user?.role === "organizer"
+      ? { href: "/organizer/events", label: "Về không gian Organizer" }
+      : user?.role === "ops" || user?.role === "moderator"
+        ? { href: "/ops/events", label: "Về trung tâm Ops" }
+        : null;
+
   return (
-    <div lang="vi" className="flex min-h-[80vh] flex-col items-center justify-center px-4 text-center">
-      <div className="mx-auto max-w-md rounded-2xl border border-red-500/20 bg-slate-900/60 p-8 shadow-2xl backdrop-blur-xl">
-        <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-full bg-red-500/10 text-red-500 ring-8 ring-red-500/5">
-          <svg
-            className="h-8 w-8"
-            fill="none"
-            viewBox="0 0 24 24"
-            stroke="currentColor"
-            strokeWidth={2}
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"
-            />
-          </svg>
+    <main
+      lang="vi"
+      className="flex min-h-screen flex-col items-center justify-center bg-bg px-md py-xl text-center text-fg"
+    >
+      <div className="mx-auto w-full max-w-md rounded-panel border border-border bg-surface p-xl shadow-float">
+        <div className="mx-auto mb-md flex h-14 w-14 items-center justify-center rounded-full border border-danger/30 bg-danger-soft text-danger">
+          <AlertCircleIcon size={28} />
         </div>
 
-        <h1 className="mb-2 text-2xl font-bold tracking-tight text-white">
+        <h1 className="mb-sm text-headline-lg font-bold tracking-tight text-fg">
           403 - Quyền truy cập bị từ chối
         </h1>
 
-        <p className="mb-6 text-sm text-slate-400">
+        <p className="mb-lg text-body-md leading-relaxed text-fg-muted">
           Tài khoản của bạn{" "}
           {user ? (
-            <span className="font-semibold text-indigo-400">
-              (vai trò: {user.role})
-            </span>
-          ) : (
-            ""
-          )}{" "}
-          không có đủ đặc quyền để truy cập vào tài nguyên hoặc thực hiện hành động này theo quy định phân quyền của EventFlow.
+            <span className="font-semibold text-primary">(vai trò: {user.role})</span>
+          ) : null}{" "}
+          không có đủ đặc quyền để truy cập vào tài nguyên hoặc thực hiện hành động này theo quy
+          định phân quyền của EventFlow.
         </p>
 
-        <div className="flex flex-col gap-3 sm:flex-row sm:justify-center">
+        <div className="flex flex-col gap-sm sm:flex-row sm:flex-wrap sm:justify-center">
           <Link
             href="/events"
-            className="inline-flex items-center justify-center rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-medium text-white shadow-lg shadow-indigo-500/20 transition-all hover:bg-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 focus:ring-offset-slate-900"
+            className="ef-focus-ring inline-flex min-h-11 items-center justify-center rounded-control bg-primary px-lg py-sm text-label-lg text-primary-fg shadow-card transition-colors hover:bg-primary-hover"
           >
             Khám phá sự kiện
           </Link>
 
+          {workspaceShortcut ? (
+            <Link
+              href={workspaceShortcut.href}
+              className="ef-focus-ring inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong bg-surface px-lg py-sm text-label-lg text-fg transition-colors hover:bg-surface-subtle"
+            >
+              {workspaceShortcut.label}
+            </Link>
+          ) : null}
+
           <button
+            type="button"
             onClick={() => void logout()}
-            className="inline-flex items-center justify-center rounded-xl border border-slate-700 bg-slate-800/80 px-5 py-2.5 text-sm font-medium text-slate-300 transition-all hover:bg-slate-700 hover:text-white focus:outline-none focus:ring-2 focus:ring-slate-500"
+            className="ef-focus-ring inline-flex min-h-11 items-center justify-center rounded-control border border-border-strong bg-surface px-lg py-sm text-label-lg text-fg transition-colors hover:bg-surface-subtle"
           >
             Đổi tài khoản khác
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

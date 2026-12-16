@@ -10,11 +10,21 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import UnauthorizedPage from "./page";
 
+const { useAuthMock } = vi.hoisted(() => ({
+  useAuthMock: vi.fn(
+    (): { user: { id: string; role: string } | null; logout: () => Promise<void> } => ({
+      user: null,
+      logout: vi.fn(async () => undefined),
+    }),
+  ),
+}));
+
 vi.mock("@/hooks/use-auth", () => ({
-  useAuth: () => ({ user: null, logout: vi.fn() }),
+  useAuth: () => useAuthMock(),
 }));
 
 beforeEach(() => {
+  useAuthMock.mockReturnValue({ user: null, logout: vi.fn(async () => undefined) });
   document.documentElement.setAttribute("lang", "en");
 });
 
@@ -32,5 +42,34 @@ describe("UnauthorizedPage — lang (EV-188 M1)", () => {
     render(<UnauthorizedPage />);
     const heading = screen.getByRole("heading", { level: 1, name: /403/ });
     expect(heading.closest("[lang]")?.getAttribute("lang")).toBe("vi");
+  });
+
+  it("hien nut quay ve workspace phu hop theo vai tro dang nhap", () => {
+    useAuthMock.mockReturnValue({
+      user: { id: "u-org", role: "organizer" },
+      logout: vi.fn(async () => undefined),
+    });
+
+    render(<UnauthorizedPage />);
+
+    expect(screen.getByRole("link", { name: "Khám phá sự kiện" })).toHaveAttribute("href", "/events");
+    expect(screen.getByRole("link", { name: "Về không gian Organizer" })).toHaveAttribute(
+      "href",
+      "/organizer/events",
+    );
+  });
+
+  it("hien loi tat ve trung tam Ops khi dang nhap voi vai tro ops", () => {
+    useAuthMock.mockReturnValue({
+      user: { id: "u-ops", role: "ops" },
+      logout: vi.fn(async () => undefined),
+    });
+
+    render(<UnauthorizedPage />);
+
+    expect(screen.getByRole("link", { name: "Về trung tâm Ops" })).toHaveAttribute(
+      "href",
+      "/ops/events",
+    );
   });
 });
