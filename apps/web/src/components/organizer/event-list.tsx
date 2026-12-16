@@ -112,7 +112,7 @@ export function EventList({ events, className }: EventListProps) {
                   className={cn(
                     "px-sm py-xs text-label-sm rounded-control transition-colors font-medium",
                     isActive
-                      ? "bg-primary text-fg-inverse shadow-sm"
+                      ? "bg-primary text-primary-fg shadow-sm"
                       : "bg-surface-elevated text-fg-muted hover:text-fg hover:bg-neutral-soft",
                   )}
                 >

@@ -498,7 +498,7 @@ function TelegramOTPVerification({
                 className={`ef-focus-ring h-[48px] w-full rounded-[12px] border bg-white pl-11 pr-4 text-[14px] text-fg placeholder:text-fg-muted/60 transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${errors.identifier ? 'border-red-500 focus:border-red-500' : 'border-border-strong hover:border-indigo-400 focus:border-indigo-500'}`}
               />
             </div>
-            {errors.identifier && <span className="text-red-500 text-[12.5px] font-medium">{errors.identifier.message}</span>}
+            {errors.identifier && <span className="text-danger text-[12.5px] font-medium">{errors.identifier.message}</span>}
             
             {/* Inline warning cho Telegram */}
             {isPhoneNumber && !errors.identifier && (
@@ -540,7 +540,7 @@ function TelegramOTPVerification({
                 {showPassword ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
               </button>
             </div>
-            {errors.password && <span className="text-red-500 text-[12.5px] font-medium">{errors.password.message}</span>}
+            {errors.password && <span className="text-danger text-[12.5px] font-medium">{errors.password.message}</span>}
           </div>
 
           {/* Field 3: Xác nhận mật khẩu */}
@@ -572,7 +572,7 @@ function TelegramOTPVerification({
                 {showConfirm ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
               </button>
             </div>
-            {errors.confirmPassword && <span className="text-red-500 text-[12.5px] font-medium">{errors.confirmPassword.message}</span>}
+            {errors.confirmPassword && <span className="text-danger text-[12.5px] font-medium">{errors.confirmPassword.message}</span>}
           </div>
 
           {/* Checkbox: Điều khoản */}
@@ -595,7 +595,7 @@ function TelegramOTPVerification({
                   Chính sách bảo mật
                 </Link>
               </label>
-              {errors.agreedTerms && <span className="text-red-500 text-[12.5px] font-medium mt-1">{errors.agreedTerms.message}</span>}
+              {errors.agreedTerms && <span className="text-danger text-[12.5px] font-medium mt-1">{errors.agreedTerms.message}</span>}
             </div>
           </div>
 

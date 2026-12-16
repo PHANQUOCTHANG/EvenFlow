@@ -263,6 +263,15 @@
   --spacing-gutter: 1rem;
   --spacing-margin: 1.5rem;
 
+  /* Tailwind v4 tra max-w-* theo --max-width -> --spacing -> --container: thieu cac dong duoi thi
+     max-w-md/max-w-lg roi vao --spacing-md/--spacing-lg (16px/24px) va noi dung bi ep rong ~0.
+     Gia tri = --container-* mac dinh cua Tailwind. */
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+
   --shadow-card: var(--ef-shadow-card);
   --shadow-float: var(--ef-shadow-float);
   --shadow-modal: var(--ef-shadow-modal);
