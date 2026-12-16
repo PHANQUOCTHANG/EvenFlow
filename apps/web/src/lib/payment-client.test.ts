@@ -143,33 +143,6 @@ describe("payment-client (EVF-114, BR-O2, BR-O5, BR-O6)", () => {
         }),
       ).rejects.toMatchObject({ name: "PaymentClientError", type: "NETWORK_ERROR" });
     });
-
-    it("ném lỗi NOT_FOUND kèm detail từ RFC 7807 khi backend trả về HTTP 404", async () => {
-      global.fetch = vi.fn().mockResolvedValue(
-        new Response(JSON.stringify({ status: 404, detail: "Không tìm thấy đơn hàng" }), {
-          status: 404,
-          headers: { "Content-Type": "application/problem+json" },
-        }),
-      );
-
-      await expect(
-        initiatePayment({
-          eventId: "evt-rock-2026",
-          orderId: "ord_missing_1",
-          holdId: "hld_missing_1",
-          amount: 500000,
-          method: "sandbox",
-          buyerName: "Tester",
-          buyerEmail: "test@example.com",
-          buyerPhone: "0911222333",
-        }),
-      ).rejects.toMatchObject({
-        name: "PaymentClientError",
-        type: "NOT_FOUND",
-        status: 404,
-        message: "Không tìm thấy đơn hàng",
-      });
-    });
   });
 
   describe("getOrderDetails & Storage", () => {

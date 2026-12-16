@@ -314,14 +314,6 @@ export async function initiatePayment(
 
   const forbidden = await forbiddenError(response);
   if (forbidden) throw forbidden;
-  if (response.status === 404) {
-    const p = await readProblem(response);
-    throw new PaymentClientError(
-      p.detail || "Không tìm thấy đơn hàng hoặc phiên thanh toán đã hết hạn",
-      "NOT_FOUND",
-      404,
-    );
-  }
   if (response.status === 409) {
     throw new PaymentClientError("Phiên giữ vé đã hết hạn trước khi thanh toán (BR-O2)", "HOLD_EXPIRED", 409);
   }
