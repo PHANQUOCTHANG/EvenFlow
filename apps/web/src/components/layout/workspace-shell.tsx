@@ -1,9 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
+import { ArrowLeftIcon, MenuIcon, OrbitIcon, XIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 
 import { Container } from "./container";
@@ -56,14 +58,16 @@ export function WorkspaceShell({ children, title, items }: WorkspaceShellProps) 
         * Tren desktop grid dat lai vi tri: nav sang cot 1 va keo het 2 hang, topbar va main
         * o cot 2. Thu tu DOM khong doi. */}
       <div className="min-h-screen md:grid md:grid-cols-[264px_1fr] md:grid-rows-[auto_1fr]">
-        <header className="border-b border-border bg-surface md:col-start-2 md:row-start-1">
+        <header className="sticky top-0 z-30 border-b border-border/80 bg-surface/90 backdrop-blur-md md:col-start-2 md:row-start-1">
           <Container variant="workspace" className="flex h-16 items-center justify-between gap-md">
             {/* <p> chu khong phai <h1>: day la ten khu vuc, do layout dat va giong nhau o moi
               * route trong group. <h1> thuoc ve page — neu shell chiem <h1> thi moi trang
               * organizer/ops deu co cung mot heading vo nghia, va page nao tu dat <h1> theo
               * dung pattern cua repo se tao ra <h1> thu hai. */}
-            <p lang="vi" className="text-headline-md text-fg">{title}</p>
-            <div className="flex items-center gap-sm">
+            <p lang="vi" className="truncate text-headline-md text-fg">
+              {title}
+            </p>
+            <div className="flex shrink-0 items-center gap-sm">
               <ThemeToggle />
               <button
                 ref={toggleRef}
@@ -72,9 +76,10 @@ export function WorkspaceShell({ children, title, items }: WorkspaceShellProps) 
                 aria-controls={navId}
                 lang="vi"
                 onClick={() => setOpen((value) => !value)}
-                className="ef-focus-ring h-11 rounded-control border border-border-strong bg-surface px-md text-label-lg text-fg md:hidden"
+                className="ef-focus-ring inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-control border border-border-strong bg-surface px-0 text-label-lg text-fg md:hidden"
               >
-                Mở menu điều hướng
+                {open ? <XIcon size={18} /> : <MenuIcon size={18} />}
+                <span className="sr-only">Mở menu điều hướng</span>
               </button>
             </div>
           </Container>
@@ -94,14 +99,29 @@ export function WorkspaceShell({ children, title, items }: WorkspaceShellProps) 
           // pathname khong chay va menu se nam do che trang. Dong ngay tai day.
           onClick={() => setOpen(false)}
           className={cn(
-            "border-border bg-surface md:col-start-1 md:row-start-1 md:row-span-2 md:border-r",
-            open ? "block border-b md:border-b-0" : "hidden md:block",
+            "border-border bg-surface md:col-start-1 md:row-start-1 md:row-span-2 md:flex md:flex-col md:border-r",
+            open ? "block border-b md:border-b-0" : "hidden md:flex",
           )}
         >
-          <Container className="flex flex-col gap-xs py-sm">
-            {items.map((item) => (
-              <NavLink key={item.href} item={item} active={item.href === current} />
-            ))}
+          <div className="hidden h-16 items-center gap-xs border-b border-border px-lg md:flex">
+            <OrbitIcon size={20} className="text-primary" />
+            <span className="text-headline-md font-semibold text-fg">EventFlow</span>
+          </div>
+          <Container className="flex flex-1 flex-col gap-xs py-sm md:py-md">
+            <div className="flex flex-col gap-xs">
+              {items.map((item) => (
+                <NavLink key={item.href} item={item} active={item.href === current} />
+              ))}
+            </div>
+            <div className="mt-auto border-t border-border pt-md">
+              <Link
+                href="/events"
+                className="ef-focus-ring inline-flex min-h-11 w-full items-center gap-xs rounded-control px-md py-sm text-label-md text-fg-muted transition-colors hover:bg-surface-subtle hover:text-fg"
+              >
+                <ArrowLeftIcon size={15} />
+                <span>Trang công khai</span>
+              </Link>
+            </div>
           </Container>
         </nav>
 

@@ -18,13 +18,13 @@ export function ThemeToggle({ className }: { className?: string }) {
       aria-label={t("theme.toggle")}
       aria-pressed={isDark}
       className={cn(
-        "ef-focus-ring inline-flex h-11 items-center gap-sm rounded-control border border-border-strong",
-        "bg-surface px-md text-label-lg text-fg transition-colors hover:bg-surface-subtle",
+        "ef-focus-ring inline-flex h-11 shrink-0 items-center gap-xs whitespace-nowrap rounded-control border border-border-strong",
+        "bg-surface px-sm text-label-md text-fg transition-colors hover:bg-surface-subtle md:h-9 lg:gap-sm lg:px-md lg:text-label-lg",
         className,
       )}
     >
       {isDark ? <MoonIcon size={16} /> : <SunIcon size={16} />}
-      <span>{isDark ? t("theme.dark") : t("theme.light")}</span>
+      <span className="sr-only lg:not-sr-only">{isDark ? t("theme.dark") : t("theme.light")}</span>
     </button>
   );
 }
