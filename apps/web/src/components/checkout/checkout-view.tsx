@@ -300,7 +300,7 @@ export function CheckoutView({
         </section>
 
         {/* Cot phai: Tom tat don hang + Dong ho giu ghe 10:00 (OrderSummary) */}
-        <aside className="lg:col-span-1">
+        <aside className="lg:sticky lg:top-20 lg:col-span-1 lg:self-start">
           <OrderSummary
             items={orderItems}
             holdState={holdState}

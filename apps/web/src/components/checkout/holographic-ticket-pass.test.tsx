@@ -1,5 +1,5 @@
-import { fireEvent, render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
 
 import { HolographicTicketPass } from "./holographic-ticket-pass";
 
@@ -56,5 +56,38 @@ describe("HolographicTicketPass", () => {
     );
 
     expect(screen.getByText("Vé mẫu · Di chuột để nghiêng 3D")).toBeInTheDocument();
+  });
+
+  it("lat mat sau 3D de xem huong dan check-in va sao chep duoc ma ve", async () => {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.assign(navigator, { clipboard: { writeText } });
+
+    const { container } = render(
+      <HolographicTicketPass
+        code="EF-9988"
+        tierName="VIP"
+        eventTitle="Concert Đêm"
+        venue="Mỹ Đình"
+        qrPayload="QR.9988"
+        qrLabel="Mã QR vé EF-9988"
+        qrHint="Quét tại cổng"
+      />,
+    );
+
+    const card = container.querySelector("article") as HTMLElement;
+    expect(card).toHaveAttribute("data-flipped", "false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Sao chép mã vé" }));
+    await waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith("EF-9988");
+    });
+
+    fireEvent.click(screen.getByRole("button", { name: "Mặt sau vé" }));
+    expect(card).toHaveAttribute("data-flipped", "true");
+    expect(screen.getByText(/Hướng dẫn vào cổng sự kiện/i)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Xem mã QR" }));
+    expect(card).toHaveAttribute("data-flipped", "false");
+    expect(screen.getByRole("img", { name: "Mã QR vé EF-9988" })).toBeInTheDocument();
   });
 });

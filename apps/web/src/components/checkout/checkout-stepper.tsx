@@ -32,7 +32,7 @@ export function CheckoutStepper({ currentStep, className }: CheckoutStepperProps
               data-step={step.id}
               aria-current={isCurrent ? "step" : undefined}
               className={cn(
-                "flex items-center justify-center gap-xs rounded-control border px-xs py-xs text-center transition-colors sm:px-sm",
+                "flex flex-col items-center justify-center gap-xxs rounded-control border px-xs py-xs text-center transition-colors sm:flex-row sm:gap-xs sm:px-sm",
                 isCurrent
                   ? "border-primary bg-info-soft text-primary"
                   : isDone
@@ -53,7 +53,7 @@ export function CheckoutStepper({ currentStep, className }: CheckoutStepperProps
               >
                 {isDone ? <CheckIcon size={12} /> : idx + 1}
               </span>
-              <span className="truncate text-label-sm sm:text-label-md">{step.label}</span>
+              <span className="text-label-sm leading-tight sm:truncate sm:text-label-md">{step.label}</span>
             </li>
           );
         })}

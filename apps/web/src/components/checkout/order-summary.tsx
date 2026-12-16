@@ -121,8 +121,8 @@ export function OrderSummary({
       aria-label="Tóm tắt đơn hàng"
       data-hold-state={holdState}
       className={cn(
-        "flex flex-col gap-md rounded-card border border-border bg-surface p-md shadow-float",
-        "md:sticky md:top-md",
+        "flex flex-col gap-md rounded-card border border-border bg-surface/95 p-md shadow-float backdrop-blur-md",
+        "sticky bottom-2 z-20 md:sticky md:top-20 md:bottom-auto",
         className,
       )}
     >
@@ -146,15 +146,22 @@ export function OrderSummary({
 
       {/* Mobile: thu gon duoc. Nut chinh nam NGOAI vung thu gon nen khong bao gio bi an
         * (handoff muc 11.6: "without hiding the primary action"). */}
-      <button
-        type="button"
-        aria-expanded={expanded}
-        aria-controls={detailsId}
-        onClick={() => setExpanded((value) => !value)}
-        className="ef-focus-ring rounded-control text-left text-label-lg text-primary md:hidden"
-      >
-        Chi tiết đơn hàng
-      </button>
+      <div className="flex items-center justify-between gap-sm md:hidden">
+        <button
+          type="button"
+          aria-expanded={expanded}
+          aria-controls={detailsId}
+          onClick={() => setExpanded((value) => !value)}
+          className="ef-focus-ring rounded-control text-left text-label-lg text-primary"
+        >
+          Chi tiết đơn hàng
+        </button>
+        {items.length > 0 && !mixedCurrency ? (
+          <span className="tabular-nums text-label-lg font-bold text-fg">
+            {formatMoney(total, currency)}
+          </span>
+        ) : null}
+      </div>
 
       <div id={detailsId} className={cn("flex-col gap-sm", expanded ? "flex" : "hidden md:flex")}>
         {items.length === 0 ? (
