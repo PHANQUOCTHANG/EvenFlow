@@ -821,38 +821,59 @@ def write_perf_summary(wb, stats):
 
 
 # ---------------------------------------------------------------- coverage
-COV = RAW / "coverage"
+COV = RAW / "coverage-final"
 COV_TARGET = 90.0
 
 
+def _pkg_totals(path):
+    """(covered, total, covered excl. cmd/ + test helpers, total excl.) from a pkgcov.py breakdown."""
+    a = b = ac = bc = 0
+    for line in path.read_text(encoding="utf-8").splitlines():
+        m = re.match(r"(\S+)\s+(\d+)/\s*(\d+)\s+[0-9.]+%", line)
+        if not m or m.group(1) == "TOTAL":
+            continue
+        pkg, cov, tot = m.group(1), int(m.group(2)), int(m.group(3))
+        a, b = a + cov, b + tot
+        if "/cmd/" not in "/" + pkg + "/" and "/test/" not in "/" + pkg + "/" and not pkg.endswith("testx"):
+            ac, bc = ac + cov, bc + tot
+    return a, b, ac, bc
+
+
 def coverage_rows():
-    """(module, layer, pct or None, source file) from the raw coverage outputs; missing file = None."""
+    """(module, layer, pct or None, source file) from tests/report/raw/coverage-final (develop e4375dd)."""
     rows = []
     web = RAW / "unit-web-coverage-summary.json"
     if web.exists():
         tot = json.loads(web.read_text(encoding="utf-8"))["total"]
-        for key, layer in (("lines", "Toàn bộ — dòng"), ("functions", "Toàn bộ — hàm"), ("branches", "Toàn bộ — nhánh")):
+        for key, layer in (("lines", "Unit — dòng"), ("functions", "Unit — hàm"), ("branches", "Unit — nhánh")):
             rows.append(("apps/web (Vitest)", layer, float(tot[key]["pct"]), "tests/report/raw/unit-web-coverage-summary.json"))
-    domain = {}
-    da = COV / "domain-app.txt"
-    if da.exists():
-        for m in re.finditer(r"\[(\w+)\] coverage domain/app: ([0-9.]+)%", da.read_text(encoding="utf-8")):
-            domain[m.group(1)] = float(m.group(2))
+    summary = (COV / "SUMMARY.txt").read_text(encoding="utf-8") if (COV / "SUMMARY.txt").exists() else ""
+    domain = {m.group(1): float(m.group(2)) for m in re.finditer(r"\[(\w+)\] coverage domain/app: ([0-9.]+)%", summary)}
+    unit = {}
+    cur = None
+    for line in summary.splitlines():
+        m = re.match(r"(\S+) exit=", line)
+        if m:
+            cur = m.group(1)
+        m = re.search(r"unit exit=\d+ total=([0-9.]+)%", line)
+        if m and cur:
+            unit[cur] = float(m.group(1))
     for mod_dir, short, _ in GO_MODULES:
-        fn = COV / f"{short}.func.txt"
-        pct = None
-        if fn.exists():
-            m = re.search(r"total:\s+\(statements\)\s+([0-9.]+)%", fn.read_text(encoding="utf-8"))
-            pct = float(m.group(1)) if m else None
-        rows.append((mod_dir, "Toàn bộ — câu lệnh", pct, f"tests/report/raw/coverage/{short}.func.txt"))
-        if short in domain:
-            rows.append((mod_dir, "internal/domain + internal/app", domain[short],
-                         "tests/report/raw/coverage/domain-app.txt"))
+        key = "libs-go" if short in ("libs-go", "libs_go", "libsgo") or mod_dir.endswith("libs/go") else short
+        src = f"tests/report/raw/coverage-final/{key}.packages.txt"
+        rows.append((mod_dir, "Unit — toàn mô-đun", unit.get(key), "tests/report/raw/coverage-final/SUMMARY.txt"))
+        if key in domain:
+            rows.append((mod_dir, "Unit — internal/domain + internal/app", domain[key], "tests/report/raw/coverage-final/SUMMARY.txt"))
+        pk = COV / f"{key}.packages.txt"
+        if pk.exists():
+            a, b, ac, bc = _pkg_totals(pk)
+            rows.append((mod_dir, "Unit + integration — toàn mô-đun", 100 * a / b, src))
+            rows.append((mod_dir, "Unit + integration — mã sản phẩm (trừ cmd/, mã hỗ trợ test)", 100 * ac / bc, src))
     xml = COV / "ai-worker-coverage.xml"
     if xml.exists():
         root = ET.parse(xml).getroot()
-        src = "tests/report/raw/coverage/ai-worker-coverage.xml"
-        rows.append(("services/ai-worker (pytest-cov)", "Toàn bộ — dòng", round(float(root.get("line-rate")) * 100, 2), src))
+        src = "tests/report/raw/coverage-final/ai-worker-coverage.xml"
+        rows.append(("services/ai-worker (pytest-cov)", "Unit — toàn bộ dòng", round(float(root.get("line-rate")) * 100, 2), src))
         for pkg in root.iter("package"):
             if pkg.get("name") == "domain":
                 rows.append(("services/ai-worker (pytest-cov)", "app/domain", round(float(pkg.get("line-rate")) * 100, 2), src))
@@ -861,7 +882,7 @@ def coverage_rows():
 
 def write_coverage(wb):
     ws = wb.create_sheet("COVERAGE")
-    ws["A1"].value = "CODE COVERAGE — KIỂM THỬ ĐƠN VỊ (mục tiêu 90%)"
+    ws["A1"].value = "CODE COVERAGE — UNIT VÀ UNIT + INTEGRATION (mục tiêu 90%)"
     ws["A1"].font = F_REPORT_TITLE
     heads = ["Module", "Layer", "Coverage %", "Target", "Kết quả", "Source file"]
     for i, h in enumerate(heads):
@@ -887,9 +908,10 @@ def write_coverage(wb):
         ws.cell(row=r, column=5).fill = PASS_FILL if ok else (BLOCK_FILL if pct is None else FAIL_FILL)
     note = len(rows) + 5
     ws.cell(row=note, column=1, value=(
-        "Go: go test -p 1 -covermode=atomic ./... (GOMAXPROCS=2); domain+app: .github/scripts/check-domain-coverage.sh. "
-        "Ca đơn vị lỗi đã biết (DEF-UT-002 redisx, DEF-UT-003 ai-worker) vẫn lỗi; độ bao phủ lấy từ cùng lượt chạy. "
-        "Chi tiết: tests/report/raw/coverage/SUMMARY.md")).font = F_N
+        "Đo trên develop e4375dd (17/12/2026), GOMAXPROCS=2, -p 1. Unit: go test -covermode=atomic ./...; domain+app: "
+        ".github/scripts/check-domain-coverage.sh. Unit + integration: go test -tags=integration -coverpkg=./... (testcontainers), "
+        "khối lệnh gộp trùng giữa các binary test (pkgcov.py); ticketing bỏ qua TestNoOversell (chạy trên CI Linux). "
+        "Mã sản phẩm = trừ cmd/ (hàm main ghép nối) và mã hỗ trợ test (libs/go/testx, ticketing/test). Chi tiết: tests/report/raw/coverage-final/")).font = F_N
 
 
 # ---------------------------------------------------------------- main
