@@ -1,0 +1,7 @@
+ok  	github.com/eventflow/eventflow/services/event/internal/adapter/http	0.462s	coverage: 95.8% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/adapter/media	1.539s	coverage: 93.8% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/app	0.691s	coverage: 99.7% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/domain	0.705s	coverage: 99.4% of statements
+?   	github.com/eventflow/eventflow/services/event/internal/port	[no test files]
+ok  	github.com/eventflow/eventflow/services/event/internal/prewarm	1.374s	coverage: 92.9% of statements
+ok  	github.com/eventflow/eventflow/services/event/internal/worker	0.209s	coverage: 29.6% of statements

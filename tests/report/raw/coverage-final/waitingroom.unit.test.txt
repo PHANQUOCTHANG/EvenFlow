@@ -1,0 +1,8 @@
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/antibot	1.523s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/http	5.006s	coverage: 93.5% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/metrics	1.990s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/postgres	0.146s	coverage: 78.1% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/adapter/signal	0.845s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/app	1.194s	coverage: 99.0% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/config	0.787s	coverage: 98.9% of statements
+ok  	github.com/eventflow/eventflow/services/waitingroom/internal/domain	0.767s	coverage: 96.6% of statements

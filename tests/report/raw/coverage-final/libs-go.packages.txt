@@ -1,0 +1,12 @@
+go/testx                                              90/  141  63.8%
+go/httpx                                             355/  367  96.7%
+go/pii                                                91/   97  93.8%
+go/otelx                                             136/  140  97.1%
+go/authx                                             163/  166  98.2%
+go/mq                                                267/  270  98.9%
+go/idem                                              160/  161  99.4%
+go/loadsignal                                         95/   96  99.0%
+go/redisx                                             28/   29  96.6%
+go/activeevents                                       22/   22 100.0%
+go/leader                                             74/   74 100.0%
+TOTAL 1481/1563 94.8%

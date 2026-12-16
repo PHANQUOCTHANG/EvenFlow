@@ -1,0 +1,25 @@
+libs-go exit=0 fails=0 passes=0
+  unit exit=0 total=90.9%
+gateway exit=0 fails=0 passes=0
+  unit exit=0 total=91.0%
+identity exit=0 fails=0 passes=0
+  unit exit=0 total=63.5%
+event exit=0 fails=0 passes=0
+  unit exit=0 total=64.3%
+waitingroom exit=0 fails=0 passes=0
+  unit exit=0 total=62.8%
+ticketing exit=0 fails=0 passes=0
+  unit exit=0 total=46.7%
+payment exit=0 fails=0 passes=0
+  unit exit=0 total=66.3%
+notification exit=0 fails=0 passes=0
+  unit exit=0 total=74.3%
+antibot exit=0 fails=0 passes=0
+  unit exit=0 total=65.7%
+[identity] coverage domain/app: 90.6% (nguong 0%)
+[event] coverage domain/app: 99.5% (nguong 0%)
+[waitingroom] coverage domain/app: 98.7% (nguong 0%)
+[ticketing] coverage domain/app: 99.2% (nguong 0%)
+[payment] coverage domain/app: 99.8% (nguong 0%)
+[notification] coverage domain/app: 97.1% (nguong 0%)
+[antibot] coverage domain/app: 100.0% (nguong 0%)

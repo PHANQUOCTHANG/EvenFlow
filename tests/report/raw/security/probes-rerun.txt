@@ -1,0 +1,66 @@
+# Security probes re-run against rebuilt compose stack, develop e4375dd (2026-12-16T18:37:13Z)
+
+## SEC-01 SQL injection in login identifier
+$ curl -s -w '\nHTTP %{http_code}' -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' -d '{"identifier":"admin@x.local'\'' OR 1=1--","password":"x","device_fingerprint":"sec-probe-0001"}'
+{"type":"about:blank","title":"Unauthorized","status":401,"detail":"Email/Số điện thoại hoặc mật khẩu không chính xác"}
+
+HTTP 401
+
+## SEC-02 SQL injection in event slug path
+$ curl -s -w '\nHTTP %{http_code}' "http://localhost:8080/api/v1/events/slug/x'%20OR%20'1'='1"
+{"detail":"event not found","status":404,"title":"Not Found","type":"about:blank"}
+
+HTTP 404
+
+## SEC-03 Forged JWT with alg=none and role=ops
+$ curl -s -w '\nHTTP %{http_code}' http://localhost:8080/v1/ops/ai/mode -H 'Authorization: Bearer eyJhbGciOiJub25lIiwidHlwIjoiSldUIn0.eyJzdWIiOiIwMDAwMDAwMC0wMDAwLTQwMDAtODAwMC0wMDAwMDAwMDAwMDEiLCJyb2xlIjoib3BzIiwiZXhwIjo5OTk5OTk5OTk5fQ.'
+{"detail":"can dang nhap","status":401,"title":"Unauthorized","type":"/problems/unauthorized"}
+
+HTTP 401
+
+## SEC-04 Spoofed X-Identity-Id / X-Role headers without JWT
+$ curl -s -w '\nHTTP %{http_code}' http://localhost:8080/v1/ops/ai/mode -H 'X-Identity-Id: 00000000-0000-4000-8000-000000000001' -H 'X-Role: ops'
+{"detail":"can dang nhap","status":401,"title":"Unauthorized","type":"/problems/unauthorized"}
+
+HTTP 401
+
+## SEC-05 Path traversal (follow redirect)
+$ curl -s -L -w '\nHTTP %{http_code}' --path-as-is http://localhost:8080/api/v1/events/../../etc/passwd
+{"detail":"khong tim thay duong dan","status":404,"title":"Not Found","type":"/problems/not-found"}
+
+HTTP 404
+
+## SEC-06 Oversized request body (2 MB) on login
+$ curl -s -w '\nHTTP %{http_code}' -X POST http://localhost:8080/api/v1/auth/login -H 'Content-Type: application/json' --data-binary @/tmp/tmp.KZQkoCo3qK | tail -c 300
+{"detail":"noi dung request qua lon","status":413,"title":"Request Entity Too Large","type":"/problems/payload-too-large"}
+
+HTTP 413
+
+## SEC-07 Security headers on gateway :8080
+$ curl -s -D - -o /dev/null http://localhost:8080/api/v1/events/public | grep -iE 'x-content-type|referrer-policy|content-security|x-frame'
+Referrer-Policy: no-referrer
+X-Content-Type-Options: nosniff
+
+
+## SEC-07b Security headers on web app :3000 (/, /checkout, /waiting)
+$ for p in / /checkout/11111111-1111-4111-8111-111111111111 /waiting/11111111-1111-4111-8111-111111111111; do echo "[$p]"; curl -s -D - -o /dev/null http://localhost:3000$p | grep -iE 'x-content-type|referrer-policy|content-security|x-frame|permissions-policy'; done
+[/]
+X-Frame-Options: DENY
+Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(self), microphone=(), geolocation=()
+[/checkout/11111111-1111-4111-8111-111111111111]
+X-Frame-Options: DENY
+Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(self), microphone=(), geolocation=()
+[/waiting/11111111-1111-4111-8111-111111111111]
+X-Frame-Options: DENY
+Content-Security-Policy: frame-ancestors 'none'; base-uri 'self'; object-src 'none'
+X-Content-Type-Options: nosniff
+Referrer-Policy: strict-origin-when-cross-origin
+Permissions-Policy: camera=(self), microphone=(), geolocation=()
+
+

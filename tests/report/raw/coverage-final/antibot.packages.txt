@@ -1,0 +1,10 @@
+antibot/cmd/server                                     0/   54   0.0%
+antibot/internal/adapter/http                         44/   47  93.6%
+antibot/internal/adapter/postgres                     24/   26  92.3%
+antibot/internal/adapter/metrics                      24/   24 100.0%
+antibot/internal/adapter/redis                        79/   79 100.0%
+antibot/internal/adapter/turnstile                    31/   31 100.0%
+antibot/internal/app                                  63/   63 100.0%
+antibot/internal/config                               28/   28 100.0%
+antibot/internal/domain                              120/  120 100.0%
+TOTAL 413/472 87.5%

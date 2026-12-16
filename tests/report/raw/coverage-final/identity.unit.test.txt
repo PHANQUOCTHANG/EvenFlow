@@ -1,0 +1,6 @@
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/http	0.247s	coverage: 84.6% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/smtp	1.179s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/telegram	1.326s	coverage: 98.3% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/app	0.291s	coverage: 89.0% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/config	0.768s	coverage: 97.7% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/domain	0.820s	coverage: 97.3% of statements
