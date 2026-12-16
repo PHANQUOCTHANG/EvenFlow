@@ -181,15 +181,16 @@ export function OrbitalPlayground({ admissionExpiresAt }: { admissionExpiresAt?:
           </Button>
         </div>
 
-        <div className="flex items-center gap-xs">
+        <div className="flex flex-wrap items-center gap-xs">
           {!reducedMotion ? (
             <Button
               size="sm"
               variant="tertiary"
               onClick={toggleVisualMode}
               aria-pressed={effectiveVisualMode === "3d"}
+              className="whitespace-nowrap"
             >
-              {effectiveVisualMode === "3d" ? <OrbitIcon size={15} /> : <LayersIcon size={15} />}
+              {effectiveVisualMode === "3d" ? <OrbitIcon size={15} className="shrink-0" /> : <LayersIcon size={15} className="shrink-0" />}
               <span>{effectiveVisualMode === "3d" ? "3D Bật" : "Tiết kiệm pin"}</span>
             </Button>
           ) : null}
@@ -199,8 +200,9 @@ export function OrbitalPlayground({ admissionExpiresAt }: { admissionExpiresAt?:
             variant="tertiary"
             onClick={toggleSound}
             aria-pressed={soundEnabled}
+            className="whitespace-nowrap"
           >
-            {soundEnabled ? <Volume2Icon size={15} /> : <VolumeXIcon size={15} />}
+            {soundEnabled ? <Volume2Icon size={15} className="shrink-0" /> : <VolumeXIcon size={15} className="shrink-0" />}
             <span>{soundEnabled ? "Chuông: Bật" : "Chuông: Tắt"}</span>
           </Button>
         </div>

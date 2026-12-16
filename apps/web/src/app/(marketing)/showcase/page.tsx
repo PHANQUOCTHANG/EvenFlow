@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { DomainGallery } from "@/components/showcase/domain-gallery";
+import { OrbitalStudioTabs } from "@/components/showcase/orbital-studio-tabs";
 import { PrimitiveGallery } from "@/components/showcase/primitive-gallery";
 import { TokenGallery } from "@/components/showcase/token-gallery";
 import { Alert } from "@/components/ui";
@@ -28,6 +29,8 @@ export default function ShowcasePage() {
         dữ liệu minh hoạ. Đây không phải một sự kiện đang mở bán, và không có yêu cầu nào được gửi
         tới máy chủ từ trang này.
       </Alert>
+
+      <OrbitalStudioTabs />
 
       <TokenGallery />
       <PrimitiveGallery />

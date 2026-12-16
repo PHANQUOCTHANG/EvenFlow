@@ -8,8 +8,21 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { requestRegistrationOTP, verifyRegistrationOTP, loginWithGoogle, REGISTERED_LOGIN_FAILED } from "@/lib/api/auth";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
-import { Alert, Button, useToast } from "@/components/ui";
+import { Button, useToast } from "@/components/ui";
 import OTPVerification from "./OTPVerification";
+import { PasswordStrengthBar } from "./password-strength-bar";
+
+function parseAuthError(err: unknown): { code?: string; detail?: string; message?: string } {
+  if (err && typeof err === "object") {
+    const record = err as { code?: unknown; detail?: unknown; message?: unknown };
+    return {
+      code: typeof record.code === "string" ? record.code : undefined,
+      detail: typeof record.detail === "string" ? record.detail : undefined,
+      message: typeof record.message === "string" ? record.message : undefined,
+    };
+  }
+  return {};
+}
 
 // --- Validation Schema ---
 const registerSchema = z.object({
@@ -198,11 +211,12 @@ function TelegramOTPVerification({
     setLoading(true);
     try {
       await onVerify(otpValue);
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const info = parseAuthError(err);
       toast({
         variant: "error",
         title: "Lỗi xác thực",
-        description: err.message || "Xác thực thất bại"
+        description: info.message || "Xác thực thất bại"
       });
       setOtp(Array(6).fill(""));
       inputRefs.current[0]?.focus();
@@ -230,9 +244,12 @@ function TelegramOTPVerification({
         <div className="flex flex-col items-center gap-3 my-2">
           {/* QR Code */}
           <div className="p-3 bg-white border border-border-subtle rounded-xl shadow-sm">
-            <img 
-              src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/EventFlowAuth_bot" 
-              alt="Telegram Bot QR Code" 
+            <Image
+              src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/EventFlowAuth_bot"
+              alt="Telegram Bot QR Code"
+              width={120}
+              height={120}
+              unoptimized
               className="w-[120px] h-[120px]"
             />
           </div>
@@ -349,11 +366,12 @@ function TelegramOTPVerification({
           : `Mã xác thực đã được gửi tới ${data.identifier}`,
       });
       setStep(isPhoneNumber ? "TELEGRAM_OTP" : "OTP");
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const info = parseAuthError(err);
       toast({
         variant: "error",
         title: "Lỗi đăng ký",
-        description: err?.detail || "Hệ thống đang bận. Vui lòng thử lại sau.",
+        description: info.detail || "Hệ thống đang bận. Vui lòng thử lại sau.",
       });
     }
   };
@@ -364,8 +382,9 @@ function TelegramOTPVerification({
       // Gọi API kiểm tra OTP thật
       await verifyRegistrationOTP(currentIdentifier, registeredPassword, otp);
       setStep("SUCCESS");
-    } catch (err: any) {
-      if (err?.code === REGISTERED_LOGIN_FAILED) {
+    } catch (err: unknown) {
+      const info = parseAuthError(err);
+      if (info.code === REGISTERED_LOGIN_FAILED) {
         // Tai khoan da tao nhung dang nhap tu dong that bai: dua nguoi dung sang trang dang nhap (F-6).
         setLoginPending(true);
         toast({
@@ -376,7 +395,7 @@ function TelegramOTPVerification({
         setStep("SUCCESS");
         return;
       }
-      throw new Error(err?.detail || "OTP không hợp lệ");
+      throw new Error(info.detail || "OTP không hợp lệ");
     }
   };
 
@@ -388,11 +407,12 @@ function TelegramOTPVerification({
         title: "Gửi lại thành công",
         description: `Mã OTP mới đã được gửi tới ${currentIdentifier}`,
       });
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const info = parseAuthError(err);
       toast({
         variant: "error",
         title: "Không thể gửi lại",
-        description: err?.detail || "Quá nhiều yêu cầu. Hãy đợi thêm 5 phút.",
+        description: info.detail || "Quá nhiều yêu cầu. Hãy đợi thêm 5 phút.",
       });
     }
   };
@@ -463,7 +483,7 @@ function TelegramOTPVerification({
         {/* Subtle top highlight */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500 opacity-20" />
 
-        <div className="flex items-center justify-between mb-2 w-full">
+        <div className="flex items-center justify-between gap-sm mb-2 w-full">
           <Image 
             src="/logo.png" 
             alt="EventFlow Logo" 
@@ -473,7 +493,7 @@ function TelegramOTPVerification({
             priority
           />
           <h1 className="text-xl sm:text-2xl font-extrabold text-fg tracking-tight text-center whitespace-nowrap px-2">Đăng ký mới</h1>
-          <div className="w-[100px]" />
+          <div className="hidden sm:block sm:w-[100px]" />
         </div>
 
         <form onSubmit={handleSubmit(onSubmitRegister)} className="flex flex-col gap-4">
@@ -541,6 +561,7 @@ function TelegramOTPVerification({
               </button>
             </div>
             {errors.password && <span className="text-red-500 text-[12.5px] font-medium">{errors.password.message}</span>}
+            <PasswordStrengthBar password={watch("password") ?? ""} className="mt-1" />
           </div>
 
           {/* Field 3: Xác nhận mật khẩu */}
@@ -641,11 +662,12 @@ function TelegramOTPVerification({
                     setTimeout(() => {
                       window.location.href = "/events";
                     }, 1000);
-                  } catch (err: any) {
+                  } catch (err: unknown) {
+                    const info = parseAuthError(err);
                     toast({
                       variant: "error",
                       title: "Lỗi đăng nhập",
-                      description: err?.detail || 'Không thể đăng nhập bằng Google.',
+                      description: info.detail || "Không thể đăng nhập bằng Google.",
                     });
                   }
                 }
