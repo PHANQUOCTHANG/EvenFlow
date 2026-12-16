@@ -11,16 +11,18 @@ OUT = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).parent
 plt.rcParams.update({"font.family": "Times New Roman", "font.size": 12})
 
 # 1. Pass/fail per test level (tests/report/raw: unit, integration, playwright; newman; selenium; jmeter; oversell CI)
-levels = [("Unit web\n(Vitest)", 2769, 2), ("Unit Go", 1477, 1), ("Unit AI\n(pytest)", 322, 3),
-          ("Integration\nGo", 144, 1), ("Integration\nAI", 22, 1), ("API\n(Postman)", 148, 0),
-          ("UI Selenium", 20, 1), ("UI Playwright", 63, 6), ("Hiệu năng\nJMeter", 19, 0)]
+# Re-run on develop e4375dd, 2026-12-17 (tests/report/raw/RERUN-2026-12-17.md). The single Go integration
+# failure is TestNoOversell on Docker Desktop for Windows (i/o timeout); it passes in CI on Linux.
+levels = [("Unit web\n(Vitest)", 2776, 0), ("Unit Go", 2187, 0), ("Unit AI\n(pytest)", 355, 0),
+          ("Integration\nGo", 280, 1), ("Integration\nAI", 23, 0), ("API\n(Postman)", 148, 0),
+          ("UI Selenium", 21, 0), ("UI Playwright", 69, 0), ("Hiệu năng\nJMeter", 19, 0)]
 fig, ax = plt.subplots(figsize=(11, 5))
 names = [l[0] for l in levels]
 rate = [100 * p / (p + f) for _, p, f in levels]
 bars = ax.bar(names, rate, color=["#2e7d32" if f == 0 else "#1565c0" for _, _, f in levels])
 for b, (_, p, f) in zip(bars, levels):
     ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.3, f"{p}/{p+f}", ha="center", fontsize=10)
-ax.set_ylim(85, 101.5); ax.set_ylabel("Tỉ lệ ca đạt (%)")
+ax.set_ylim(95, 101.5); ax.set_ylabel("Tỉ lệ ca đạt (%)")
 ax.axhline(100, color="#999", lw=0.8, ls="--")
 fig.tight_layout(); fig.savefig(OUT / "chart_ketqua_theo_tang.png", dpi=200); plt.close(fig)
 
@@ -40,15 +42,22 @@ for i, (fld, lab, col) in enumerate([("medianResTime", "p50", "#90caf9"), ("pct2
 ax.set_xticks(x); ax.set_xticklabels([l for _, l in keys]); ax.set_ylabel("Thời gian phản hồi (ms)")
 ax.legend(); fig.tight_layout(); fig.savefig(OUT / "chart_jmeter_phanvi.png", dpi=200); plt.close(fig)
 
-# 3. Coverage of domain+app per module (tests/report/raw/coverage), threshold 70%
-cov = [("identity", 77.3), ("event", 82.1), ("waitingroom", 98.1), ("ticketing", 88.7), ("payment", 76.7),
-       ("notification", 84.6), ("antibot", 78.7), ("gateway*", 91.0), ("libs/go*", 79.4), ("ai-worker", 88.3), ("web (lines)", 95.79)]
-fig, ax = plt.subplots(figsize=(11, 5))
-bs = ax.bar([c[0] for c in cov], [c[1] for c in cov], color="#00897b")
-for b, (_, v) in zip(bs, cov):
-    ax.text(b.get_x() + b.get_width() / 2, v + 0.8, f"{v:.1f}", ha="center", fontsize=10)
-ax.axhline(70, color="#c62828", ls="--", label="Ngưỡng tối thiểu 70%")
-ax.set_ylim(0, 105); ax.set_ylabel("Độ bao phủ (%)"); ax.legend(loc="lower right")
+# 3. Coverage per module (tests/report/raw/coverage-final, develop e4375dd), target 90%:
+#    unit domain+app (CI gate script) and unit + integration on product code (excl. cmd/ and test support).
+cov = [("identity", 90.6, 94.7), ("event", 99.5, 95.4), ("waitingroom", 98.7, 96.5), ("ticketing", 99.2, 90.6),
+       ("payment", 99.8, 94.8), ("notification", 97.1, 95.0), ("antibot", 100.0, 98.8),
+       ("gateway*", 91.0, 98.4), ("libs/go*", 90.9, 97.8), ("ai-worker*", 92.0, None), ("web*", 96.05, None)]
+import numpy as np
+x = np.arange(len(cov)); w = 0.4
+fig, ax = plt.subplots(figsize=(12, 5))
+b1 = ax.bar(x - w / 2, [c[1] for c in cov], w, color="#00897b", label="Unit (domain+app; * = toàn mô-đun)")
+b2 = ax.bar([i + w / 2 for i, c in enumerate(cov) if c[2] is not None], [c[2] for c in cov if c[2] is not None], w,
+            color="#1e88e5", label="Unit + integration, mã sản phẩm")
+for b in list(b1) + list(b2):
+    ax.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.8, f"{b.get_height():.1f}", ha="center", fontsize=8.5)
+ax.axhline(90, color="#c62828", ls="--", label="Mục tiêu 90%")
+ax.set_xticks(x); ax.set_xticklabels([c[0] for c in cov])
+ax.set_ylim(0, 108); ax.set_ylabel("Độ bao phủ (%)"); ax.legend(loc="lower right", fontsize=10)
 plt.xticks(rotation=20); fig.tight_layout(); fig.savefig(OUT / "chart_do_phu.png", dpi=200); plt.close(fig)
 
 # 4. k6 stress: requested vs sent and join p99 (tests/report/raw/stress/SUMMARY.md)
@@ -66,7 +75,7 @@ print("charts written to", OUT)
 
 # 5. Test pyramid: number of automated cases per level vs the 70/20/10 guideline (lecture 2)
 lv = [("UI / E2E\n(Selenium 21 + Playwright 69)", 90), ("API\n(Postman 148)", 148),
-      ("Integration\n(Go 145 + AI 23)", 168), ("Unit\n(web 2771 + Go 1478 + AI 325)", 4574)]
+      ("Integration\n(Go 281 + AI 23)", 304), ("Unit\n(web 2776 + Go 2187 + AI 355)", 5318)]
 tot = sum(v for _, v in lv)
 fig, ax = plt.subplots(figsize=(10, 5))
 cols = ["#ef6c00", "#fdd835", "#43a047", "#1e88e5"]
