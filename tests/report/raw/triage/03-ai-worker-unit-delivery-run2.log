@@ -1,0 +1,57 @@
+FFF                                                                      [100%]
+================================== FAILURES ===================================
+________________ test_anomaly_consumer_parse_validation_errors ________________
+
+    @pytest.mark.asyncio
+    async def test_anomaly_consumer_parse_validation_errors() -> None:
+        consumer = AnomalyConsumer(GeminiClient(mock=True))
+        fn = make_handler(consumer)
+    
+        bad_payloads = [
+            b"[]",
+            json.dumps({"event_id": "", "events": []}).encode(),
+            json.dumps({"event_id": "ev-1", "events": "not-a-list"}).encode(),
+        ]
+        for body in bad_payloads:
+            with pytest.raises(PermanentError):
+>               await fn(Delivery(body=body, headers={}, message_id="m", routing_key="anomaly"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: Delivery.__init__() missing 1 required positional argument: 'attempt'
+
+tests\test_anomaly_consumer.py:262: TypeError
+__________ test_moderation_handler_malformed_body_is_permanent_error __________
+
+    @pytest.mark.asyncio
+    async def test_moderation_handler_malformed_body_is_permanent_error() -> None:
+        consumer = ModerationConsumer(
+            gemini=GeminiClient(mock=True),
+            api_base="http://testserver",
+            callback_fn=AsyncMock(),
+        )
+        fn = make_handler(consumer)
+    
+        for bad_body in (b"{bad-json", b"\xff\xfe"):
+            with pytest.raises(PermanentError):
+>               await fn(Delivery(body=bad_body, headers={}, message_id="m", routing_key="mod"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: Delivery.__init__() missing 1 required positional argument: 'attempt'
+
+tests\test_moderation_consumer.py:210: TypeError
+_________ test_report_handler_invalid_json_payload_is_permanent_error _________
+
+    async def test_report_handler_invalid_json_payload_is_permanent_error() -> None:
+        consumer = ReportConsumer(GeminiClient(mock=True), "http://event-svc:8084")
+        fn = make_handler(consumer)
+    
+        for bad_body in (b"{bad-json", b"[]", b"\xff\xfe"):
+            with pytest.raises(PermanentError):
+>               await fn(Delivery(body=bad_body, headers={}, message_id="m", routing_key="report"))
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E               TypeError: Delivery.__init__() missing 1 required positional argument: 'attempt'
+
+tests\test_report_consumer.py:312: TypeError
+=========================== short test summary info ===========================
+FAILED tests/test_anomaly_consumer.py::test_anomaly_consumer_parse_validation_errors
+FAILED tests/test_moderation_consumer.py::test_moderation_handler_malformed_body_is_permanent_error
+FAILED tests/test_report_consumer.py::test_report_handler_invalid_json_payload_is_permanent_error
+3 failed in 2.12s

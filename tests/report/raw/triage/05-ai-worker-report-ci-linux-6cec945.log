@@ -1,0 +1,4 @@
+# gh run view 49601158289 --log (integration.yml, develop, headSha 6cec945f08c37057c70f04ebc4cc30f6d620aeb1, ubuntu GitHub runner)
+2026-12-15T17:31:55.3102677Z PASSED tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[async]
+2026-12-15T17:31:55.3103587Z PASSED tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[thread]
+2026-12-15T17:31:55.3110238Z 23 passed, 325 deselected, 2 warnings in 50.16s
