@@ -197,7 +197,10 @@ describe("WaitingRoom container (EV-182 AC-6, AC-8)", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
-    expect(screen.getByText(/Bạn cần đăng nhập và xác thực OTP/)).toBeInTheDocument();
+    // DEF-UI-001 (EV-202): khach chua dang nhap phai thay loi moi dang nhap kem lien ket /auth/sign-in.
+    expect(screen.getByText("Bạn cần đăng nhập trước khi vào phòng chờ.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/auth/sign-in");
+    expect(screen.queryByRole("button", { name: /Thử lại/ })).not.toBeInTheDocument();
   });
 
   it("render nút hỗ trợ AI và mở được ChatPanel khi click (EV-185, EVF-115)", async () => {
