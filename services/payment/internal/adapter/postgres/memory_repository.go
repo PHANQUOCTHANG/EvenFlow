@@ -146,8 +146,8 @@ func (m *MemoryRepository) ProcessPaymentSuccessTx(_ context.Context, params dom
 		return domain.WebhookProcessResult{}, domain.ErrOrderNotFound
 	}
 
-	// Neu don hang da o trang thai PAID roi
-	if order.Status == "PAID" {
+	// Don da PAID hoac da phat ve (ISSUED): webhook den muon la no-op, ke ca khi so tien sai (EV-200 AC-4b)
+	if order.Status == "PAID" || order.Status == "ISSUED" {
 		return domain.WebhookProcessResult{
 			Success:       true,
 			AlreadyDone:   true,
@@ -155,12 +155,17 @@ func (m *MemoryRepository) ProcessPaymentSuccessTx(_ context.Context, params dom
 			PaymentID:     params.PaymentID,
 			ProviderTxnID: params.ProviderTxnID,
 			Status:        domain.StatusSucceeded,
-			Message:       "don hang da o trang thai PAID truoc do",
+			Message:       "don hang da o trang thai " + order.Status + " truoc do",
 		}, nil
 	}
 
 	if order.Status != "HELD" && order.Status != "PAYMENT_PENDING" {
 		return domain.WebhookProcessResult{}, fmt.Errorf("%w: don hang o trang thai %s", domain.ErrOrderNotHeld, order.Status)
+	}
+
+	// EV-200 (DEF-EXP-001): so tien cong bao da thu phai khop tong don, neu khong thi khong ghi gi
+	if err := domain.VerifyPaidAmount(params.AmountCents, order.TotalCents); err != nil {
+		return domain.WebhookProcessResult{}, err
 	}
 
 	// 3. Cap nhat trang thai don hang -> PAID
@@ -240,8 +245,40 @@ func (m *MemoryRepository) ProcessPaymentFailedTx(_ context.Context, params doma
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
+	// EV-200 (DEF-EXP-002), cung thu tu voi Postgres: don -> payment.
+	order, exists := m.orders[params.OrderID]
+	if !exists {
+		// Don chua ton tai: tra ErrOrderNotFound de use case luu payment_inbox (BR-O6), khong tao payment mo coi.
+		return domain.WebhookProcessResult{}, domain.ErrOrderNotFound
+	}
+	alreadyPaid := func(paymentID string) domain.WebhookProcessResult {
+		return domain.WebhookProcessResult{
+			Success:       true,
+			AlreadyDone:   true,
+			OrderID:       order.ID,
+			PaymentID:     paymentID,
+			ProviderTxnID: params.ProviderTxnID,
+			Status:        domain.StatusSucceeded,
+			Message:       "giao dich da thanh cong truoc do, bo qua webhook FAILED",
+		}
+	}
+	if order.Status == "PAID" || order.Status == "ISSUED" {
+		return alreadyPaid(params.PaymentID), nil
+	}
+	// Khop giong Postgres: cung provider va (ma giao dich HOAC payment_id), khong khop theo order_id
+	// (challenge EV-200 muc 3). Dong SUCCEEDED duoc uu tien -> no-op.
+	matches := func(p domain.Payment) bool {
+		return p.Provider == params.Provider &&
+			(p.ProviderTxnID == params.ProviderTxnID || (params.PaymentID != "" && p.ID == params.PaymentID))
+	}
+	for _, p := range m.payments {
+		if matches(p) && p.Status == domain.StatusSucceeded {
+			return alreadyPaid(p.ID), nil
+		}
+	}
+
 	for id, p := range m.payments {
-		if p.OrderID == params.OrderID || (p.Provider == params.Provider && p.ProviderTxnID == params.ProviderTxnID) {
+		if matches(p) {
 			p.Status = domain.StatusFailed
 			p.RawPayload = params.RawPayload
 			m.payments[id] = p

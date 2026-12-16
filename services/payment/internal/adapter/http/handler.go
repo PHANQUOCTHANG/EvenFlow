@@ -12,7 +12,9 @@ import (
 	"strconv"
 	"time"
 
+	"github.com/eventflow/eventflow/libs/go/authx"
 	"github.com/eventflow/eventflow/libs/go/httpx"
+	"github.com/eventflow/eventflow/libs/go/idem"
 	"github.com/eventflow/eventflow/libs/go/otelx"
 	"github.com/eventflow/eventflow/services/payment/internal/app"
 	"github.com/eventflow/eventflow/services/payment/internal/domain"
@@ -107,11 +109,33 @@ func (h *Handler) HealthRoutes(mux *http.ServeMux) {
 	httpx.Health(mux, h.readyChecks...)
 }
 
+// IdempotencyMiddleware dung cho POST /v1/events/{eventID}/payments (BR-O5). Danh tinh nguoi goi nam trong
+// hash cua request: cung Idempotency-Key do nguoi khac dung -> 422, khong bao gio tra lai response cua
+// chu key (challenge EV-200 muc 1).
+func IdempotencyMiddleware(store idem.Store, log *slog.Logger) httpx.Middleware {
+	return idem.Middleware(store,
+		idem.WithIdentity(func(r *http.Request) string { return r.Header.Get(authx.HeaderIdentityID) }),
+		idem.WithLogger(log))
+}
+
+// requireIdentity tra 401 khi thieu danh tinh do gateway gan (EV-200 AC-7), chay truoc idempotency.
+func requireIdentity(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if _, ok := authx.PrincipalFromHeaders(r.Header); !ok {
+			httpx.WriteProblem(w, http.StatusUnauthorized, "cần đăng nhập")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
+}
+
 // Routes dang ky cac endpoints REST cho payment service.
 // idempotency BAT BUOC cho endpoint ghi thanh toan theo BR-O5.
 func (h *Handler) Routes(mux *http.ServeMux, idempotency httpx.Middleware) {
 	if idempotency != nil {
-		mux.Handle("POST /v1/events/{eventID}/payments", idempotency(http.HandlerFunc(h.initiatePayment)))
+		// Kiem danh tinh TRUOC middleware idempotency: neu khong, ban tra lai tu cache cua Idempotency-Key
+		// bo qua 401/kiem chu don (challenge EV-200 muc 1).
+		mux.Handle("POST /v1/events/{eventID}/payments", requireIdentity(idempotency(http.HandlerFunc(h.initiatePayment))))
 	} else {
 		mux.HandleFunc("POST /v1/events/{eventID}/payments", h.initiatePayment)
 	}
@@ -153,6 +177,13 @@ func (h *Handler) initiatePayment(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// EV-200 (DEF-EXP-004): danh tinh do gateway xac minh va gan; thieu/sai thi 401 truoc khi doc body.
+	principal, ok := authx.PrincipalFromHeaders(r.Header)
+	if !ok {
+		httpx.WriteProblem(w, http.StatusUnauthorized, "cần đăng nhập")
+		return
+	}
+
 	var req InitiatePaymentRequest
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		httpx.WriteProblem(w, http.StatusBadRequest, "dữ liệu JSON không hợp lệ")
@@ -165,6 +196,7 @@ func (h *Handler) initiatePayment(w http.ResponseWriter, r *http.Request) {
 	}
 
 	out, err := h.initiator.Execute(r.Context(), app.InitiatePaymentInput{
+		IdentityID:     principal.ID,
 		EventID:        eventID,
 		OrderID:        req.OrderID,
 		HoldID:         req.HoldID,
@@ -271,7 +303,12 @@ func (h *Handler) handleWebhook(w http.ResponseWriter, r *http.Request) {
 			if jsonErr := json.Unmarshal(bodyBytes, &jsonMap); jsonErr == nil {
 				for k, v := range jsonMap {
 					if _, exists := params[k]; !exists {
-						params[k] = fmt.Sprintf("%v", v)
+						if f, isNum := v.(float64); isNum {
+							// So JSON lon (vd 50000000) khong duoc thanh "5e+07" (challenge EV-200 muc 2).
+							params[k] = strconv.FormatFloat(f, 'f', -1, 64)
+						} else {
+							params[k] = fmt.Sprintf("%v", v)
+						}
 					}
 				}
 			} else {
@@ -330,6 +367,13 @@ func (h *Handler) handleWebhook(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteProblem(w, http.StatusBadRequest, "cổng thanh toán không được hỗ trợ")
 		case errors.Is(err, domain.ErrOrderNotFound):
 			httpx.WriteProblem(w, http.StatusNotFound, "không tìm thấy đơn hàng")
+		case errors.Is(err, domain.ErrAmountMismatch):
+			// EV-200 (DEF-EXP-001): so tien cong bao khac tong don -> khong danh dau PAID.
+			httpx.WriteProblem(w, http.StatusUnprocessableEntity, "số tiền thanh toán không khớp với giá trị đơn hàng")
+		case errors.Is(err, domain.ErrOrderNotHeld):
+			// EV-200 AC-4b: don o trang thai khong nhan thanh toan (vd CANCELLED) la xung dot, khong phai loi he thong.
+			// Thong diep co dinh: khong lo trang thai don cho nguoi goi webhook chua xac thuc (review F4).
+			httpx.WriteProblem(w, http.StatusConflict, "đơn hàng không ở trạng thái nhận thanh toán")
 		default:
 			h.log.Error("xu ly webhook loi he thong",
 				"provider", providerStr,

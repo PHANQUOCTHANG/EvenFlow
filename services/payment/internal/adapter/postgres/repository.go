@@ -273,8 +273,9 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		return domain.WebhookProcessResult{}, fmt.Errorf("truy van khoa don hang that bai: %w", err)
 	}
 
-	if status == "PAID" {
-		// Don da sang PAID (vi du do luong khac vua commit)
+	if status == "PAID" || status == "ISSUED" {
+		// Don da PAID (luong khac vua commit) hoac da phat ve: webhook den muon la no-op,
+		// ke ca khi so tien sai (EV-200 AC-4b), khong bao 422/500.
 		return domain.WebhookProcessResult{
 			Success:       true,
 			AlreadyDone:   true,
@@ -282,12 +283,18 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 			PaymentID:     params.PaymentID,
 			ProviderTxnID: params.ProviderTxnID,
 			Status:        domain.StatusSucceeded,
-			Message:       "don hang da o trang thai PAID truoc do",
+			Message:       "don hang da o trang thai " + status + " truoc do",
 		}, nil
 	}
 
 	if status != "HELD" && status != "PAYMENT_PENDING" {
 		return domain.WebhookProcessResult{}, fmt.Errorf("%w: don hang o trang thai %s", domain.ErrOrderNotHeld, status)
+	}
+
+	// EV-200 (DEF-EXP-001): so tien cong bao da thu phai khop tong don. Khong khop thi rollback,
+	// khong cap nhat don, khong ghi payment, khong ghi outbox.
+	if err := domain.VerifyPaidAmount(params.AmountCents, totalCents); err != nil {
+		return domain.WebhookProcessResult{}, err
 	}
 
 	// 3. Cap nhat orders -> PAID
@@ -411,16 +418,89 @@ func (r *Repository) ProcessPaymentFailedTx(ctx context.Context, params domain.P
 		_ = tx.Rollback(ctx)
 	}()
 
+	alreadyPaid := func(paymentID string) domain.WebhookProcessResult {
+		return domain.WebhookProcessResult{
+			Success:       true,
+			AlreadyDone:   true,
+			OrderID:       params.OrderID,
+			PaymentID:     paymentID,
+			ProviderTxnID: params.ProviderTxnID,
+			Status:        domain.StatusSucceeded,
+			Message:       "giao dich da thanh cong truoc do, bo qua webhook FAILED",
+		}
+	}
+
+	// EV-200: khoa theo thu tu orders -> payments, giong ProcessPaymentSuccessTx, de khong deadlock
+	// khi webhook SUCCESS va FAILED cua cung giao dich den dong thoi.
+	var orderStatus string
+	err = tx.QueryRow(ctx, `SELECT status FROM orders WHERE id = $1 FOR UPDATE;`, params.OrderID).Scan(&orderStatus)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			// Don chua ton tai: de use case luu payment_inbox (BR-O6) thay vi vuong FK roi tra 500.
+			return domain.WebhookProcessResult{}, domain.ErrOrderNotFound
+		}
+		return domain.WebhookProcessResult{}, fmt.Errorf("truy van khoa don hang that bai: %w", err)
+	}
+	if orderStatus == "PAID" || orderStatus == "ISSUED" {
+		// DEF-EXP-002: webhook FAILED den sau khi don da thanh toan khong duoc lam lech trang thai.
+		return alreadyPaid(params.PaymentID), nil
+	}
+
+	// Tim thanh toan theo ma giao dich HOAC payment_id: callback VNPay mang vnp_TransactionNo khac ma luu
+	// luc khoi tao, nen phai khop ca theo payment_id (review EV-200 F2). Uu tien dong SUCCEEDED neu co.
+	var existingID, existingStatus string
+	err = tx.QueryRow(ctx, `
+		SELECT id, status FROM payments
+		WHERE provider = $1 AND (provider_txn_id = $2 OR ($3 <> '' AND id::text = $3))
+		ORDER BY (status = 'SUCCEEDED') DESC
+		LIMIT 1
+		FOR UPDATE;`, string(params.Provider), params.ProviderTxnID, params.PaymentID).Scan(&existingID, &existingStatus)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return domain.WebhookProcessResult{}, fmt.Errorf("truy van thanh toan that bai: %w", err)
+	}
+	if existingStatus == string(domain.StatusSucceeded) {
+		return alreadyPaid(existingID), nil
+	}
+
 	rawBytes, err := json.Marshal(params.RawPayload)
 	if err != nil {
 		rawBytes = []byte("{}")
 	}
 
+	if existingID != "" {
+		// Cap nhat dung dong da co (PENDING/FAILED), khong doi provider_txn_id de khong vuong UNIQUE.
+		var updatedID string
+		err = tx.QueryRow(ctx, `
+			UPDATE payments SET status = 'FAILED', raw_payload = $2
+			WHERE id = $1 AND status <> 'SUCCEEDED'
+			RETURNING id;`, existingID, rawBytes).Scan(&updatedID)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return alreadyPaid(existingID), nil
+			}
+			return domain.WebhookProcessResult{}, fmt.Errorf("ghi nhan thanh toan that bai: %w", err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return domain.WebhookProcessResult{}, fmt.Errorf("commit transaction failed that bai: %w", err)
+		}
+		return domain.WebhookProcessResult{
+			Success:       false,
+			AlreadyDone:   false,
+			OrderID:       params.OrderID,
+			PaymentID:     updatedID,
+			ProviderTxnID: params.ProviderTxnID,
+			Status:        domain.StatusFailed,
+			Message:       "da ghi nhan thanh toan that bai",
+		}, nil
+	}
+
+	// Lop chan cuoi: upsert khong bao gio ghi de mot thanh toan SUCCEEDED.
 	query := `
 		INSERT INTO payments (id, order_id, provider, provider_txn_id, amount_cents, status, raw_payload, created_at)
 		VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, 'FAILED', $6, now())
 		ON CONFLICT (provider, provider_txn_id)
 		DO UPDATE SET status = 'FAILED', raw_payload = EXCLUDED.raw_payload
+		WHERE payments.status <> 'SUCCEEDED'
 		RETURNING id;
 	`
 	var paymentID string
@@ -433,14 +513,11 @@ func (r *Repository) ProcessPaymentFailedTx(ctx context.Context, params domain.P
 		rawBytes,
 	).Scan(&paymentID)
 	if err != nil {
-		// Thu cap nhat neu da ton tai theo order_id
-		updateQuery := `
-			UPDATE payments
-			SET status = 'FAILED', provider_txn_id = $1, raw_payload = $2
-			WHERE order_id = $3 AND provider = $4
-			RETURNING id;
-		`
-		_ = tx.QueryRow(ctx, updateQuery, params.ProviderTxnID, rawBytes, params.OrderID, string(params.Provider)).Scan(&paymentID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			// WHERE chan cap nhat: ban ghi da SUCCEEDED (plan-review vong 2, muc 1).
+			return alreadyPaid(params.PaymentID), nil
+		}
+		return domain.WebhookProcessResult{}, fmt.Errorf("ghi nhan thanh toan that bai: %w", err)
 	}
 
 	if err := tx.Commit(ctx); err != nil {

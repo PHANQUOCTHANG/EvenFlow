@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-16",
+  "command": "go test ./... (services/payment, unit, no integration tag)",
+  "packages": {
+    "internal/adapter/gateway": {
+      "pass": 20
+    },
+    "internal/adapter/http": {
+      "pass": 25
+    },
+    "internal/domain": {
+      "pass": 11
+    },
+    "internal/worker": {
+      "pass": 2
+    },
+    "internal/adapter/postgres": {
+      "pass": 6
+    },
+    "internal/app": {
+      "pass": 40
+    },
+    "internal/adapter/metrics": {
+      "pass": 2
+    }
+  },
+  "total": {
+    "pass": 106,
+    "fail": 0,
+    "skip": 0
+  },
+  "packages_without_tests": [
+    "cmd/server",
+    "internal/config",
+    "internal/port"
+  ]
+}

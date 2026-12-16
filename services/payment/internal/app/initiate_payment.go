@@ -10,6 +10,8 @@ import (
 )
 
 type InitiatePaymentInput struct {
+	// IdentityID la nguoi goi do gateway xac minh (EV-200, DEF-EXP-004): chi chu don moi tao duoc thanh toan.
+	IdentityID     string
 	EventID        string
 	OrderID        string
 	HoldID         string
@@ -75,6 +77,12 @@ func (uc *InitiatePaymentUseCase) Execute(ctx context.Context, in InitiatePaymen
 	order, err := uc.repo.GetOrder(ctx, in.OrderID)
 	if err != nil {
 		return InitiatePaymentOutput{}, err
+	}
+
+	// EV-200 (DEF-EXP-004, OWASP A01): don cua nguoi khac tra ErrOrderNotFound (404) de khong lo don ton tai,
+	// kiem truoc moi nhanh khac ke ca nhanh PAYMENT_PENDING tra lai payment cu.
+	if in.IdentityID == "" || order.IdentityID != in.IdentityID {
+		return InitiatePaymentOutput{}, domain.ErrOrderNotFound
 	}
 
 	if order.EventID != in.EventID {

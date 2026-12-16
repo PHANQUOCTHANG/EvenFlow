@@ -1,0 +1,34 @@
+== M1 bo doi chieu so tien (memory) (internal/adapter/postgres/memory_repository.go)
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/gateway	0.875s
+--- FAIL: TestEV200_AC1_AC3_Handler_Webhook_WrongOrMissingAmount_422 (0.00s)
+FAIL
+FAIL	github.com/eventflow/eventflow/services/payment/internal/adapter/http	0.333s
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/postgres	0.491s
+--- FAIL: TestEV200_AC1_WebhookSuccessWrongAmount_Rejected (0.00s)
+== M2 bo kiem chu don (internal/app/initiate_payment.go)
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/gateway	(cached)
+--- FAIL: TestEV200_AC6_Handler_Initiate_NonOwner_404_NoPaymentCreated (0.00s)
+FAIL
+FAIL	github.com/eventflow/eventflow/services/payment/internal/adapter/http	0.310s
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/postgres	0.465s
+--- FAIL: TestEV200_AC6_InitiatePayment_NonOwnerHeldOrder_NotFound (0.00s)
+== M3 bo chan FAILED sau PAID/ISSUED (memory) (internal/adapter/postgres/memory_repository.go)
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/gateway	(cached)
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/http	0.307s
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/postgres	0.574s
+--- FAIL: TestEV200_AC4_FailedOnAlreadyPaidOrder_AlreadyProcessed (0.00s)
+FAIL
+FAIL	github.com/eventflow/eventflow/services/payment/internal/app	0.980s
+== M4 bo requireIdentity truoc idempotency (internal/adapter/http/handler.go)
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/gateway	0.867s
+--- FAIL: TestEV200_R1_IdempotencyReplay_DoesNotBypassOwnershipOrAuth (0.00s)
+FAIL
+FAIL	github.com/eventflow/eventflow/services/payment/internal/adapter/http	0.301s
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/postgres	0.471s
+FAIL
+== M5 bo doi chieu so tien (Postgres) (internal/adapter/postgres/repository.go)
+--- FAIL: TestEV200_AC1_PG_SuccessTx_WrongAmount_Rejected (4.64s)
+--- FAIL: TestEV200_AC3_PG_SuccessTx_MissingAmount_Rejected (0.05s)
+FAIL
+FAIL	github.com/eventflow/eventflow/services/payment/internal/adapter/postgres	4.947s
+FAIL

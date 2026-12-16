@@ -1,0 +1,11 @@
+{
+  "task": "EV-200 payment webhook integrity and payment ownership",
+  "tier": "High",
+  "reasons": [
+    "touches payments (automatic High-risk rule)",
+    "authorization change on POST /v1/events/{id}/payments",
+    "changes how a payment webhook moves an order to PAID"
+  ],
+  "source_defects": ["DEF-EXP-001", "DEF-EXP-002", "DEF-EXP-004"],
+  "requires": ["human spec approval", "plan review", "challenge review on a different model", "mutation test", "rollback check", "human approval before merge"]
+}

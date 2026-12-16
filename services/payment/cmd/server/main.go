@@ -139,7 +139,7 @@ func main() {
 
 	var idemMiddleware httpx.Middleware
 	if idemStore != nil {
-		idemMiddleware = idem.Middleware(idemStore, idem.WithLogger(log))
+		idemMiddleware = httpadapter.IdempotencyMiddleware(idemStore, log)
 	} else {
 		// Neu khong co DB cho idem store luc local offline, yeu cau co header nhung pass qua an toan
 		idemMiddleware = func(next http.Handler) http.Handler {
