@@ -21,6 +21,8 @@ BUYER="00000000-0000-4000-8000-000000000001"
 # danh tinh ma gateway lay tu JWT. Thieu X-Identity-Verified thi join bi 403 (BR-Q3, EV-111); queue token
 # gan voi thiet bi nen moi lan goi phai cung X-Device-Id (EV-137).
 IDHDR=(-H "X-Identity-Id: $BUYER" -H "X-Identity-Role: buyer" -H "X-Identity-Verified: true" -H "X-Device-Id: 00000000-0000-4000-8000-0000000000d1")
+# Antibot chay enforce tren compose: curl khong co tin hieu trinh duyet nen bi CHALLENGE. Gui token
+# Turnstile nhu trinh duyet da giai; TURNSTILE_MOCK=true chap nhan moi token tru "invalid-turnstile".
 QUOTA=100
 TTL=5
 
@@ -96,7 +98,7 @@ ok "Postgres=$(pg_available)  Redis=$(redis_available)"
 
 step "3. Xep hang"
 resp="$(http POST "$WAITINGROOM/v1/events/$EVENT_ID/queue/join" \
-  -H 'Content-Type: application/json' "${IDHDR[@]}" -d '{"signals":{}}')"
+  -H 'Content-Type: application/json' "${IDHDR[@]}" -d '{"signals":{},"turnstile_token":"mock-turnstile-pass"}')"
 [[ "$(echo "$resp" | status_of)" == "200" ]] || die "join tra $(echo "$resp" | status_of): $(echo "$resp" | body_of)"
 TOKEN="$(echo "$resp" | body_of | json_field queue_token)"
 [[ -n "$TOKEN" ]] || die "join khong tra queue_token"
@@ -104,7 +106,7 @@ ok "join -> token ${TOKEN:0:8}...  state=$(echo "$resp" | body_of | json_field s
 
 # Goi lai phai ra dung token cu (BR-Q3)
 resp2="$(http POST "$WAITINGROOM/v1/events/$EVENT_ID/queue/join" \
-  -H 'Content-Type: application/json' "${IDHDR[@]}" -d '{}')"
+  -H 'Content-Type: application/json' "${IDHDR[@]}" -d '{"turnstile_token":"mock-turnstile-pass"}')"
 TOKEN2="$(echo "$resp2" | body_of | json_field queue_token)"
 [[ -n "$(jti_of "$TOKEN")" && "$(jti_of "$TOKEN2")" == "$(jti_of "$TOKEN")" ]] \
   || die "join lan 2 phai giu nguyen cho trong hang (cung jti, BR-Q3)"
