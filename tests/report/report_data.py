@@ -79,14 +79,14 @@ SEC_EXISTING = [  # ca Postman da chay (612/612 khang dinh dat)
     ("A04 Insecure Design (chống lặp/replay)", "API-073, API-074 (Idempotency-Key: cùng body → cùng kết quả, khác body → 422); API-063, API-082 (thiếu khóa → 400)"),
     ("A03 Injection / dữ liệu đầu vào", "API-008, API-064 (body JSON hỏng, khóa 256 ký tự → 400)"),
 ]
-SEC_PROBES = [  # chay that bang curl, log: raw/security/probes.txt
+SEC_PROBES = [  # chay that bang curl; lan 1: raw/security/probes.txt, chay lai sau PR #128: raw/security/probes-rerun.txt
     ("SEC-01", "A03 Injection", "SQL injection ở identifier đăng nhập: admin@x.local' OR 1=1--", "401, không lộ lỗi SQL", "401 Unauthorized", "Pass"),
     ("SEC-02", "A03 Injection", "SQL injection ở slug: /events/slug/x' OR '1'='1", "404, không lộ lỗi SQL", "404 problem+json 'event not found'", "Pass"),
     ("SEC-03", "A07 Auth Failures", "JWT giả alg=none, role=ops gọi /v1/ops/ai/mode", "401", "401 'can dang nhap'", "Pass"),
     ("SEC-04", "A01 Access Control", "Giả header X-Identity-Id, X-Role=ops, không JWT", "401 (gateway bỏ header ngoài)", "401 'can dang nhap'", "Pass"),
     ("SEC-05", "A01 Path traversal", "GET /api/v1/events/../../etc/passwd", "Không đọc được tệp hệ thống", "307 về /api/etc/passwd rồi 404", "Pass"),
     ("SEC-06", "A04/A05 Giới hạn tài nguyên", "Body đăng nhập 2 MB", "413", "413 'noi dung request qua lon'", "Pass"),
-    ("SEC-07", "A05 Misconfiguration", "Header bảo mật trên gateway :8080 và web :3000", "Có X-Frame-Options/CSP, nosniff, Referrer-Policy", "Gateway có nosniff + Referrer-Policy; web :3000 không có header nào", "Fail (DEF-SEC-001)"),
+    ("SEC-07", "A05 Misconfiguration", "Header bảo mật trên gateway :8080 và web :3000", "Có X-Frame-Options/CSP, nosniff, Referrer-Policy", "Lần 1 (16/12): web :3000 không có header nào -> DEF-SEC-001. Chạy lại sau PR #128 (17/12): web có X-Frame-Options: DENY, CSP frame-ancestors 'none', nosniff, Referrer-Policy trên /, /checkout, /waiting; gateway có nosniff + Referrer-Policy", "Pass (DEF-SEC-001 đã đóng)"),
 ]
 
 # ---------- RTM (yeu cau nghiep vu -> ca kiem thu) ----------

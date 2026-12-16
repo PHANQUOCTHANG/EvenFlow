@@ -1,0 +1,63 @@
+Using CPython 3.13.14
+Creating virtual environment at: .venv
+warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+         If the cache and target directories are on different filesystems, hardlinking may not be supported.
+         If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+Installed 63 packages in 2.91s
+........................................................................ [ 20%]
+........................................................................ [ 40%]
+........................................................................ [ 60%]
+........................................................................ [ 81%]
+...................................................................      [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\fastapi\testclient.py:1
+  D:\Documents\Nam4-1\Project1\EvenFlow-report\services\ai-worker\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=============================== tests coverage ================================
+______________ coverage: platform win32, python 3.13.14-final-0 _______________
+
+Name                              Stmts   Miss  Cover
+-----------------------------------------------------
+app\__init__.py                       0      0   100%
+app\api\__init__.py                   0      0   100%
+app\api\assistant.py                144     25    83%
+app\api\quota.py                     32      0   100%
+app\config.py                        39      0   100%
+app\consumers\__init__.py             0      0   100%
+app\consumers\anomaly.py            128      8    94%
+app\consumers\chat.py               125      6    95%
+app\consumers\moderation.py          62      2    97%
+app\consumers\report.py             188     25    87%
+app\consumers\unsupported.py          7      0   100%
+app\domain\__init__.py                0      0   100%
+app\domain\moderation.py             28      0   100%
+app\eval\__init__.py                  0      0   100%
+app\eval\runner.py                  129     14    89%
+app\gemini\__init__.py                0      0   100%
+app\gemini\client.py                 99     13    87%
+app\gemini\guarded.py                32      1    97%
+app\gemini\limiter.py                47      0   100%
+app\logx.py                          54      0   100%
+app\main.py                         171     43    75%
+app\metrics.py                       16      0   100%
+app\mq\__init__.py                    0      0   100%
+app\mq\protocol.py                   71      0   100%
+app\mq\publisher.py                  27      0   100%
+app\mq\runtime.py                   207      2    99%
+app\mq\topology.py                   53      4    92%
+app\pipeline\__init__.py              0      0   100%
+app\pipeline\anomaly_cluster.py      65      5    92%
+app\pipeline\budget.py               88      0   100%
+app\pipeline\degradation.py         178     11    94%
+app\pipeline\faq.py                  74     10    86%
+app\pipeline\guardrails.py           79      2    97%
+app\pipeline\results.py              16      0   100%
+app\pipeline\semantic_cache.py      167     16    90%
+app\pipeline\singleflight.py         26      0   100%
+app\pipeline\tools.py               112     10    91%
+-----------------------------------------------------
+TOTAL                              2464    197    92%
+Coverage XML written to file ../../tests/report/raw/coverage/ai-worker-coverage-rerun.xml
+355 passed, 23 deselected, 1 warning in 33.02s

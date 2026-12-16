@@ -1,3 +1,0 @@
-[seed-load] verify event 22222222-2222-4222-8222-000000000194: issued + open holds <= quota per ticket type
-  PASS Standard: issued=5 open_holds=0 quota=200
-  PASS VIP: issued=0 open_holds=0 quota=200

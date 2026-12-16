@@ -1,0 +1,6 @@
+gateway/cmd/server                                     0/   37   0.0%
+gateway/internal/proxy                               178/  182  97.8%
+gateway/internal/config                              128/  130  98.5%
+gateway/internal/ratelimit                            41/   42  97.6%
+gateway/internal/clientip                             97/   97 100.0%
+TOTAL 444/488 91.0%

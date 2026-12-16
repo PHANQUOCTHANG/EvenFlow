@@ -1,0 +1,8 @@
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/gateway	0.877s	coverage: 97.3% of statements
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/http	0.358s	coverage: 90.4% of statements
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/metrics	2.335s	coverage: 98.9% of statements
+ok  	github.com/eventflow/eventflow/services/payment/internal/adapter/postgres	0.909s	coverage: 42.0% of statements
+ok  	github.com/eventflow/eventflow/services/payment/internal/app	1.069s	coverage: 99.8% of statements
+ok  	github.com/eventflow/eventflow/services/payment/internal/config	0.822s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/payment/internal/domain	0.755s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/payment/internal/worker	0.196s	coverage: 25.0% of statements

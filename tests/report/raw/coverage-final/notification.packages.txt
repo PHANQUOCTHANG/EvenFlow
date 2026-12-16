@@ -1,0 +1,11 @@
+notification/cmd/server                                0/  169   0.0%
+notification/internal/adapter/template                68/   84  81.0%
+notification/internal/adapter/sender                 119/  126  94.4%
+notification/internal/app                            192/  197  97.5%
+notification/internal/adapter/rabbitmq                55/   59  93.2%
+notification/internal/adapter/store                   76/   78  97.4%
+notification/internal/adapter/http                    70/   70 100.0%
+notification/internal/adapter/postgres                15/   15 100.0%
+notification/internal/config                          11/   11 100.0%
+notification/internal/domain                          44/   44 100.0%
+TOTAL 650/853 76.2%

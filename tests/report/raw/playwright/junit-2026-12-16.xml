@@ -1,0 +1,507 @@
+<testsuites id="" name="" tests="69" failures="6" skipped="0" errors="0" time="230.524696">
+<testsuite name="a11y-workspaces.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="4" failures="2" skipped="0" time="22.701" errors="0">
+<testcase name="Workspace A11y (Organizer &amp; Ops) — theme light › organizer workspace (/events, /events/new, /sales) | light" classname="a11y-workspaces.spec.ts" time="7.361">
+<failure message="a11y-workspaces.spec.ts:51:9 organizer workspace (/events, /events/new, /sales) | light" type="FAILURE">
+<![CDATA[  [chromium] › a11y-workspaces.spec.ts:51:9 › Workspace A11y (Organizer & Ops) — theme light › organizer workspace (/events, /events/new, /sales) | light 
+
+    Error: [/organizer/events | light] 1 vi pham serious/critical (axe, wcag2a, wcag2aa, wcag21a, wcag21aa):
+    - color-contrast (serious): Elements must meet minimum color contrast ratio thresholds — 1 node
+        .text-fg-inverse
+        https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=playwright
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast (serious) x1",
+    + ]
+
+       at ..\fixtures\axe.ts:96
+
+      94 |       formatBlocking(label, blocking),
+      95 |     )
+    > 96 |     .toEqual([]);
+         |      ^
+      97 |   return results;
+      98 | }
+      99 |
+        at expectNoSeriousA11yViolations (D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\fixtures\axe.ts:96:6)
+        at D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\specs\a11y-workspaces.spec.ts:59:7
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\a11y-workspaces-Workspace--4d448-ents-events-new-sales-light-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\a11y-workspaces-Workspace--4d448-ents-events-new-sales-light-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\a11y-workspaces-Workspace--4d448-ents-events-new-sales-light-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[[axe] /organizer/events | light — khong chan (moderate/minor + incomplete):
+  incomplete link-in-text-block               serious   1 node
+[axe] /organizer/events/new | light — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+
+[[ATTACHMENT|..\test-results\a11y-workspaces-Workspace--4d448-ents-events-new-sales-light-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\a11y-workspaces-Workspace--4d448-ents-events-new-sales-light-chromium\trace.zip]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Workspace A11y (Organizer &amp; Ops) — theme light › ops war room (/ops/events, /ops/events/{id}) | light" classname="a11y-workspaces.spec.ts" time="4.709">
+</testcase>
+<testcase name="Workspace A11y (Organizer &amp; Ops) — theme dark › organizer workspace (/events, /events/new, /sales) | dark" classname="a11y-workspaces.spec.ts" time="5.824">
+<failure message="a11y-workspaces.spec.ts:51:9 organizer workspace (/events, /events/new, /sales) | dark" type="FAILURE">
+<![CDATA[  [chromium] › a11y-workspaces.spec.ts:51:9 › Workspace A11y (Organizer & Ops) — theme dark › organizer workspace (/events, /events/new, /sales) | dark 
+
+    Error: [/organizer/events | dark] 1 vi pham serious/critical (axe, wcag2a, wcag2aa, wcag21a, wcag21aa):
+    - color-contrast (serious): Elements must meet minimum color contrast ratio thresholds — 1 node
+        .text-fg-inverse
+        https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=playwright
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast (serious) x1",
+    + ]
+
+       at ..\fixtures\axe.ts:96
+
+      94 |       formatBlocking(label, blocking),
+      95 |     )
+    > 96 |     .toEqual([]);
+         |      ^
+      97 |   return results;
+      98 | }
+      99 |
+        at expectNoSeriousA11yViolations (D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\fixtures\axe.ts:96:6)
+        at D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\specs\a11y-workspaces.spec.ts:59:7
+
+    attachment #4: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\a11y-workspaces-Workspace--0f784-vents-events-new-sales-dark-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #5: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\a11y-workspaces-Workspace--0f784-vents-events-new-sales-dark-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\a11y-workspaces-Workspace--0f784-vents-events-new-sales-dark-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[[axe] /organizer/events | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  incomplete link-in-text-block               serious   1 node
+[axe] /organizer/events/new | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   2 node
+[axe] /organizer/events/3f2c8a10-5b7e-4d21-9c3a-0e1f2a3b4c5d/sales | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+
+[[ATTACHMENT|..\test-results\a11y-workspaces-Workspace--0f784-vents-events-new-sales-dark-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\a11y-workspaces-Workspace--0f784-vents-events-new-sales-dark-chromium\trace.zip]]
+]]>
+</system-out>
+</testcase>
+<testcase name="Workspace A11y (Organizer &amp; Ops) — theme dark › ops war room (/ops/events, /ops/events/{id}) | dark" classname="a11y-workspaces.spec.ts" time="4.807">
+<system-out>
+<![CDATA[[axe] /ops/events | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /ops/events/3f2c8a10-5b7e-4d21-9c3a-0e1f2a3b4c5d | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="a11y.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="12" failures="0" skipped="0" time="56.248" errors="0">
+<testcase name="AC-1 quet axe — theme light › trang cong khai: /, /events, /events/vietnam-tech-summit-2026 | light" classname="a11y.spec.ts" time="5.008">
+</testcase>
+<testcase name="AC-1 quet axe — theme light › luong mua ve: QUEUED -&gt; checkout truoc/sau giu -&gt; thanh toan -&gt; ket qua | light" classname="a11y.spec.ts" time="10.848">
+<system-out>
+<![CDATA[[axe] /waiting QUEUED | light — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   2 node
+[axe] /checkout truoc giu ve | light — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /checkout sau giu ve | light — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-1 quet axe — theme light › phong cho khi join bi 401 | light" classname="a11y.spec.ts" time="2.427">
+</testcase>
+<testcase name="AC-1 quet axe — theme light › /auth/sign-in (chan Google + grainy-gradients) | light" classname="a11y.spec.ts" time="2.784">
+</testcase>
+<testcase name="AC-1 quet axe — theme light › locale en (m10): /, /events/vietnam-tech-summit-2026 | light" classname="a11y.spec.ts" time="3.895">
+</testcase>
+<testcase name="M3 reflow 320px — theme light › / menu dong va mo, khong tran ngang | light" classname="a11y.spec.ts" time="3.33">
+</testcase>
+<testcase name="AC-1 quet axe — theme dark › trang cong khai: /, /events, /events/vietnam-tech-summit-2026 | dark" classname="a11y.spec.ts" time="4.881">
+<system-out>
+<![CDATA[[axe] / | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /events | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /events/vietnam-tech-summit-2026 | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-1 quet axe — theme dark › luong mua ve: QUEUED -&gt; checkout truoc/sau giu -&gt; thanh toan -&gt; ket qua | dark" classname="a11y.spec.ts" time="11.273">
+<system-out>
+<![CDATA[[axe] /waiting QUEUED | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   2 node
+[axe] /checkout truoc giu ve | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /checkout sau giu ve | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+]]>
+</system-out>
+</testcase>
+<testcase name="AC-1 quet axe — theme dark › phong cho khi join bi 401 | dark" classname="a11y.spec.ts" time="2.41">
+</testcase>
+<testcase name="AC-1 quet axe — theme dark › /auth/sign-in (chan Google + grainy-gradients) | dark" classname="a11y.spec.ts" time="2.241">
+</testcase>
+<testcase name="AC-1 quet axe — theme dark › locale en (m10): /, /events/vietnam-tech-summit-2026 | dark" classname="a11y.spec.ts" time="3.878">
+<system-out>
+<![CDATA[[axe] / en | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /events/vietnam-tech-summit-2026 en | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+]]>
+</system-out>
+</testcase>
+<testcase name="M3 reflow 320px — theme dark › / menu dong va mo, khong tran ngang | dark" classname="a11y.spec.ts" time="3.273">
+<system-out>
+<![CDATA[[axe] / 320px menu dong | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] / 320px menu mo | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="assistant-chat.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="2" failures="0" skipped="0" time="4.917" errors="0">
+<testcase name="AI Assistant Drawer in WaitingRoom (EV-198) › FAQ 0 token, tu choi BR-A4, cau hoi mo giam quota va dong bang Escape" classname="assistant-chat.spec.ts" time="2.892">
+</testcase>
+<testcase name="AI Assistant Drawer in WaitingRoom (EV-198) › het quota BR-A2 khoa input va chuyen nac suy bien FAQ_ONLY / OFF" classname="assistant-chat.spec.ts" time="2.025">
+</testcase>
+</testsuite>
+<testsuite name="auth-flow.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="6" failures="1" skipped="0" time="22.291" errors="0">
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang nhap thanh cong luu token va chuyen toi /events" classname="auth-flow.spec.ts" time="5.415">
+</testcase>
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang nhap tra 429 rate-limit -&gt; hien canh bao va khoa form" classname="auth-flow.spec.ts" time="1.353">
+</testcase>
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang ky email 2 buoc (request OTP -&gt; verify OTP -&gt; thanh cong)" classname="auth-flow.spec.ts" time="1.872">
+</testcase>
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › quen mat khau 2 buoc (request OTP -&gt; reset -&gt; thanh cong)" classname="auth-flow.spec.ts" time="1.608">
+</testcase>
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › chua dang nhap vao /ops/events bi chuyen ve /auth/sign-in" classname="auth-flow.spec.ts" time="1.072">
+</testcase>
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › tai khoan buyer vao /ops/events bi chuyen ve /unauthorized 403" classname="auth-flow.spec.ts" time="10.971">
+<failure message="auth-flow.spec.ts:167:7 tai khoan buyer vao /ops/events bi chuyen ve /unauthorized 403" type="FAILURE">
+<![CDATA[  [chromium] › auth-flow.spec.ts:167:7 › Auth flow & RBAC guards (EV-198) › tai khoan buyer vao /ops/events bi chuyen ve /unauthorized 403 
+
+    Error: Timed out 10000ms waiting for expect(locator).toBeVisible()
+
+    Locator: getByRole('heading', { name: '403 - Quyền truy cập bị từ chối', level: 1 })
+    Expected: visible
+    Received: hidden
+    Call log:
+      - expect.toBeVisible with timeout 10000ms
+      - waiting for getByRole('heading', { name: '403 - Quyền truy cập bị từ chối', level: 1 })
+        13 × locator resolved to <h1 class="mb-2 text-2xl font-bold tracking-tight text-white">403 - Quyền truy cập bị từ chối</h1>
+           - unexpected value "hidden"
+
+
+      171 |     await expect(
+      172 |       page.getByRole("heading", { level: 1, name: "403 - Quyền truy cập bị từ chối" }),
+    > 173 |     ).toBeVisible();
+          |       ^
+      174 |     await expect(page.getByText("(vai trò: buyer)")).toBeVisible();
+      175 |   });
+      176 | });
+        at D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\specs\auth-flow.spec.ts:173:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\auth-flow-Auth-flow-RBAC-g-c0ac5--chuyen-ve-unauthorized-403-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\auth-flow-Auth-flow-RBAC-g-c0ac5--chuyen-ve-unauthorized-403-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\auth-flow-Auth-flow-RBAC-g-c0ac5--chuyen-ve-unauthorized-403-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\auth-flow-Auth-flow-RBAC-g-c0ac5--chuyen-ve-unauthorized-403-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\auth-flow-Auth-flow-RBAC-g-c0ac5--chuyen-ve-unauthorized-403-chromium\trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+<testsuite name="buy-flow.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="5" failures="0" skipped="0" time="16.656" errors="0">
+<testcase name="EV-198 luong mua ve (backend gia lap) › AC-1..AC-4: xep hang -&gt; duoc goi -&gt; giu ve -&gt; thanh toan -&gt; nhan ve" classname="buy-flow.spec.ts" time="6.988">
+</testcase>
+<testcase name="EV-198 luong mua ve (backend gia lap) › AC-5: join tra 401 -&gt; phong cho bao can dang nhap/OTP, khong chuyen trang" classname="buy-flow.spec.ts" time="1.375">
+</testcase>
+<testcase name="EV-198 luong mua ve (backend gia lap) › AC-6: hold tra 409 -&gt; bao hang ve da het, khong sang trang thanh toan" classname="buy-flow.spec.ts" time="5.788">
+</testcase>
+<testcase name="AC-7: gia lap khong che loi › ghi vi pham kem URL cho request /v1/** toi origin web va request API khong co handler" classname="buy-flow.spec.ts" time="1.271">
+</testcase>
+<testcase name="AC-7: gia lap khong che loi › teardown cua fixture nem loi kem URL khi co request /v1/** toi origin web" classname="buy-flow.spec.ts" time="1.234">
+</testcase>
+</testsuite>
+<testsuite name="buyer-edge-cases.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="4" failures="0" skipped="0" time="5.808" errors="0">
+<testcase name="Buyer edge cases (EV-198) › join tra SOLD_OUT -&gt; hien thong bao het ve, khong poll status" classname="buyer-edge-cases.spec.ts" time="1.453">
+</testcase>
+<testcase name="Buyer edge cases (EV-198) › status tra EXPIRED -&gt; hien panel het han va nut Xếp hàng lại" classname="buyer-edge-cases.spec.ts" time="1.236">
+</testcase>
+<testcase name="Buyer edge cases (EV-198) › tao hold tra 422 /problems/per-identity-limit -&gt; hien alert va chan thanh toan" classname="buyer-edge-cases.spec.ts" time="1.311">
+</testcase>
+<testcase name="Buyer edge cases (EV-198) › huy giu ve tu nguyen: Giu lai giu hold, xac nhan goi DELETE kem Idempotency-Key" classname="buyer-edge-cases.spec.ts" time="1.808">
+</testcase>
+</testsuite>
+<testsuite name="i18n.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="19" failures="0" skipped="0" time="23.68" errors="0">
+<testcase name="AC-6 doi ngon ngu khong reload › trang chu: bam English -&gt; chu doi ngay, html lang = en, khong dieu huong, focus giu tren nut" classname="i18n.spec.ts" time="1.469">
+</testcase>
+<testcase name="AC-6 doi ngon ngu khong reload › bam Tiếng Việt -&gt; tro ve vi, luu vi, van khong reload" classname="i18n.spec.ts" time="1.481">
+</testcase>
+<testcase name="AC-6 doi ngon ngu khong reload › lua chon duoc nho qua reload" classname="i18n.spec.ts" time="1.985">
+</testcase>
+<testcase name="AC-6 doi ngon ngu khong reload › trang su kien: bam English -&gt; panel mua ve dich, goc panel lang = en, main van lang = vi" classname="i18n.spec.ts" time="1.423">
+</testcase>
+<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › /: HTML server la vi; sau mount thanh en; khong console.error" classname="i18n.spec.ts" time="1.658">
+</testcase>
+<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › /events/vietnam-tech-summit-2026: HTML server la vi; sau mount thanh en; khong console.error" classname="i18n.spec.ts" time="1.629">
+</testcase>
+<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › reload voi en da luu khong sinh loi hydration" classname="i18n.spec.ts" time="1.663">
+</testcase>
+<testcase name="AC-7 /events va /events/[slug] van la ISR (khong bi cookies()/headers() bien thanh dynamic) › /events: Cache-Control cua ISR (s-maxage), khong no-store" classname="i18n.spec.ts" time="0.335">
+</testcase>
+<testcase name="AC-7 /events va /events/[slug] van la ISR (khong bi cookies()/headers() bien thanh dynamic) › /events/vietnam-tech-summit-2026: Cache-Control cua ISR (s-maxage), khong no-store" classname="i18n.spec.ts" time="0.335">
+</testcase>
+<testcase name="M1 vung chua dich nam trong [lang=vi] khi da chon en › /auth/sign-in: noi dung trang co lang hieu luc vi" classname="i18n.spec.ts" time="1.203">
+</testcase>
+<testcase name="M1 vung chua dich nam trong [lang=vi] khi da chon en › /ops/events: tieu de workspace, nav va noi dung co lang hieu luc vi" classname="i18n.spec.ts" time="1.238">
+</testcase>
+<testcase name="m1 nut ngon ngu: ten truy cap chua chu hien thi — 320px (man hep) › Tiếng Việt va English | 320px (man hep)" classname="i18n.spec.ts" time="1.387">
+</testcase>
+<testcase name="m1 nut ngon ngu: ten truy cap chua chu hien thi — 1280px (desktop) › Tiếng Việt va English | 1280px (desktop)" classname="i18n.spec.ts" time="1.187">
+</testcase>
+<testcase name="m6 header cong khai o 700px van mot hang › logo, nhom ngon ngu, ThemeToggle va nut menu cung mot hang; hang tren khong cao hon o desktop" classname="i18n.spec.ts" time="1.254">
+</testcase>
+<testcase name="challenge F1: panel SCHEDULED voi en — chu tieng Viet cua dong ho nam trong lang=vi › /events/evenflow-grand-concert-2026: moi text node tieng Viet trong panel co [lang] gan nhat = vi" classname="i18n.spec.ts" time="1.227">
+</testcase>
+<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale vi › /auth/sign-up | vi" classname="i18n.spec.ts" time="1.089">
+</testcase>
+<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale vi › /auth/forgot-password | vi" classname="i18n.spec.ts" time="1.007">
+</testcase>
+<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale en › /auth/sign-up | en" classname="i18n.spec.ts" time="1.093">
+</testcase>
+<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale en › /auth/forgot-password | en" classname="i18n.spec.ts" time="1.017">
+</testcase>
+</testsuite>
+<testsuite name="ops-war-room.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="1" failures="0" skipped="0" time="2.285" errors="0">
+<testcase name="ops: war room số liệu thật, ghi đè -&gt; tạm dừng -&gt; tiếp tục tự động" classname="ops-war-room.spec.ts" time="2.285">
+</testcase>
+</testsuite>
+<testsuite name="organizer-flow.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="3" failures="0" skipped="0" time="4.729" errors="0">
+<testcase name="Organizer Event Flow (EV-186, EV-198) › tao su kien 4 buoc -&gt; them hang ve -&gt; gui kiem duyet -&gt; trang review-status" classname="organizer-flow.spec.ts" time="1.764">
+</testcase>
+<testcase name="Organizer Event Flow (EV-186, EV-198) › loi tao hang ve sau khi da tao ban nhap -&gt; khoa submit lai va link sua ban nhap (AC-21)" classname="organizer-flow.spec.ts" time="1.773">
+</testcase>
+<testcase name="Organizer Event Flow (EV-186, EV-198) › danh sach su kien organizer hien thi du lieu va mang Bearer token" classname="organizer-flow.spec.ts" time="1.192">
+</testcase>
+</testsuite>
+<testsuite name="organizer-sales.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.422" errors="0">
+<testcase name="organizer: doanh số thật, không nhãn mẫu, peak TPS chưa có dữ liệu" classname="organizer-sales.spec.ts" time="1.422">
+</testcase>
+</testsuite>
+<testsuite name="payment-and-edit-edges.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="4" failures="0" skipped="0" time="5.067" errors="0">
+<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › phuong thuc thanh toan 503 -&gt; bam Tai lai tai lai duoc Sandbox" classname="payment-and-edit-edges.spec.ts" time="1.167">
+</testcase>
+<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › phuong thuc thanh toan rong -&gt; hien canh bao chua co cong thanh toan" classname="payment-and-edit-edges.spec.ts" time="1.003">
+</testcase>
+<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › ket qua don FAILED va CANCELLED hien dung thong diep khoi phuc" classname="payment-and-edit-edges.spec.ts" time="1.411">
+</testcase>
+<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › organizer sua su kien ON_SALE: chan giam quota (BR-E3), cho phep tang quota" classname="payment-and-edit-edges.spec.ts" time="1.486">
+</testcase>
+</testsuite>
+<testsuite name="smoke.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.989" errors="0">
+<testcase name="trang chu tai duoc" classname="smoke.spec.ts" time="0.989">
+</testcase>
+</testsuite>
+<testsuite name="ui-ux.spec.ts" timestamp="2026-12-16T04:22:23.426Z" hostname="chromium" tests="7" failures="3" skipped="0" time="37.461" errors="0">
+<testcase name="UI/UX — Theme switching &amp; persistence › toggles light &lt;-&gt; dark on / and persists across reload" classname="ui-ux.spec.ts" time="1.479">
+</testcase>
+<testcase name="UI/UX — Keyboard navigation &amp; mobile menu › skip link is reachable by Tab and targets #main" classname="ui-ux.spec.ts" time="1.141">
+</testcase>
+<testcase name="UI/UX — Keyboard navigation &amp; mobile menu › mobile drawer opens and closes cleanly at 390x844 without overflow" classname="ui-ux.spec.ts" time="1.223">
+</testcase>
+<testcase name="UI/UX — Auth forms inline validation &amp; navigation › /auth/sign-in validates empty submit client-side without calling API" classname="ui-ux.spec.ts" time="2.501">
+</testcase>
+<testcase name="UI/UX — Auth forms inline validation &amp; navigation › /auth/forgot-password validates invalid identifier client-side" classname="ui-ux.spec.ts" time="2.236">
+<failure message="ui-ux.spec.ts:106:7 /auth/forgot-password validates invalid identifier client-side" type="FAILURE">
+<![CDATA[  [chromium] › ui-ux.spec.ts:106:7 › UI/UX — Auth forms inline validation & navigation › /auth/forgot-password validates invalid identifier client-side 
+
+    Error: [/auth/forgot-password validation state] 1 vi pham serious/critical (axe, wcag2a, wcag2aa, wcag21a, wcag21aa):
+    - color-contrast (serious): Elements must meet minimum color contrast ratio thresholds — 1 node
+        .text-red-500
+        https://dequeuniversity.com/rules/axe/4.10/color-contrast?application=playwright
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "color-contrast (serious) x1",
+    + ]
+
+       at ..\fixtures\axe.ts:96
+
+      94 |       formatBlocking(label, blocking),
+      95 |     )
+    > 96 |     .toEqual([]);
+         |      ^
+      97 |   return results;
+      98 | }
+      99 |
+        at expectNoSeriousA11yViolations (D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\fixtures\axe.ts:96:6)
+        at D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\specs\ui-ux.spec.ts:116:5
+
+    attachment #2: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\ui-ux-UI-UX-—-Auth-forms-i-39db6-alid-identifier-client-side-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-ux-UI-UX-—-Auth-forms-i-39db6-alid-identifier-client-side-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\ui-ux-UI-UX-—-Auth-forms-i-39db6-alid-identifier-client-side-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-ux-UI-UX-—-Auth-forms-i-39db6-alid-identifier-client-side-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-ux-UI-UX-—-Auth-forms-i-39db6-alid-identifier-client-side-chromium\trace.zip]]
+]]>
+</system-out>
+</testcase>
+<testcase name="UI/UX — Responsive reflow &amp; error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 320px" classname="ui-ux.spec.ts" time="14.644">
+<failure message="ui-ux.spec.ts:125:9 /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 320px" type="FAILURE">
+<![CDATA[  [chromium] › ui-ux.spec.ts:125:9 › UI/UX — Responsive reflow & error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 320px 
+
+    Error: Timed out 10000ms waiting for expect(locator).toBeVisible()
+
+    Locator: getByRole('heading', { level: 1 })
+    Expected: visible
+    Received: hidden
+    Call log:
+      - expect.toBeVisible with timeout 10000ms
+      - waiting for getByRole('heading', { level: 1 })
+        13 × locator resolved to <h1 class="mb-2 text-2xl font-bold tracking-tight text-white">403 - Quyền truy cập bị từ chối</h1>
+           - unexpected value "hidden"
+
+
+      131 |       for (const path of ["/events", `/events/${EVENT_SLUG}`, "/unauthorized"]) {
+      132 |         await page.goto(path);
+    > 133 |         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          |                                                               ^
+      134 |         await waitForHydration(page.locator("#main"));
+      135 |
+      136 |         const dims = await page.evaluate(() => ({
+        at D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\specs\ui-ux.spec.ts:133:63
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\ui-ux-UI-UX-—-Responsive-r-97f7c--horizontal-scroll-at-320px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-ux-UI-UX-—-Responsive-r-97f7c--horizontal-scroll-at-320px-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\ui-ux-UI-UX-—-Responsive-r-97f7c--horizontal-scroll-at-320px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-ux-UI-UX-—-Responsive-r-97f7c--horizontal-scroll-at-320px-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-ux-UI-UX-—-Responsive-r-97f7c--horizontal-scroll-at-320px-chromium\trace.zip]]
+]]>
+</system-out>
+</testcase>
+<testcase name="UI/UX — Responsive reflow &amp; error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 1280px" classname="ui-ux.spec.ts" time="14.237">
+<failure message="ui-ux.spec.ts:125:9 /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 1280px" type="FAILURE">
+<![CDATA[  [chromium] › ui-ux.spec.ts:125:9 › UI/UX — Responsive reflow & error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 1280px 
+
+    Error: Timed out 10000ms waiting for expect(locator).toBeVisible()
+
+    Locator: getByRole('heading', { level: 1 })
+    Expected: visible
+    Received: hidden
+    Call log:
+      - expect.toBeVisible with timeout 10000ms
+      - waiting for getByRole('heading', { level: 1 })
+        13 × locator resolved to <h1 class="mb-2 text-2xl font-bold tracking-tight text-white">403 - Quyền truy cập bị từ chối</h1>
+           - unexpected value "hidden"
+
+
+      131 |       for (const path of ["/events", `/events/${EVENT_SLUG}`, "/unauthorized"]) {
+      132 |         await page.goto(path);
+    > 133 |         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+          |                                                               ^
+      134 |         await waitForHydration(page.locator("#main"));
+      135 |
+      136 |         const dims = await page.evaluate(() => ({
+        at D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\e2e\specs\ui-ux.spec.ts:133:63
+
+    attachment #3: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\ui-ux-UI-UX-—-Responsive-r-1ac6d-horizontal-scroll-at-1280px-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    attachment #4: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\ui-ux-UI-UX-—-Responsive-r-1ac6d-horizontal-scroll-at-1280px-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace test-results\ui-ux-UI-UX-—-Responsive-r-1ac6d-horizontal-scroll-at-1280px-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+]]>
+</failure>
+<system-out>
+<![CDATA[
+[[ATTACHMENT|..\test-results\ui-ux-UI-UX-—-Responsive-r-1ac6d-horizontal-scroll-at-1280px-chromium\test-failed-1.png]]
+
+[[ATTACHMENT|..\test-results\ui-ux-UI-UX-—-Responsive-r-1ac6d-horizontal-scroll-at-1280px-chromium\trace.zip]]
+]]>
+</system-out>
+</testcase>
+</testsuite>
+</testsuites>
