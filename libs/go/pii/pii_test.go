@@ -163,3 +163,74 @@ func TestMask(t *testing.T) {
 		t.Fatalf("mask email = %q", got)
 	}
 }
+
+func TestProtector_KhoaBamHongBiTuChoi(t *testing.T) {
+	k := key(t)
+	for name, bad := range map[string]string{
+		"khong base64": "!!!",
+		"ngan":         base64.StdEncoding.EncodeToString([]byte("short")),
+		"rong":         "",
+	} {
+		_, err := pii.NewProtector(k, bad)
+		if !errors.Is(err, pii.ErrInvalidKey) {
+			t.Errorf("%s: mong ErrInvalidKey cho khoa bam, nhan %v", name, err)
+		}
+		if err != nil && !strings.Contains(err.Error(), "khoa bam") {
+			t.Errorf("%s: loi phai chi ro la khoa bam: %v", name, err)
+		}
+	}
+}
+
+func TestProtector_KhoaMaHoaHongNoiRoLaKhoaMaHoa(t *testing.T) {
+	_, err := pii.NewProtector("!!!", key(t))
+	if !errors.Is(err, pii.ErrInvalidKey) || !strings.Contains(err.Error(), "khoa ma hoa") {
+		t.Errorf("err = %v", err)
+	}
+}
+
+func TestProtector_KhoaCoKhoangTrangDauCuoiVanDung(t *testing.T) {
+	k1, k2 := key(t), key(t)
+	p, err := pii.NewProtector(" "+k1+"\n", k2+"  ")
+	if err != nil {
+		t.Fatalf("khoa doc tu env co the co xuong dong: %v", err)
+	}
+	ct, err := p.Encrypt("0912345678", "ctx")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got, err := p.Decrypt(ct, "ctx"); err != nil || got != "0912345678" {
+		t.Errorf("Decrypt = %q, %v", got, err)
+	}
+}
+
+func TestMask_BienGioi(t *testing.T) {
+	cases := map[string]string{
+		"":                 "",
+		"abcd":             "***", // <= 4 ky tu: che het
+		"ab":               "***",
+		"abcde":            "a**de",
+		"nguyen@gmail.com": "n***@gmail.com",
+	}
+	for in, want := range cases {
+		if got := pii.Mask(in); got != want {
+			t.Errorf("Mask(%q) = %q, want %q", in, got, want)
+		}
+	}
+	if got := pii.Mask("@example.com"); strings.Contains(got, "example") {
+		t.Errorf("chuoi bat dau bang @ khong duoc coi la email giu ten mien: %q", got)
+	}
+}
+
+func TestRedact_WithGroupVaCacKieuGiaTri(t *testing.T) {
+	var buf bytes.Buffer
+	logTo(&buf).WithGroup("req").Info("x", "email", "a.b@example.com", "count", 3, "route", "GET /x")
+	out := buf.String()
+	if strings.Contains(out, "a.b@") {
+		t.Fatalf("PII ben trong group bi lo: %s", out)
+	}
+	for _, keep := range []string{`"req":{`, `"count":3`, "GET /x", "a***@example.com"} {
+		if !strings.Contains(out, keep) {
+			t.Errorf("thieu %q: %s", keep, out)
+		}
+	}
+}
