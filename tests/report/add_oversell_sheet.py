@@ -60,6 +60,7 @@ def build(ws):
     ci_id = ci_file.stem.split("-")[-1]
     a_local = parse_runs(RAW / "run-count10.txt", "TestNoOversell_UnderExtremeConcurrency")
     b_local = parse_runs(RAW / "run-expiry-count3.txt", "TestNoOversell_WithConcurrentExpiry")
+    a_quiet = parse_runs(RAW / "run-count10-stack-stopped.txt", "TestNoOversell_UnderExtremeConcurrency")
     a_ci = parse_runs(ci_file, "TestNoOversell_UnderExtremeConcurrency")
     b_ci = parse_runs(ci_file, "TestNoOversell_WithConcurrentExpiry")
 
@@ -85,14 +86,21 @@ def build(ws):
     note_a_local = (
         "Bất biến (1)(2)(3) {inv} ở cả {n} lần: không lần nào bán vượt 100 vé. "
         "Bất biến (4) không đạt: mỗi lần có {lo}-{hi} lượt nhận lỗi 'redis gate: i/o timeout' "
-        "(client test đặt timeout 200 ms) thay vì 'hết vé'. Nguyên nhân: môi trường Docker Desktop "
-        "trên Windows (mạng ảo chậm khi 10.000 kết nối dồn cùng lúc, stack compose cũng đang chạy); "
+        "(client test đặt timeout 200 ms) thay vì 'hết vé'. Lần chạy này stack compose đang bật. Nguyên nhân: môi trường Docker Desktop "
+        "trên Windows (mạng ảo chậm khi 10.000 kết nối dồn cùng lúc); "
         "cùng mã nguồn chạy trên CI Linux đạt 100%."
     ).format(inv="ĐẠT" if not any(r[3] for r in a_local) else "KHÔNG ĐẠT", n=len(a_local), lo=min(a_err) if a_err else 0, hi=max(a_err) if a_err else 0)
 
     rows = [
         ("OVS-001", "TestNoOversell_UnderExtremeConcurrency", desc_a, exp_a,
          "Laptop Windows 11 + Docker Desktop", *summary(a_local), note_a_local),
+        ("OVS-001", "TestNoOversell_UnderExtremeConcurrency", desc_a, exp_a,
+         "Laptop Windows 11 + Docker Desktop, đã TẮT stack compose (lần chạy đối chứng)", *summary(a_quiet),
+         "Chạy lại để loại trừ nguyên nhân máy bị tải bởi stack compose. Vẫn không đạt bất biến (4): "
+         "mỗi lần {lo}-{hi} lượt lỗi 'i/o timeout' (kiểm tra admit và script hold trên Redis); bất biến (1)(2)(3) {inv}. "
+         "Kết luận: nguyên nhân là mạng ảo Docker Desktop/Windows với 10.000 kết nối đồng thời, không phải tải của stack.".format(
+             lo=min(r[2] for r in a_quiet), hi=max(r[2] for r in a_quiet),
+             inv="vẫn đạt, không lần nào bán vượt" if not any(r[3] for r in a_quiet) else "KHÔNG ĐẠT")),
         ("OVS-001", "TestNoOversell_UnderExtremeConcurrency", desc_a, exp_a,
          f"GitHub Actions ubuntu (run {ci_id})", *summary(a_ci), "Bước 'oversell smoke' của workflow Integration trên develop."),
         ("OVS-002", "TestNoOversell_WithConcurrentExpiry", desc_b, exp_b,
@@ -111,10 +119,11 @@ def build(ws):
     r += 1
     ws.cell(row=r, column=1, value="Chi tiết từng lần chạy OVS-001 trên laptop").font = BOLD
     r += 1
-    put(ws, r, ["Lần", "Kết quả", "Thời gian (s)", "Lượt lỗi hệ thống (i/o timeout)", "Bán vượt quota?"], HEAD, BOLD)
-    for i, (ok, sec, err, broken) in enumerate(a_local, start=1):
-        r += 1
-        put(ws, r, [i, "PASS" if ok else "FAIL", sec, err, "CÓ" if broken else "Không"])
+    put(ws, r, ["Lần", "Stack compose", "Kết quả", "Thời gian (s)", "Lượt lỗi hệ thống (i/o timeout)", "Bán vượt quota?"], HEAD, BOLD)
+    for label, runs in (("Đang bật", a_local), ("Đã tắt", a_quiet)):
+        for i, (ok, sec, err, broken) in enumerate(runs, start=1):
+            r += 1
+            put(ws, r, [i, label, "PASS" if ok else "FAIL", sec, err, "CÓ" if broken else "Không"])
 
     for col, w in zip("ABCDEFGHIJ", [10, 34, 40, 48, 30, 11, 8, 8, 11, 60]):
         ws.column_dimensions[col].width = w
