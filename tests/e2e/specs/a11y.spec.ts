@@ -170,7 +170,7 @@ for (const theme of THEMES) {
       api.forbid("GET", P.stream, "khong duoc mo stream khi join that bai");
 
       await clickJoinFromEvent(page);
-      await expect(page.getByRole("alert").filter({ hasText: "Bạn cần đăng nhập và xác thực OTP" })).toBeVisible();
+      await expect(page.getByRole("alert").filter({ hasText: "Bạn cần đăng nhập trước khi vào phòng chờ." })).toBeVisible();
       expect(new URL(page.url()).pathname).toBe(`/waiting/${EVENT_ID}`);
       await prepareForScan(page, { theme });
       await expectNoSeriousA11yViolations(page, `/waiting join 401 | ${theme}`);
