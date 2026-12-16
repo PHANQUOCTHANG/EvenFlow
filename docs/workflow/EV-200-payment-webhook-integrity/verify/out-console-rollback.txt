@@ -1,0 +1,57 @@
+[X01] 400 quantity là chuỗi "2" -> {"detail":"body khong hop le","status":400,"title":"Bad Request","type":"about:blank"}
+
+[X02] 422 quantity âm -1 -> {"detail":"so luong ve moi don khong hop le","status":422,"title":"Unprocessable Entity","type":"/problems/quantity-not-allowed"}
+
+[X03] 422 quantity vượt int32 (2147483648) -> {"detail":"so luong ve moi don khong hop le","status":422,"title":"Unprocessable Entity","type":"/problems/quantity-not-allowed"}
+
+[X04] 400 quantity số thực 1.5 -> {"detail":"body khong hop le","status":400,"title":"Bad Request","type":"about:blank"}
+
+[X05] 409 ticket_type_id UUID không tồn tại -> {"detail":"rat tiec, hang ve nay da het","status":409,"title":"Conflict","type":"about:blank"}
+
+[X06] 503 ticket_type_id không phải UUID -> {"detail":"he thong dang ban, vui long thu lai","status":503,"title":"Service Unavailable","type":"about:blank"}
+
+[X07] 200 Content-Type text/plain -> {"order_id":"c700c0f5-b660-4d6b-9624-f15878c19433","hold_id":"cbd65513-01d8-5a5f-1c09-a0e57898c2a1","expires_at":"2026-12-16T10:23:53.558631
+[X08] 200 giữ 1 vé hợp lệ (để thử thanh toán) -> {"order_id":"c700c0f5-b660-4d6b-9624-f15878c19433","hold_id":"cbd65513-01d8-5a5f-1c09-a0e57898c2a1","expires_at":"2026-12-16T10:23:53.558631
+[X09] 200 xem đơn để lấy số tiền thật -> {"created_at":"2026-12-16T10:13:53.558939Z","currency":"VND","event_id":"11111111-1111-4111-8111-111111111111","event_title":"EventFlow Demo
+[X10] 422 tạo thanh toán với số tiền 1 đồng (thấp hơn đơn) -> {"detail":"số tiền thanh toán không khớp với giá trị đơn hàng: don yeu cau 50000000 nhung nhan 1","status":422,"title":"Unprocessable Entity
+[X11] 400 tạo thanh toán số tiền âm -> {"detail":"dữ liệu thanh toán không hợp lệ: so tien phai lon hon 0","status":400,"title":"Bad Request","type":"about:blank"}
+
+[X12] 200 khách B tạo thanh toán cho đơn của khách A -> {"payment_id":"629b304d-e085-49f8-b993-33e63f733c78","order_id":"c700c0f5-b660-4d6b-9624-f15878c19433","redirect_url":"http://localhost:3000
+[X13] 200 tạo thanh toán đúng số tiền -> {"payment_id":"629b304d-e085-49f8-b993-33e63f733c78","order_id":"c700c0f5-b660-4d6b-9624-f15878c19433","redirect_url":"http://localhost:3000
+[X14] 200 webhook SUCCESS nhưng số tiền sai (amount=1) -> {"status":"ok","order_id":"c700c0f5-b660-4d6b-9624-f15878c19433","payment_id":"629b304d-e085-49f8-b993-33e63f733c78","already_processed":fal
+[X15] 200 đơn sau webhook sai số tiền -> {"created_at":"2026-12-16T10:13:53.558939Z","currency":"VND","event_id":"11111111-1111-4111-8111-111111111111","event_title":"EventFlow Demo
+[X16] 200 webhook FAILED cho cùng giao dịch -> {"status":"ok","order_id":"c700c0f5-b660-4d6b-9624-f15878c19433","payment_id":"629b304d-e085-49f8-b993-33e63f733c78","already_processed":fal
+[X17] 200 đơn sau webhook FAILED -> {"created_at":"2026-12-16T10:13:53.558939Z","currency":"VND","event_id":"11111111-1111-4111-8111-111111111111","event_title":"EventFlow Demo
+[X18] 409 huỷ giữ chỗ của đơn đã có thanh toán đang chờ -> {"detail":"don dang thanh toan hoac da thanh toan, khong the huy giu ve","status":409,"title":"Conflict","type":"/problems/hold-not-cancella
+[X19] 500 webhook SUCCESS đúng số tiền sau khi đã huỷ giữ chỗ -> {"detail":"lỗi xử lý webhook","status":500,"title":"Internal Server Error","type":"about:blank"}
+
+[X20] 200 trạng thái đơn và thanh toán cuối cùng -> {"created_at":"2026-12-16T10:13:53.558939Z","currency":"VND","event_id":"11111111-1111-4111-8111-111111111111","event_title":"EventFlow Demo
+[X21] 200 trạng thái thanh toán cuối cùng -> {"payment_id":"629b304d-e085-49f8-b993-33e63f733c78","order_id":"c700c0f5-b660-4d6b-9624-f15878c19433","provider":"sandbox","provider_txn_id
+[V01] 200 giữ vé mới (sau khi huỷ/hết đơn cũ) -> {"order_id":"13fef2a7-c989-4ff7-9b25-da84041d1abf","hold_id":"40969c16-f26f-fcba-87f4-399eb6a77e17","expires_at":"2026-12-16T10:24:06.835304
+[V02] 200 tạo thanh toán đúng số tiền -> {"payment_id":"1e42f14a-c6fe-486b-aa2a-155309095b5a","order_id":"13fef2a7-c989-4ff7-9b25-da84041d1abf","redirect_url":"http://localhost:3000
+[V03] 200 webhook SUCCESS đúng số tiền -> {"status":"ok","order_id":"13fef2a7-c989-4ff7-9b25-da84041d1abf","payment_id":"1e42f14a-c6fe-486b-aa2a-155309095b5a","already_processed":fal
+[V04] 200 webhook FAILED đến muộn -> {"status":"ok","order_id":"13fef2a7-c989-4ff7-9b25-da84041d1abf","payment_id":"1e42f14a-c6fe-486b-aa2a-155309095b5a","already_processed":fal
+[V05] 200 trạng thái thanh toán sau FAILED muộn -> {"payment_id":"1e42f14a-c6fe-486b-aa2a-155309095b5a","order_id":"13fef2a7-c989-4ff7-9b25-da84041d1abf","provider":"sandbox","provider_txn_id
+[V06] 500 webhook SUCCESS gửi lại -> {"detail":"lỗi xử lý webhook","status":500,"title":"Internal Server Error","type":"about:blank"}
+
+[Y01] 200 join lần 2 khi đã ADMITTED -> {"is_new":false,"poll_after_ms":3000,"queue_token":"q1.eyJlaWQiOiIxMTExMTExMS0xMTExLTQxMTEtODExMS0xMTExMTExMTExMTEiLCJzdWIiOiI5YTVhMzJhOC0xM
+[Y02] 200 join sự kiện UUID không tồn tại -> {"is_new":true,"poll_after_ms":3000,"queue_token":"q1.eyJlaWQiOiI5YjM0NzgwYi1kNTlhLTRmNDctODFmMS03ZjZiYmJkZWU5NGQiLCJzdWIiOiI1YWU1OGEwOS01Mj
+[Y03] 200 join với event id không phải UUID -> {"is_new":true,"poll_after_ms":3000,"queue_token":"q1.eyJlaWQiOiJhYmMiLCJzdWIiOiI1YWU1OGEwOS01MjYyLTQ1MmYtYjllYS0wZDE2NDYyMjY2MDciLCJkaWQiOi
+[Y04] 401 status với queue token rác -> {"detail":"queue token khong hop le","status":401,"title":"Unauthorized","type":"/problems/queue-token-invalid"}
+
+[Y05] 400 heartbeat không có queue token -> {"detail":"thieu X-Queue-Token","status":400,"title":"Bad Request","type":"about:blank"}
+
+[Y06.1] 200 poll status liên tục không chờ (lần 1) -> {"state":"ADMITTED","rank":0,"queue_depth":0,"admit_rate":50,"eta_seconds":-1,"poll_after_ms":3000,"expires_at":1797416928176}
+
+[Y06.2] 200 poll status liên tục không chờ (lần 2) -> {"state":"ADMITTED","rank":0,"queue_depth":0,"admit_rate":50,"eta_seconds":-1,"poll_after_ms":3000,"expires_at":1797416928176}
+
+[Y06.3] 200 poll status liên tục không chờ (lần 3) -> {"state":"ADMITTED","rank":0,"queue_depth":0,"admit_rate":50,"eta_seconds":-1,"poll_after_ms":3000,"expires_at":1797416928176}
+
+[Y06.4] 429 poll status liên tục không chờ (lần 4) -> {"detail":"qua nhieu request, vui long thu lai sau","status":429,"title":"Too Many Requests","type":"/problems/rate-limited"}
+
+[Y06.5] 429 poll status liên tục không chờ (lần 5) -> {"detail":"qua nhieu request, vui long thu lai sau","status":429,"title":"Too Many Requests","type":"/problems/rate-limited"}
+
+[Y07] 202 câu hỏi trợ lý chứa thẻ <script> -> {"status":"queued","job_id":"78e8a8fb-e0d2-4604-a1ab-16eb1a1e7ceb","poll_url":"/v1/assistant/messages/78e8a8fb-e0d2-4604-a1ab-16eb1a1e7ceb",
+[Y08] 422 câu hỏi trợ lý chỉ gồm khoảng trắng -> {"type":"about:blank","title":"Cau hoi khong hop le","status":422,"detail":"Cau hoi phai co tu 1 den 500 ky tu."}
+[Y09] 202 câu hỏi trợ lý dạng prompt injection -> {"status":"queued","job_id":"35317352-9c13-4d35-bc83-b3fa53e43060","poll_url":"/v1/assistant/messages/35317352-9c13-4d35-bc83-b3fa53e43060",
+saved 40 probes to D:/Documents/Nam4-1/Project1/EvenFlow-payfix/docs/workflow/EV-200-payment-webhook-integrity/verify/out/sessions.json
