@@ -32,6 +32,7 @@ jobs:
             services/ticketing/go.sum
             services/waitingroom/go.sum
             services/event/go.sum
+            services/antibot/go.sum
       - name: go test -tags=integration (ticketing)
         working-directory: services/ticketing
         run: go test -tags=integration ./... -count=1 -timeout=10m
@@ -127,4 +128,16 @@ jobs:
           REQUIRE_PASS: "1"
         run: |
           bash "$GITHUB_WORKSPACE/.github/scripts/run-and-report-tests.sh" "TestRefreshTokenRepo|TestIdentityRepo|TestDeviceRepo" \
+            go test -v -tags=integration ./internal/... -count=1 -timeout=10m
+      # antibot (EV-177, EV-173): bot_decisions luu/doc/loc tren Postgres that; feature store cua so
+      # hanh vi R1/R4/R6/R7 va co go chan tren Redis that. Cung quy tac fail-khong-skip.
+      - name: go vet -tags=integration (antibot)
+        working-directory: services/antibot
+        run: go vet -tags=integration ./...
+      - name: go test -tags=integration (antibot)
+        working-directory: services/antibot
+        env:
+          REQUIRE_PASS: "1"
+        run: |
+          bash "$GITHUB_WORKSPACE/.github/scripts/run-and-report-tests.sh" TestTichHop \
             go test -v -tags=integration ./internal/... -count=1 -timeout=10m
