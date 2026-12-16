@@ -75,6 +75,30 @@
     will-change: transform;
   }
 
+  .ef-tab-enter {
+    animation: ef-fade-slide-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ef-stage-beam {
+    animation: ef-beam-breathe 4.4s ease-in-out infinite;
+  }
+
+  .ef-stagger-1 {
+    animation-delay: 50ms;
+  }
+
+  .ef-stagger-2 {
+    animation-delay: 110ms;
+  }
+
+  .ef-stagger-3 {
+    animation-delay: 170ms;
+  }
+
+  .ef-stagger-4 {
+    animation-delay: 230ms;
+  }
+
   /* DESIGN.md: ton trong reduced motion cho moi chi bao dang tai va hoat anh. */
   @media (prefers-reduced-motion: reduce) {
     .ef-spin,
@@ -84,8 +108,17 @@
     .ef-drawer-enter,
     .ef-orbit-slow,
     .ef-orbit-reverse,
-    .ef-heartbeat-ping {
+    .ef-heartbeat-ping,
+    .ef-tab-enter,
+    .ef-stage-beam {
       animation: none;
+    }
+
+    .ef-stagger-1,
+    .ef-stagger-2,
+    .ef-stagger-3,
+    .ef-stagger-4 {
+      animation-delay: 0ms;
     }
 
     .ef-rank-wheel {
@@ -155,6 +188,18 @@
   100% {
     transform: scale(2);
     opacity: 0;
+  }
+}
+
+@keyframes ef-beam-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleX(1.04);
   }
 }
 

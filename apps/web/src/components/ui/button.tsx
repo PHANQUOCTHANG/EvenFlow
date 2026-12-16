@@ -64,7 +64,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={handleClick}
       className={cn(
         "ef-focus-ring relative inline-flex items-center justify-center gap-sm rounded-control",
-        "transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+        "transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:active:scale-100",
         VARIANT[variant],
         SIZE[size],
         className,
