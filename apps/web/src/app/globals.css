@@ -219,4 +219,8 @@
   .ef-ticket-sheen {
     display: none !important;
   }
+
+  .ef-no-print {
+    display: none !important;
+  }
 }
