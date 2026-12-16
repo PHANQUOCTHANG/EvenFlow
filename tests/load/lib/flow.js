@@ -13,10 +13,11 @@ export function identityFor(n) {
   return `00000000-0000-4000-9000-${String(n).padStart(12, "0")}`;
 }
 
-// Device id of identity n: claim "did" of its access token and anti-bot "fp".
+// Device id of identity n: claim "did" of its access token and anti-bot "fp". Must be a UUID:
+// the gateway forwards it as X-Device-Id and authx.PrincipalFromHeaders rejects anything else (401).
 export function deviceFor(n) {
   checkN(n);
-  return `ltd-${String(n).padStart(12, "0")}`;
+  return `00000000-0000-4000-a000-${String(n).padStart(12, "0")}`;
 }
 
 export const IDEM_STEPS = ["hold", "pay", "issue"];
