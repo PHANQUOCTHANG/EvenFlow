@@ -1,6 +1,7 @@
 "use client";
 
 import { useT } from "@/components/i18n/locale-provider";
+import { MoonIcon, SunIcon } from "@/components/ui/icons";
 import { useTheme } from "@/hooks/use-theme";
 import { cn } from "@/lib/cn";
 
@@ -22,7 +23,7 @@ export function ThemeToggle({ className }: { className?: string }) {
         className,
       )}
     >
-      <span aria-hidden="true">{isDark ? "☾" : "☀"}</span>
+      {isDark ? <MoonIcon size={16} /> : <SunIcon size={16} />}
       <span>{isDark ? t("theme.dark") : t("theme.light")}</span>
     </button>
   );
