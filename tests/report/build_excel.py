@@ -6,7 +6,7 @@ Run from the repository root:
 
 Inputs (all optional; missing inputs give empty tables or placeholder sheets):
   tests/postman/testcases.csv   + newman JUnit XML under tests/postman/**   -> EventFlow_Testcase_API.xlsx
-  tests/selenium/testcases.csv  + pytest JUnit XML under tests/selenium/** -> EventFlow_Testcase_UI.xlsx
+  (UI/E2E sheets live in EventFlow_Testcase_UI_E2E.xlsx, built by build_ui_workbook.py)
   tests/jmeter/**/*.jtl (CSV JTL)                                          -> EventFlow_Performance.xlsx
   tests/report/new_defects.csv (defects found by the new runs)             -> EventFlow_DefectLog.xlsx
 """
@@ -655,8 +655,6 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     build_testcase_book(ROOT / "tests/postman/testcases.csv", ROOT / "tests/postman",
                         OUT / "EventFlow_Testcase_API.xlsx", "API")
-    build_testcase_book(ROOT / "tests/selenium/testcases.csv", ROOT / "tests/selenium",
-                        OUT / "EventFlow_Testcase_UI.xlsx", "UI")
     build_performance(OUT / "EventFlow_Performance.xlsx")
     build_defects(OUT / "EventFlow_DefectLog.xlsx")
     return 0

@@ -5,7 +5,6 @@
 | Output | Built from |
 |---|---|
 | `EventFlow_Testcase_API.xlsx` | `tests/postman/testcases.csv` + every newman JUnit XML under `tests/postman/` |
-| `EventFlow_Testcase_UI.xlsx` | `tests/selenium/testcases.csv` + every pytest JUnit XML under `tests/selenium/` |
 | `EventFlow_Performance.xlsx` | every CSV `.jtl` under `tests/jmeter/` (placeholder sheet if none) |
 | `EventFlow_DefectLog.xlsx` | documented defects in the script + optional `tests/report/new_defects.csv` |
 
