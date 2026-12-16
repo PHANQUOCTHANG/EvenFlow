@@ -5241,7 +5241,7 @@
           }
         },
         {
-          "name": "API-095 Webhook cho don khong ton tai",
+          "name": "API-095 Webhook den truoc khi don ton tai -> luu payment_inbox (BR-O6)",
           "event": [
             {
               "listen": "test",
@@ -5249,15 +5249,9 @@
                 "type": "text/javascript",
                 "exec": [
                   "const _tid = pm.info.requestName.split(' ')[0];",
-                  "const _codes = [404, 400];",
-                  "pm.test(_tid + ' HTTP status thuoc ' + _codes.join('/'), () => pm.expect(_codes).to.include(pm.response.code));",
-                  "pm.test(_tid + ' Body la problem+json (RFC 7807): type/title/status', () => {",
-                  "  pm.expect(pm.response.headers.get('Content-Type') || '').to.match(/application\\/problem\\+json/);",
-                  "  const b = pm.response.json();",
-                  "  pm.expect(b).to.have.property('title');",
-                  "  pm.expect(b).to.have.property('status', pm.response.code);",
-                  "  pm.expect(b).to.have.property('type');",
-                  "});"
+                  "// BR-O6 (EV-152): webhook cho don chua ton tai duoc luu vao payment_inbox va replay sau, nen tra 200.",
+                  "pm.test(_tid + ' HTTP status 200 (chap nhan, luu inbox)', () => pm.response.to.have.status(200));",
+                  "pm.test(_tid + ' Body co stored_in_inbox = true', () => pm.expect(pm.response.json()).to.have.property('stored_in_inbox', true));"
                 ]
               }
             }
