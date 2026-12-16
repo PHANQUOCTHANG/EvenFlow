@@ -20,11 +20,14 @@ HOLDS = api_stub.queue_paths(SETTINGS.event_id)["holds"]
 @pytest.mark.real_stack
 def test_UI_010_select_tier_updates_summary(driver):
     """UI-010 - Chon ve: chon 1 ve hang Standard -> so luong = 1, tom tat don hang hien hang ve,
-    nut "Giu ve va thanh toan" bat duoc."""
+    nut "Giu ve va thanh toan" bat duoc. Thiet ke (checkout-view.tsx): vao trang hang ve dau tien
+    (Standard) duoc chon san x1 -> giam ve 0 truoc de co trang thai "chua chon ve"."""
     checkout = enter_checkout_real(driver)
-    assert checkout.quantity(TIER) == 0
+    assert checkout.quantity(TIER) == 1, "mac dinh chon san hang ve dau tien x1"
+    checkout.set_quantity(TIER, 0)
+    assert not checkout.summary_mentions(TIER), "so luong 0 thi tom tat khong con hang ve"
     hold_buttons = [b for b in driver.find_elements(*checkout.HOLD) if b.is_displayed()]
-    assert all(not b.is_enabled() for b in hold_buttons), "chua chon ve thi nut giu phai tat"
+    assert hold_buttons and all(not b.is_enabled() for b in hold_buttons), "chua chon ve thi nut giu phai tat"
 
     checkout.increase(TIER)
     checkout.wait_quantity(TIER, 1)
@@ -41,7 +44,8 @@ def test_UI_011_quantity_limits_bva(driver):
     limit = checkout.max_per_order(TIER)
     assert limit >= 1
 
-    # Bien duoi: 0 -> nut giam bi khoa.
+    # Bien duoi: 0 -> nut giam bi khoa (trang chon san x1 -> giam ve 0).
+    checkout.set_quantity(TIER, 0)
     assert checkout.quantity(TIER) == 0
     assert not checkout.decrease_button(TIER).is_enabled()
 
@@ -70,8 +74,7 @@ def test_UI_012_hold_shows_10_minute_countdown(driver):
     (<= 10:00, > 09:00) va dem nguoc; nut "Tiep tuc thanh toan" xuat hien."""
     checkout = enter_checkout_real(driver)
     try:
-        checkout.increase(TIER)
-        checkout.wait_quantity(TIER, 1)
+        checkout.set_quantity(TIER, 1)
         checkout.hold()
         checkout.wait_hold_active()
 
@@ -88,8 +91,7 @@ def test_UI_013_cancel_hold_with_confirmation(driver):
     giu ve; xac nhan "Huy giu ve" tra ve kho, dong ho bien mat, quay lai "Giu ve va thanh toan"."""
     checkout = enter_checkout_real(driver)
     try:
-        checkout.increase(TIER)
-        checkout.wait_quantity(TIER, 1)
+        checkout.set_quantity(TIER, 1)
         checkout.hold()
         checkout.wait_hold_active()
 
@@ -113,8 +115,7 @@ def test_UI_014_hold_expiry_message(driver):
     stub.on("POST", HOLDS, api_stub.hold_created(expires_in_ms=6_000))
     checkout = enter_checkout_stubbed(driver, stub)
 
-    checkout.increase(TIER)
-    checkout.wait_quantity(TIER, 1)
+    checkout.set_quantity(TIER, 1)
     checkout.hold()
     checkout.wait_hold_active()
 
@@ -131,8 +132,7 @@ def test_UI_015_hold_sold_out_conflict(driver):
     stub.on("POST", HOLDS, api_stub.problem(409, "Conflict", "sold out"))
     checkout = enter_checkout_stubbed(driver, stub)
 
-    checkout.increase(TIER)
-    checkout.wait_quantity(TIER, 1)
+    checkout.set_quantity(TIER, 1)
     checkout.hold()
 
     checkout.visible(checkout.summary_alert("vừa được người khác mua hết"), timeout=20)

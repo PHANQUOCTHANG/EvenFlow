@@ -25,7 +25,13 @@ class CheckoutPage(BasePage):
         By.XPATH,
         "//div[@data-state][.//span[normalize-space(.)='Thời gian giữ vé còn']]//span[contains(@class,'tabular-nums')]",
     )
-    HOLD_EXPIRED_LABEL = (By.XPATH, "//div[@data-state]//span[normalize-space(.)='Đã hết thời gian giữ vé']")
+    # Het han: dong ho (server-expiry-countdown) bi go, tom tat don hien Alert role=alert
+    # "Da het thoi gian giu ve" (order-summary.tsx NOTICE.expired) -> chap nhan ca hai cach hien.
+    HOLD_EXPIRED_LABEL = (
+        By.XPATH,
+        "//div[@data-state]//span[normalize-space(.)='Đã hết thời gian giữ vé']"
+        " | //section[@aria-label='Tóm tắt đơn hàng']//*[@role='alert'][contains(normalize-space(.), 'Đã hết thời gian giữ vé')]",
+    )
     CLOCK_RX = re.compile(r"^\d{2}:\d{2}$")
 
     def wait_loaded(self, timeout: int | None = None) -> None:
@@ -50,6 +56,17 @@ class CheckoutPage(BasePage):
 
     def wait_quantity(self, tier: str, value: int) -> None:
         self.wait().until(lambda d: self.quantity(tier) == value)
+
+    def set_quantity(self, tier: str, value: int) -> None:
+        """Dua so luong ve `value` bang nut +/- (checkout-view.tsx chon san hang ve dau tien x1)."""
+        self.wait_hydrated(self.increase_button(tier))
+        for _ in range(20):
+            current = self.quantity(tier)
+            if current == value:
+                return
+            (self.increase if current < value else self.decrease)(tier)
+            self.wait_quantity(tier, current + (1 if current < value else -1))
+        raise AssertionError(f"khong dua duoc so luong {tier} ve {value}")
 
     def max_per_order(self, tier: str) -> int:
         """Doc "Toi da N ve" trong the cua hang ve (gioi han do server tinh, BR-O4)."""

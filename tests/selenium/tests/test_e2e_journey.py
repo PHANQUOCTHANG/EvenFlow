@@ -1,5 +1,6 @@
 """Hanh trinh dau-cuoi tren stack that: dang nhap -> phong cho -> duoc vao -> chon ve -> giu cho
--> thanh toan sandbox -> ve QR. Khong gia lap endpoint nao."""
+-> thanh toan sandbox -> ve QR. Khong gia lap endpoint nao; chi dong vai cong thanh toan gui
+webhook sandbox (cong sandbox khong tu goi IPN, giong deploy/scripts/demo.sh)."""
 
 from __future__ import annotations
 
@@ -36,8 +37,7 @@ def test_UI_030_full_purchase_journey(driver):
     checkout.wait_loaded(timeout=30)
 
     # 4. Chon ve
-    checkout.increase(SETTINGS.tier_name)
-    checkout.wait_quantity(SETTINGS.tier_name, 1)
+    checkout.set_quantity(SETTINGS.tier_name, 1)
 
     # 5. Giu cho 10 phut
     checkout.hold()
@@ -54,8 +54,11 @@ def test_UI_030_full_purchase_journey(driver):
     assert payment.pay_button_text().startswith("Thanh toán ")
     payment.pay(timeout=SETTINGS.payment_timeout)
 
-    # 7. Ve QR
+    # 7. Cong thanh toan gui IPN (sandbox khong tu gui -> test dong vai cong, xem ResultPage)
     result = ResultPage(driver)
+    result.send_sandbox_provider_webhook()
+
+    # 8. Ve QR
     result.wait_paid(timeout=SETTINGS.payment_timeout)
     count = result.wait_qr_ready(timeout=SETTINGS.payment_timeout)
     assert count >= 1, "phai co it nhat 1 ve QR"

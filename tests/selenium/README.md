@@ -108,7 +108,13 @@ Kết quả:
 
 ## Giới hạn đã biết
 
-- Bộ test được viết khi stack không chạy được (Docker tắt); đã kiểm `py_compile` + `ruff`, chưa chạy
-  trên trình duyệt thật. Lần chạy đầu với `make up` có thể cần chỉnh nhỏ locator/thời gian chờ.
+- Đã chạy thật trên stack (2026-12-16). Lần chạy đầu 17/21 FAIL do lỗi của test: mỗi test mở profile
+  Chrome mới -> mỗi lần đăng nhập là "thiết bị mới", tài khoản giới hạn 5 thiết bị (EV-113) -> 429
+  `too-many-devices`. `LoginPage` nay ghim `localStorage["ef:device-id"]` cố định cho cả bộ. Nếu tài
+  khoản demo đã đủ 5 thiết bị từ trước, xoá bớt bản ghi `devices` của demo@eventflow.local.
+- Trang chọn vé chọn sẵn hạng đầu tiên x1 (thiết kế) -> test dùng `set_quantity` thay vì giả định 0.
+- Cổng sandbox chỉ redirect, không tự gửi IPN: UI-030 đóng vai cổng, POST
+  `/v1/payments/webhook/sandbox` với tham số cổng trả về trên URL (giống `deploy/scripts/demo.sh`).
+- UI-002 FAIL do lỗi sản phẩm thật (DEF-UI-001 trong `tests/report/new_defects.csv`).
 - UI-001/010–013/030 phụ thuộc tốc độ admit của hàng đợi thật (`ADMIT_TIMEOUT`).
-- UI-030 phụ thuộc webhook sandbox → payment → phát hành vé; nếu worker chậm, tăng `PAYMENT_TIMEOUT`.
+- UI-030 phụ thuộc payment → outbox → phát hành vé; nếu worker chậm, tăng `PAYMENT_TIMEOUT`.
