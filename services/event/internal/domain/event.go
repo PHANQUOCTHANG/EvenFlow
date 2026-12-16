@@ -119,7 +119,7 @@ func (e *Event) UpdateDetails(
 	}
 
 	if !startsAt.After(saleStartAt) {
-		return nil
+		return ErrInvalidEventDates
 	}
 
 	e.Title = trimmedTitle
