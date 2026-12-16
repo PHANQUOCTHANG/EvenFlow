@@ -34,3 +34,23 @@ func TestEvaluateConnection_EVF58(t *testing.T) {
 		}
 	})
 }
+
+// EV-205: tham so <= 0 dung mac dinh 90s + 5 phut; bien chinh xac tai moc.
+func TestEvaluateConnection_DefaultsAndBoundaries(t *testing.T) {
+	t0 := int64(1_700_000_000_000)
+	disc := DefaultDisconnectAfter.Milliseconds()
+	grace := DefaultGracePeriod.Milliseconds()
+
+	if got := EvaluateConnection(t0, 0, 0, t0+disc); got.Disconnected || got.State != StateQueued || got.GraceExpiresAtMs != t0+disc+grace {
+		t.Errorf("tai dung moc 90s van ACTIVE (<=), nhan %+v", got)
+	}
+	if got := EvaluateConnection(t0, -1, -1, t0+disc+1); !got.Disconnected || got.State != StateQueued || got.RemainingGraceMs != grace-1 {
+		t.Errorf("qua 90s 1ms: GRACE, con %dms, nhan %+v", grace-1, got)
+	}
+	if got := EvaluateConnection(t0, 0, 0, t0+disc+grace); !got.Disconnected || got.State != StateQueued {
+		t.Errorf("tai dung het grace van giu cho, nhan %+v", got)
+	}
+	if got := EvaluateConnection(t0, 0, 0, t0+disc+grace+1); got.State != StateDropped || !got.Disconnected || got.RemainingGraceMs != 0 {
+		t.Errorf("qua grace 1ms phai DROPPED, nhan %+v", got)
+	}
+}
