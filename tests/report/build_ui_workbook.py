@@ -6,7 +6,7 @@ screen with the RESULT / EXCUTION / type blocks and the 11-column test-case tabl
 matching result is "Not run". Inputs (all optional, missing = Not run):
 
   tests/selenium/testcases.csv + tests/selenium/report/junit.xml      -> UI-* sheets
-  tests/e2e/specs/*.spec.ts + tests/report/raw/playwright-junit.xml    -> PW-* sheets
+  tests/e2e/specs/*.spec.ts + tests/report/raw/playwright/junit.xml    -> PW-* sheets
   tests/report/raw/unit-go-<module>.json        (go test -json)        -> UNIT-GO-* sheets
   tests/report/raw/unit-web-junit.xml           (vitest junit)         -> UNIT-WEB
   tests/report/raw/unit-ai-junit.xml            (pytest junit)         -> UNIT-AI
@@ -464,13 +464,57 @@ PW_REASON = ("Not run: cấu hình Playwright cần cổng :3000 (Next build v�
              "backend giả lập.")
 
 
+PW_JUNIT = RAW / "playwright" / "junit.xml"
+PW_NOTE = ("Kết quả từ tests/report/raw/playwright/junit.xml (Playwright 1.49.1, Chrome headless, workers=1, "
+           "web production build :3000); backend giả lập (page.route + stub API :8080)")
+# Failed tests triaged in tests/report/new_defects.csv: substring of the test title -> (short reason, defect id)
+PW_TRIAGE = [
+    ("organizer workspace (/events, /events/new, /sales)",
+     "axe color-contrast (serious) trên .text-fg-inverse ở /organizer/events (class không có trong token)", "DEF-UI-003"),
+    ("validates invalid identifier client-side",
+     "axe color-contrast (serious) trên .text-red-500 (thông báo lỗi 12.5px)", "DEF-UI-004"),
+    ("bi chuyen ve /unauthorized 403",
+     "h1 \"403 - Quyền truy cập bị từ chối\" hidden: thẻ max-w-md = 16px (--spacing-md)", "DEF-UI-005"),
+    ("no horizontal scroll at",
+     "dừng ở /unauthorized: h1 hidden do thẻ max-w-md = 16px (--spacing-md)", "DEF-UI-005"),
+]
+
+
+def pw_remark(title, st, msg):
+    if st != "Failed":
+        return ""
+    for key, reason, did in PW_TRIAGE:
+        if key in title:
+            return f"Lỗi: {reason} → {did}"
+    first = next((ln.strip() for ln in msg.splitlines() if "Error" in ln), msg.strip().splitlines()[0] if msg else "")
+    return "Lỗi: " + shorten(re.sub(r"\x1b\[[0-9;]*m", "", first), 250)
+
+
+def pw_row(spec_name, n, sub, title, st, remarks):
+    return {"no": f"PW-{spec_name[:-8].upper()[:14]}-{n:02d}", "main": spec_name, "sub": sub,
+            "type": "UI" if spec_name.startswith(("a11y", "ui-ux", "i18n")) else classify(title),
+            "pre": "Web Next build production ở BASE_URL; backend giả lập (page.route + stub-api :8080)",
+            "desc": title, "steps": "Theo kịch bản Playwright trong " + spec_name,
+            "expected": "Các expect() trong test đều đạt", "result": st, "exec": "Automation", "remarks": remarks}
+
+
 def pw_sheets():
-    junit = RAW / "playwright-junit.xml"
-    res = {}
-    for cls, name, st, msg, tm in junit_cases(junit):
-        res[(Path(cls).name if cls else "", name.split(" › ")[-1])] = (st, msg)
+    specs = sorted((ROOT / "tests" / "e2e" / "specs").glob("*.spec.ts"))
+    cases = junit_cases(PW_JUNIT)
     out = []
-    for spec in sorted((ROOT / "tests" / "e2e" / "specs").glob("*.spec.ts")):
+    if cases:
+        by_spec = OrderedDict((sp.name, []) for sp in specs)
+        for cls, name, st, msg, _tm in cases:
+            spec_name = Path(cls).name if cls else "unknown.spec.ts"
+            parts = name.split(" › ")
+            title, sub = parts[-1], " › ".join(parts[:-1])
+            rows = by_spec.setdefault(spec_name, [])
+            rows.append(pw_row(spec_name, len(rows) + 1, sub, title, st, pw_remark(title, st, msg)))
+        for spec_name, rows in by_spec.items():
+            if rows:
+                out.append(CaseSheet(f"PW-{spec_name[:-8]}"[:31], f"Playwright E2E — {spec_name}", rows, PW_NOTE))
+        return out
+    for spec in specs:
         src = spec.read_text(encoding="utf-8")
         rows, describe = [], ""
         for m in re.finditer(r"test(\.describe)?(?:\.serial|\.only)?\(\s*([\"'`])(.+?)\2\s*,", src):
@@ -478,17 +522,9 @@ def pw_sheets():
             if m.group(1):
                 describe = title
                 continue
-            st, msg = res.get((spec.name, title), ("Not run", ""))
-            rows.append({"no": f"PW-{spec.name[:-8].upper()[:14]}-{len(rows) + 1:02d}", "main": spec.name,
-                         "sub": describe, "type": "UI" if spec.name.startswith(("a11y", "ui-ux", "i18n"))
-                         else classify(title),
-                         "pre": "Web Next build production ở BASE_URL; backend giả lập (page.route + stub-api :8080)",
-                         "desc": title, "steps": "Theo kịch bản Playwright trong " + spec.name,
-                         "expected": "Các expect() trong test đều đạt", "result": st, "exec": "Automation",
-                         "remarks": ("Lỗi: " + shorten(msg, 250)) if st == "Failed" else
-                         ("" if junit.exists() else "Chưa chạy (xem ghi chú đầu sheet)")})
-        out.append(CaseSheet(f"PW-{spec.name[:-8]}"[:31], f"Playwright E2E — {spec.name}", rows,
-                             None if junit.exists() else PW_REASON))
+            rows.append(pw_row(spec.name, len(rows) + 1, describe, title, "Not run",
+                               "Chưa chạy (xem ghi chú đầu sheet)"))
+        out.append(CaseSheet(f"PW-{spec.name[:-8]}"[:31], f"Playwright E2E — {spec.name}", rows, PW_REASON))
     return out
 
 
