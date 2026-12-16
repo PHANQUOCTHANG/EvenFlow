@@ -14,6 +14,13 @@ import (
 //go:embed testdata
 var testScriptsFS embed.FS
 
+// noscriptErr gia loi do server Redis tra ve. go-redis chi fallback sang EVAL khi loi
+// thoa redis.Error (co RedisError()); errors.New thi khong, nen Run se khong fallback.
+type noscriptErr string
+
+func (e noscriptErr) Error() string { return string(e) }
+func (noscriptErr) RedisError()     {}
+
 type fakeScripter struct {
 	redis.Scripter
 	loadCalls    []string
@@ -40,7 +47,7 @@ func (f *fakeScripter) EvalSha(ctx context.Context, _ string, keys []string, arg
 	f.lastArgs = slices.Clone(args)
 	if f.noscriptOnce {
 		f.noscriptOnce = false
-		return redis.NewCmdResult(nil, errors.New("NOSCRIPT No matching script. Please use EVAL."))
+		return redis.NewCmdResult(nil, noscriptErr("NOSCRIPT No matching script. Please use EVAL."))
 	}
 	return redis.NewCmdResult(f.result, nil)
 }
