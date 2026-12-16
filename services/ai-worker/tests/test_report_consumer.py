@@ -309,4 +309,4 @@ async def test_report_handler_invalid_json_payload_is_permanent_error() -> None:
 
     for bad_body in (b"{bad-json", b"[]", b"\xff\xfe"):
         with pytest.raises(PermanentError):
-            await fn(Delivery(body=bad_body, headers={}, message_id="m", routing_key="report"))
+            await fn(Delivery(body=bad_body, headers={}, message_id="m", routing_key="report", attempt=1))

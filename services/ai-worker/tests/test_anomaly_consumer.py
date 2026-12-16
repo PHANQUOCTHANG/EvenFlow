@@ -259,4 +259,4 @@ async def test_anomaly_consumer_parse_validation_errors() -> None:
     ]
     for body in bad_payloads:
         with pytest.raises(PermanentError):
-            await fn(Delivery(body=body, headers={}, message_id="m", routing_key="anomaly"))
+            await fn(Delivery(body=body, headers={}, message_id="m", routing_key="anomaly", attempt=1))
