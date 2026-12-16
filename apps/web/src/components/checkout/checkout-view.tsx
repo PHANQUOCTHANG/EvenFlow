@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Alert, Button } from "@/components/ui";
 import { CancelHoldDialog } from "@/components/checkout/cancel-hold-dialog";
+import { CheckoutStepper } from "@/components/checkout/checkout-stepper";
 import { OrderSummary, type OrderSummaryItem } from "@/components/checkout/order-summary";
 import {
   TicketTierCard,
@@ -185,6 +186,8 @@ export function CheckoutView({
 
   return (
     <div className={cn("mx-auto max-w-content space-y-lg py-md", className)}>
+      <CheckoutStepper currentStep="select" />
+
       {isTokenInvalid ? (
         <Alert variant="warning" title={t("checkout.tokenInvalidTitle")} className="mb-md">
           <p className="mb-sm">{t("checkout.tokenInvalidBody")}</p>
@@ -252,7 +255,7 @@ export function CheckoutView({
       ) : null}
 
       <header className="space-y-xs">
-        <h1 className="text-display-sm text-fg">Chọn vé — {event.title}</h1>
+        <h1 className="text-headline-xl text-fg">Chọn vé — {event.title}</h1>
         <p className="text-body-md text-fg-muted">{event.venue}</p>
       </header>
 
