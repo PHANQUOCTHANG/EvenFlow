@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { EventDetailSnapshot } from "@/lib/types/event";
@@ -40,5 +40,31 @@ describe("EventListView (AC-17)", () => {
     expect(screen.getByRole("alert")).toHaveTextContent(/Không tải được danh sách/);
     expect(screen.getByRole("link", { name: /tải lại trang/i })).toHaveAttribute("href", "/events");
     expect(screen.queryByText("Sự kiện 1")).not.toBeInTheDocument();
+  });
+
+  it("loc theo tu khoa va trang thai mo ban, cho phep xoa bo loc khi rong", () => {
+    render(
+      <EventListView
+        events={[
+          ev({ id: "1", title: "Concert Ha Noi", venue: "My Dinh", state: "ON_SALE" }),
+          ev({ id: "2", title: "Tech Summit", venue: "Quan 1", state: "SCHEDULED" }),
+          ev({ id: "3", title: "Acoustic Night", venue: "Da Lat", state: "SOLD_OUT" }),
+        ]}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Sắp mở bán" }));
+    expect(screen.getByText("Tech Summit")).toBeInTheDocument();
+    expect(screen.queryByText("Concert Ha Noi")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Tất cả" }));
+    const search = screen.getByRole("searchbox", { name: "Tìm kiếm sự kiện" });
+    fireEvent.change(search, { target: { value: "khong-ton-tai" } });
+
+    expect(screen.getByText(/Không tìm thấy sự kiện phù hợp/)).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Xoá bộ lọc" }));
+    expect(screen.getByText("Concert Ha Noi")).toBeInTheDocument();
+    expect(screen.getByText("Acoustic Night")).toBeInTheDocument();
   });
 });

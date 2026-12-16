@@ -99,6 +99,16 @@ export function EventActionPanel({
 
   // 2. Trang thai dang chay Jitter tai T0
   if (isJittering) {
+    const jitterPercent = jitterProgress
+      ? Math.min(
+          100,
+          Math.max(
+            4,
+            Math.round((jitterProgress.elapsedMs / Math.max(1, jitterProgress.totalMs)) * 100),
+          ),
+        )
+      : 12;
+
     return (
       <div
         className={className}
@@ -107,13 +117,19 @@ export function EventActionPanel({
         aria-live="polite"
         data-testid="jitter-state"
       >
-        <div className="flex flex-col items-center justify-center p-md rounded-container border border-border bg-surface text-center gap-sm">
+        <div className="flex flex-col items-center justify-center p-md rounded-panel border border-primary/40 bg-surface text-center gap-sm shadow-card">
           {/* Nhan mac dinh cua Spinner la tieng Viet ("Dang tai"), chua dich. */}
           <Spinner size="md" lang="vi" />
           <p className="text-body-md font-medium text-fg">
             {t("eventAction.dispatching")}
           </p>
-          <p className="text-body-xs text-fg-muted">
+          <div aria-hidden="true" className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-neutral-soft">
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-150 ease-linear motion-reduce:transition-none"
+              style={{ width: `${jitterPercent}%` }}
+            />
+          </div>
+          <p className="text-body-sm text-fg-muted">
             {jitterProgress
               ? t("eventAction.jitterRemaining", {
                   seconds: ((jitterProgress.remainingMs || 0) / 1000).toFixed(1),
@@ -129,7 +145,7 @@ export function EventActionPanel({
   if (!isTimeForSale) {
     return (
       <div className={className} lang={locale}>
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-md p-md rounded-container border border-border bg-surface">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-md p-md rounded-panel border border-border bg-surface">
           <div>
             <span className="text-label-md text-fg-muted block mb-xs">
               {t("eventAction.saleStartsAt")}
