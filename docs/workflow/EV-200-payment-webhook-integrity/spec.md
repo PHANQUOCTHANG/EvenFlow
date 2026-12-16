@@ -23,9 +23,14 @@ DEF-EXP-003 (500 khi gửi SUCCESS sau FAILED) là hệ quả của 002; không 
 - **AC-8** Đường replay `payment_inbox` và job đối soát vẫn hoạt động: đối soát dùng `order.TotalCents` nên khớp; inbox có số tiền sai thì không được đánh PAID (ở lại inbox).
 - **AC-9** Chạy lại `tests/exploratory/explore.py` trên stack đã build lại: X12 → 404; X14 → 422 và X15 đơn chưa PAID; X16 → 200 (payment còn PENDING nên ghi FAILED là hợp lệ). Thêm kịch bản đúng thứ tự lỗi gốc: SUCCESS đúng số tiền → FAILED → phải 200 `already_processed=true` và payment vẫn SUCCEEDED; không còn phản hồi 500.
 
+- **AC-4b** (bổ sung sau review kế hoạch, cùng loại lỗi với DEF-EXP-003) Webhook SUCCESS đến khi đơn đã PAID **hoặc ISSUED** → 200 `already_processed=true`, kể cả khi số tiền sai; đơn ở trạng thái khác (CANCELLED...) → **409** thay vì 500. Webhook FAILED cho đơn chưa tồn tại → lưu `payment_inbox` như BR-O6 thay vì 500.
+
 ## Ngoài phạm vi
 DEF-EXP-003 (sửa riêng nếu còn), DEF-EXP-005, DEF-EXP-006, chữ ký thật của sandbox, thay đổi schema DB (không cần migration).
 
 ## Ảnh hưởng tới bộ kiểm thử khác
 - Postman API-092..095, JMeter 3.6, k6, demo.sh đều đã gửi `amount` đúng → không đổi.
 - Selenium UI-030 (`result_page.send_sandbox_provider_webhook`) chuyển tiếp tham số từ URL redirect, chưa có `amount` → cần TCR thêm `amount` vào danh sách tham số (nhánh feature/testing-report).
+
+## Phê duyệt
+- Spec được người dùng (Trần Đình Võ) phê duyệt ngày 16/12/2026, gồm lựa chọn đối chiếu số tiền bắt buộc ở AC-3.
