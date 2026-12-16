@@ -5,6 +5,12 @@ import { ToastProvider } from "@/components/ui";
 import * as authApi from "@/lib/api/auth";
 import LoginForm from "./LoginForm";
 
+const identity: authApi.IdentityResponse = {
+  id: "u-1",
+  role: "buyer",
+  created_at: "2026-01-01T00:00:00Z",
+};
+
 vi.mock("next/image", () => ({
   default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
     // eslint-disable-next-line @next/next/no-img-element
@@ -82,7 +88,7 @@ describe("LoginForm", () => {
   });
 
   it("submits with local persist when remember is checked and session when unchecked", async () => {
-    vi.mocked(authApi.loginUser).mockResolvedValue(undefined);
+    vi.mocked(authApi.loginUser).mockResolvedValue(identity);
     renderLogin();
 
     const idInput = screen.getByLabelText("Email hoặc Số điện thoại");
@@ -132,7 +138,7 @@ describe("LoginForm", () => {
 
   it("handles Google OAuth success, failure, and onError", async () => {
     vi.mocked(authApi.loginWithGoogle)
-      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce(identity)
       .mockRejectedValueOnce({ detail: "Google lỗi" });
     renderLogin();
 

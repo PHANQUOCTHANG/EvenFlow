@@ -5,6 +5,12 @@ import { ToastProvider } from "@/components/ui";
 import * as authApi from "@/lib/api/auth";
 import RegisterForm from "./RegisterForm";
 
+const identity: authApi.IdentityResponse = {
+  id: "u-1",
+  role: "buyer",
+  created_at: "2026-01-01T00:00:00Z",
+};
+
 vi.mock("next/image", () => ({
   default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
     // eslint-disable-next-line @next/next/no-img-element
@@ -90,7 +96,7 @@ describe("RegisterForm", () => {
 
   it("completes email registration flow and stores identifier on sign-in click", async () => {
     vi.mocked(authApi.requestRegistrationOTP).mockResolvedValueOnce(undefined);
-    vi.mocked(authApi.verifyRegistrationOTP).mockResolvedValueOnce(undefined);
+    vi.mocked(authApi.verifyRegistrationOTP).mockResolvedValueOnce(identity);
     renderRegister();
 
     fireEvent.change(screen.getByLabelText("Email hoặc Số điện thoại"), { target: { value: "buyer@eventflow.local" } });
@@ -146,7 +152,7 @@ describe("RegisterForm", () => {
     vi.mocked(authApi.requestRegistrationOTP).mockResolvedValueOnce(undefined);
     vi.mocked(authApi.verifyRegistrationOTP)
       .mockRejectedValueOnce({ detail: "OTP Telegram sai" })
-      .mockResolvedValueOnce(undefined);
+      .mockResolvedValueOnce(identity);
     renderRegister();
 
     fireEvent.change(screen.getByLabelText("Email hoặc Số điện thoại"), { target: { value: "0912345678" } });
@@ -191,7 +197,7 @@ describe("RegisterForm", () => {
 
   it("handles Google OAuth success, rejected login, and onError", async () => {
     vi.mocked(authApi.loginWithGoogle)
-      .mockResolvedValueOnce(undefined)
+      .mockResolvedValueOnce(identity)
       .mockRejectedValueOnce({ detail: "Google token từ chối" });
     renderRegister();
 

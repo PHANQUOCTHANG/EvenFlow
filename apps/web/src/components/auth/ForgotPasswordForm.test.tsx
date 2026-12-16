@@ -84,7 +84,7 @@ describe("ForgotPasswordForm", () => {
     });
 
     const pwdInput = screen.getByLabelText("Mật khẩu mới");
-    const confirmInput = screen.getByLabelText("Xác nhận mật khẩu mới");
+    const confirmInput = screen.getByLabelText("Xác nhận mật khẩu");
     fireEvent.change(pwdInput, { target: { value: "NewPass@123" } });
     fireEvent.change(confirmInput, { target: { value: "NewPass@123" } });
     fireEvent.submit(pwdInput.closest("form")!);
@@ -109,7 +109,7 @@ describe("ForgotPasswordForm", () => {
     });
 
     const pwdInput = screen.getByLabelText("Mật khẩu mới");
-    const confirmInput = screen.getByLabelText("Xác nhận mật khẩu mới");
+    const confirmInput = screen.getByLabelText("Xác nhận mật khẩu");
     fireEvent.change(pwdInput, { target: { value: "Password123" } });
     fireEvent.change(confirmInput, { target: { value: "Mismatch123" } });
     fireEvent.submit(pwdInput.closest("form")!);

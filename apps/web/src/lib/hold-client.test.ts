@@ -169,7 +169,9 @@ describe("hold-client (EVF-113, BR-O2, BR-O5)", () => {
     });
 
     it("409 do cùng Idempotency-Key đang xử lý là AMBIGUOUS, không phải SOLD_OUT (BR-O5)", async () => {
-      globalThis.fetch = vi.fn().mockResolvedValue(
+      // Moi lan gui lai la mot Response moi nhu fetch that: dung chung mot doi tuong thi o lan
+      // gui lai body da bi danh dau la da doc (tai hien on dinh khi chay --coverage).
+      globalThis.fetch = vi.fn().mockImplementation(async () =>
         new Response(
           JSON.stringify({ type: "urn:eventflow:problem:idempotency-in-progress", status: 409 }),
           { status: 409, headers: { "Content-Type": "application/problem+json" } },
