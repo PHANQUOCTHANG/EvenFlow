@@ -294,3 +294,14 @@ func TestFormatCurrencyVND(t *testing.T) {
 		}
 	}
 }
+
+func TestPaymentRefundedEvent_Validate_MissingRecipient(t *testing.T) {
+	evt := PaymentRefundedEvent{OrderID: "ord-1", IdentityID: "usr-1", AmountCents: 1000}
+	if err := evt.Validate(); !errors.Is(err, ErrInvalidRecipient) {
+		t.Fatalf("expected ErrInvalidRecipient, got %v", err)
+	}
+	evt.IdentityID = "  "
+	if err := evt.Validate(); !errors.Is(err, ErrInvalidEventPayload) {
+		t.Fatalf("blank identity must be ErrInvalidEventPayload, got %v", err)
+	}
+}
