@@ -63,3 +63,16 @@ Kill count 15/15, 0 survivors. Working tree reverted clean.
 4. Optional: `shellcheck tests/load/seed-load.sh`.
 
 Pass criteria: each smoke run exits 0 in < 2 min; every threshold PASS and OVERALL PASS in the summary; results file `tests/load/results/smoke-<RUN_ID>.json` written; run includes >= 1 join, 1 status 304, 1 hold, 1 payment, 1 webhook, `checkout_issued >= 1`, `checkout_issue_timeout == 0`, `idem_mismatch == 0`, `oversell_suspected == 0`, zero `/api/v1/auth/*` calls; second run creates no duplicate identity rows; `make load-verify` reports `issued + open holds <= quota` for every ticket type and exits 0. Paste machine, commit and the summary table below this line.
+
+## Real smoke run (2026-12-16)
+
+First run against the compose stack (`ANTIBOT_MODE=shadow`, `USERS=50 bash tests/load/seed-load.sh seed`, k6 0.57.0 in Docker with `BASE=http://host.docker.internal:8080 ALLOW_REMOTE=1 REMOTE_CONFIRM=host.docker.internal`).
+
+- Before the fix, every join returned 401. The device id `ltd-…` is sent as `X-Device-Id`, and `authx.PrincipalFromHeaders` accepts only UUIDs. Fix: `deviceFor(n)` now returns `00000000-0000-4000-a000-{n:012}`.
+- After that fix, every threshold passed except `wr_status_304_ratio > 0`. On a quiet stack the controller admits on the first poll, so smoke never sent `If-None-Match`. Fix: smoke sends one revalidation status call with the ADMITTED ETag.
+- Final run: OVERALL PASS.
+  - 20 VUs, `checkout_issued` = 20, `http_req_failed` = 0, `idem_mismatch` = 0.
+  - Join p99 29.8 ms, status p99 5.5 ms, hold p99 37.1 ms, payment p99 27.0 ms.
+  - `wr_status_304_ratio` = 0.5, no 429.
+  - Log: `verify-logs/real-smoke-2026-12-16.txt`.
+- `seed-load.sh verify`: PASS (Standard issued 20, open holds 0, quota 200).
