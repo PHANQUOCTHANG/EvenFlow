@@ -1,15 +1,15 @@
 libs-go exit=0 fails=0 passes=0
-  unit exit=0 total=90.9%
+  unit exit=0 total=91.0%
 gateway exit=0 fails=0 passes=0
   unit exit=0 total=91.0%
 identity exit=0 fails=0 passes=0
-  unit exit=0 total=63.5%
+  unit exit=0 total=63.4%
 event exit=0 fails=0 passes=0
-  unit exit=0 total=64.3%
+  unit exit=0 total=63.1%
 waitingroom exit=0 fails=0 passes=0
   unit exit=0 total=62.8%
 ticketing exit=0 fails=0 passes=0
-  unit exit=0 total=46.7%
+  unit exit=0 total=46.1%
 payment exit=0 fails=0 passes=0
   unit exit=0 total=66.3%
 notification exit=0 fails=0 passes=0

@@ -1,8 +1,57 @@
 .......................                                                  [100%]
 ============================== warnings summary ===============================
 .venv\Lib\site-packages\fastapi\testclient.py:1
-  D:\Documents\Nam4-1\Project1\EvenFlow-report\services\ai-worker\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+  D:\Documents\Nam4-1\Project1\EvenFlow-\services\ai-worker\.venv\Lib\site-packages\fastapi\testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
     from starlette.testclient import TestClient as TestClient  # noqa
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-23 passed, 355 deselected, 1 warning in 86.87s (0:01:26)
+=================================== PASSES ====================================
+__________________________ test_Post202Duoi50ms_p95 ___________________________
+---------------------------- Captured stdout call -----------------------------
+p95 POST 202 = 10.4 ms, median = 9.0 ms
+_______________________ test_LoiTam_TuPhucHoiQuaHangTre _______________________
+------------------------------ Captured log call ------------------------------
+WARNING  app.mq.runtime:runtime.py:151 loi tam thoi, thu lai
+WARNING  app.mq.runtime:runtime.py:151 loi tam thoi, thu lai
+______________________ test_HetLuot_VaoDLQGiuBodyVaLyDo _______________________
+------------------------------ Captured log call ------------------------------
+WARNING  app.mq.runtime:runtime.py:151 loi tam thoi, thu lai
+WARNING  app.mq.runtime:runtime.py:151 loi tam thoi, thu lai
+ERROR    app.mq.runtime:runtime.py:156 chuyen vao DLQ
+_________________________ test_LoiVinhVien_VaoDLQNgay _________________________
+------------------------------ Captured log call ------------------------------
+ERROR    app.mq.runtime:runtime.py:156 chuyen vao DLQ
+____________________ test_HeaderAttemptKieuGo_DuocDocDung _____________________
+------------------------------ Captured log call ------------------------------
+ERROR    app.mq.runtime:runtime.py:156 chuyen vao DLQ
+___________________ test_TatEm_QuaHanThiHuyVaMessageQuayLai ___________________
+------------------------------ Captured log call ------------------------------
+WARNING  app.mq.runtime:runtime.py:324 het thoi gian cho, huy viec dang chay
+_______________ test_KiemDuyet_Callback404_VaoDLQNgayVaDoSauDLQ _______________
+------------------------------ Captured log call ------------------------------
+ERROR    app.mq.runtime:runtime.py:156 chuyen vao DLQ
+=========================== short test summary info ===========================
+PASSED tests/integration/test_assistant_integration.py::test_Quota_10QuaCau11BiChan
+PASSED tests/integration/test_assistant_integration.py::test_Quota_CuaSoTruot
+PASSED tests/integration/test_assistant_integration.py::test_Quota_50YeuCauSongSong_Chi10Qua
+PASSED tests/integration/test_assistant_integration.py::test_Post202Duoi50ms_p95
+PASSED tests/integration/test_assistant_integration.py::test_DauCuoi_PostRoiGetRoiStream
+PASSED tests/integration/test_assistant_integration.py::test_Stream_MoTruocKhiCoKetQua
+PASSED tests/integration/test_assistant_integration.py::test_Stream_QuaHan_TraLoiDuPhong
+PASSED tests/integration/test_assistant_integration.py::test_Publisher_MessageDungProperty
+PASSED tests/integration/test_consumers_integration.py::test_KhaiBaoTopology_HaiLanVanOK
+PASSED tests/integration/test_consumers_integration.py::test_KhaiBaoTopology_LechThamSoThiLoi
+PASSED tests/integration/test_consumers_integration.py::test_LoiTam_TuPhucHoiQuaHangTre
+PASSED tests/integration/test_consumers_integration.py::test_HetLuot_VaoDLQGiuBodyVaLyDo
+PASSED tests/integration/test_consumers_integration.py::test_LoiVinhVien_VaoDLQNgay
+PASSED tests/integration/test_consumers_integration.py::test_HeaderAttemptKieuGo_DuocDocDung
+PASSED tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[async]
+PASSED tests/integration/test_consumers_integration.py::test_ReportNang_KhongLamChatTreQua5Giay[thread]
+PASSED tests/integration/test_consumers_integration.py::test_PoolChaySongSongDungSoConsumer
+PASSED tests/integration/test_consumers_integration.py::test_LagMetric_BonQueueVaVeKhongKhiTrong
+PASSED tests/integration/test_consumers_integration.py::test_TatEm_ViecDangChayXongPhanConLaiQuayLaiHang
+PASSED tests/integration/test_consumers_integration.py::test_TatEm_QuaHanThiHuyVaMessageQuayLai
+PASSED tests/integration/test_consumers_integration.py::test_Chat_DauCuoi_KetQuaVaoRedis
+PASSED tests/integration/test_consumers_integration.py::test_KiemDuyet_Callback404_VaoDLQNgayVaDoSauDLQ
+PASSED tests/integration/test_consumers_integration.py::test_BaoCaoSauBan_AiReportQ_SinhVaLuu6Phan
+23 passed, 355 deselected, 1 warning in 90.88s (0:01:30)

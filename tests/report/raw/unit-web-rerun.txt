@@ -1,9 +1,8 @@
 [33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
 
-[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/Documents/Nam4-1/Project1/EvenFlow-report/apps/web[39m
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.8 [39m[90mD:/Documents/Nam4-1/Project1/EvenFlow-/apps/web[39m
       [2mCoverage enabled with [22m[33mv8[39m
 
- [32m✓[39m src/hooks/use-ops-war-room.test.tsx [2m([22m[2m34 tests[22m[2m)[22m[90m 251[2mms[22m[39m
 [90mstderr[2m | src/components/ui/server-expiry-countdown.test.tsx[2m > [22m[2mServerExpiryCountdown — truoc khi biet moc: unknown + '--:--' (AC-5, M1)[2m > [22m[2mmoc khong doc duoc (string rac) -> unknown va '--:--', khong phai 00:00
 [22m[39m[server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 [server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
@@ -24,23 +23,24 @@
 [22m[39m[server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 [server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 
- [32m✓[39m src/components/ui/server-expiry-countdown.test.tsx [2m([22m[2m43 tests[22m[2m)[22m[33m 532[2mms[22m[39m
- [32m✓[39m src/components/checkout/ticket-tier-card.test.tsx [2m([22m[2m52 tests[22m[2m)[22m[33m 632[2mms[22m[39m
+ [32m✓[39m src/hooks/use-ops-war-room.test.tsx [2m([22m[2m34 tests[22m[2m)[22m[90m 251[2mms[22m[39m
+ [32m✓[39m src/components/ui/server-expiry-countdown.test.tsx [2m([22m[2m43 tests[22m[2m)[22m[33m 491[2mms[22m[39m
 [90mstderr[2m | src/components/event/event-card.test.tsx[2m > [22m[2mEventCard — thoi diem bat dau: khong bao gio ro ri 'NaN'/'Invalid Date' (AC-2)[2m > [22m[2mmoc khong doc duoc -> khong hien 'NaN'/'Invalid Date', va van hien ten su kien
 [22m[39m[server-time] moc thoi han "khong-phai-ngay" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 
- [32m✓[39m src/components/event/event-card.test.tsx [2m([22m[2m41 tests[22m[2m)[22m[33m 858[2mms[22m[39m
+ [32m✓[39m src/components/checkout/ticket-tier-card.test.tsx [2m([22m[2m52 tests[22m[2m)[22m[33m 537[2mms[22m[39m
+ [32m✓[39m src/components/event/event-card.test.tsx [2m([22m[2m41 tests[22m[2m)[22m[33m 680[2mms[22m[39m
 [90mstderr[2m | src/components/queue/queue-status-panel.test.tsx[2m > [22m[2mQueueStatusPanel — so rac phai bi coi nhu KHONG CO (AC-8, M2)[2m > [22m[2madmissionExpiresAt la chuoi rac -> khong lo 'NaN'/'Invalid Date' ra UI
 [22m[39m[server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 [server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 [server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 [server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 
- [32m✓[39m src/components/checkout/order-summary.test.tsx [2m([22m[2m74 tests[22m[2m)[22m[33m 1410[2mms[22m[39m
- [32m✓[39m src/components/queue/queue-status-panel.test.tsx [2m([22m[2m112 tests[22m[2m)[22m[33m 1551[2mms[22m[39m
- [32m✓[39m src/components/assistant/assistant-panel.test.tsx [2m([22m[2m180 tests[22m[2m)[22m[33m 2814[2mms[22m[39m
- [32m✓[39m src/components/ops/ops-war-room.test.tsx [2m([22m[2m74 tests[22m[2m)[22m[33m 4757[2mms[22m[39m
-   [33m[2m✓[22m[39m OpsWarRoom — AC-1 một màn hình đủ số liệu[2m > [22mh1 là tên sự kiện, có trạng thái bán [33m385[2mms[22m[39m
+ [32m✓[39m src/components/checkout/order-summary.test.tsx [2m([22m[2m74 tests[22m[2m)[22m[33m 1192[2mms[22m[39m
+ [32m✓[39m src/components/queue/queue-status-panel.test.tsx [2m([22m[2m112 tests[22m[2m)[22m[33m 1355[2mms[22m[39m
+ [32m✓[39m src/components/assistant/assistant-panel.test.tsx [2m([22m[2m180 tests[22m[2m)[22m[33m 2731[2mms[22m[39m
+ [32m✓[39m src/components/ops/ops-war-room.test.tsx [2m([22m[2m74 tests[22m[2m)[22m[33m 4976[2mms[22m[39m
+   [33m[2m✓[22m[39m OpsWarRoom — AC-1 một màn hình đủ số liệu[2m > [22mh1 là tên sự kiện, có trạng thái bán [33m333[2mms[22m[39m
 [90mstderr[2m | src/hooks/use-server-countdown.test.tsx[2m > [22m[2museServerCountdown — chua co moc thi KHONG phai het han (AC-4, hop dong §5)[2m > [22m[2mstring khong parse duoc -> giong null: remainingMs 0, expired FALSE
 [22m[39m[server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 [server-time] moc thoi han "soon" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
@@ -73,8 +73,8 @@
 [22m[39m[server-time] moc thoi han "khong-phai-ngay" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 [server-time] moc thoi han "khong-phai-ngay" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 
- [32m✓[39m src/hooks/use-server-countdown.test.tsx [2m([22m[2m48 tests[22m[2m)[22m[33m 325[2mms[22m[39m
- [32m✓[39m src/lib/api-client.contract.test.ts [2m([22m[2m33 tests[22m[2m)[22m[90m 244[2mms[22m[39m
+ [32m✓[39m src/hooks/use-server-countdown.test.tsx [2m([22m[2m48 tests[22m[2m)[22m[90m 282[2mms[22m[39m
+ [32m✓[39m src/lib/api-client.contract.test.ts [2m([22m[2m33 tests[22m[2m)[22m[90m 228[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mtải sự kiện từ API rồi hiện form chỉnh sửa
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -86,8 +86,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2m404 -> thẻ không tìm thấy sự kiện
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -100,8 +100,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mlỗi mạng/5xx -> thông báo lỗi và nút Thử lại
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -114,8 +114,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mtrạng thái PENDING_REVIEW không được chỉnh sửa: không hiện form
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -128,8 +128,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mtrạng thái CLOSED không được chỉnh sửa: không hiện form
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -142,8 +142,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mtrạng thái COMPLETED không được chỉnh sửa: không hiện form
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -156,8 +156,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mtrạng thái CANCELLED không được chỉnh sửa: không hiện form
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -170,8 +170,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mtrạng thái DRAFT có form chỉnh sửa
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -184,10 +184,9 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
- [32m✓[39m src/components/layout/nav-link.test.tsx [2m([22m[2m37 tests[22m[2m)[22m[33m 736[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mtrạng thái SCHEDULED có form chỉnh sửa
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -199,8 +198,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mtrạng thái REJECTED có form chỉnh sửa
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -213,9 +212,10 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
+ [32m✓[39m src/components/layout/nav-link.test.tsx [2m([22m[2m37 tests[22m[2m)[22m[33m 629[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mlưu: PUT đầy đủ -> quota hạng cũ đổi -> hạng mới POST -> về review-status
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -227,8 +227,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mquota không đổi thì không gọi PUT hạng vé
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -241,8 +241,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mgửi kiểm duyệt sau khi lưu
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -255,24 +255,15 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
-
-[90mstderr[2m | src/components/layout/public-header.test.tsx[2m > [22m[2mPublicHeader — m4 bam link trong nav thi dong menu[2m > [22m[2mbam link ready: true -> menu dong, KE CA khi pathname khong doi
-[22m[39mError: Not implemented: navigation (except hash changes)
-    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
-    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
-    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
-    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
-    at listOnTimeout (node:internal/timers:588:17)
-    at processTimers (node:internal/timers:523:7) [90mundefined[39m
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/components/layout/workspace-shell.test.tsx[2m > [22m[2mWorkspaceShell — m4 bam link trong nav thi dong menu[2m > [22m[2mbam link ready: true -> menu dong, KE CA khi pathname khong doi
 [22m[39mError: Not implemented: navigation (except hash changes)
-    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
-    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
-    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
-    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
+    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
+    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
+    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
     at listOnTimeout (node:internal/timers:588:17)
     at processTimers (node:internal/timers:523:7) [90mundefined[39m
 
@@ -287,25 +278,24 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
-
- [32m✓[39m src/lib/ops-service.contract.test.ts [2m([22m[2m50 tests[22m[2m)[22m[90m 221[2mms[22m[39m
-[90mstderr[2m | src/components/layout/public-header.test.tsx[2m > [22m[2mPublicHeader — m4 bam link trong nav thi dong menu[2m > [22m[2mbam link sang route KHAC cung dong menu
-[22m[39mError: Not implemented: navigation (except hash changes)
-    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
-    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
-    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
-    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
-    at listOnTimeout (node:internal/timers:588:17)
-    at processTimers (node:internal/timers:523:7) [90mundefined[39m
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/components/layout/workspace-shell.test.tsx[2m > [22m[2mWorkspaceShell — m4 bam link trong nav thi dong menu[2m > [22m[2mbam link sang route KHAC cung dong menu
 [22m[39mError: Not implemented: navigation (except hash changes)
-    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
-    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
-    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
-    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
+    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
+    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
+    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7) [90mundefined[39m
+
+[90mstderr[2m | src/components/layout/public-header.test.tsx[2m > [22m[2mPublicHeader — m4 bam link trong nav thi dong menu[2m > [22m[2mbam link ready: true -> menu dong, KE CA khi pathname khong doi
+[22m[39mError: Not implemented: navigation (except hash changes)
+    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
+    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
+    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
     at listOnTimeout (node:internal/timers:588:17)
     at processTimers (node:internal/timers:523:7) [90mundefined[39m
 
@@ -320,24 +310,25 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
-[90mstderr[2m | src/components/layout/public-header.test.tsx[2m > [22m[2mPublicHeader — m4 bam link trong nav thi dong menu[2m > [22m[2mmenu dang dong thi bam link khong gay loi, van dong
+[90mstderr[2m | src/components/layout/public-header.test.tsx[2m > [22m[2mPublicHeader — m4 bam link trong nav thi dong menu[2m > [22m[2mbam link sang route KHAC cung dong menu
 [22m[39mError: Not implemented: navigation (except hash changes)
-    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
-    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
-    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
-    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
+    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
+    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
+    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
     at listOnTimeout (node:internal/timers:588:17)
     at processTimers (node:internal/timers:523:7) [90mundefined[39m
 
+ [32m✓[39m src/lib/debt/ac2-refresh-deadlines.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 392[2mms[22m[39m
 [90mstderr[2m | src/components/layout/workspace-shell.test.tsx[2m > [22m[2mWorkspaceShell — m4 bam link trong nav thi dong menu[2m > [22m[2mmenu dang dong thi bam link khong gay loi, van dong
 [22m[39mError: Not implemented: navigation (except hash changes)
-    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
-    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
-    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
-    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
+    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
+    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
+    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
     at listOnTimeout (node:internal/timers:588:17)
     at processTimers (node:internal/timers:523:7) [90mundefined[39m
 
@@ -352,8 +343,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mG-2: SOLD_OUT -> form tăng số lượng vé, chỉ gọi PUT tier quota
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -366,8 +357,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mG-2: SOLD_OUT giảm quota bị chặn phía client
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -380,8 +371,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mF-1: ON_SALE giảm quota bị chặn phía client
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -394,8 +385,17 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+
+[90mstderr[2m | src/components/layout/public-header.test.tsx[2m > [22m[2mPublicHeader — m4 bam link trong nav thi dong menu[2m > [22m[2mmenu dang dong thi bam link khong gay loi, van dong
+[22m[39mError: Not implemented: navigation (except hash changes)
+    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
+    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
+    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7) [90mundefined[39m
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mF-3: thử lại sau khi lỗi một phần không POST lại hạng vé đã tạo
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -408,10 +408,10 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
- [32m✓[39m src/components/layout/workspace-shell.test.tsx [2m([22m[2m47 tests[22m[2m)[22m[33m 2586[2mms[22m[39m
+ [32m✓[39m src/components/layout/workspace-shell.test.tsx [2m([22m[2m47 tests[22m[2m)[22m[33m 2397[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mG-8: sau lỗi một phần, hạng vé đã tạo thành hạng cũ (chỉ sửa quota), hạng chưa lưu vẫn sửa được
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -423,10 +423,10 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
- [32m✓[39m src/components/layout/public-header.test.tsx [2m([22m[2m43 tests[22m[2m)[22m[33m 3145[2mms[22m[39m
+ [32m✓[39m src/components/layout/public-header.test.tsx [2m([22m[2m43 tests[22m[2m)[22m[33m 3072[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx[2m > [22m[2mEditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22m[2mH-3 (Z-5): reload fails twice after a partial failure -> created tier stays read-only and is not POSTed again
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -438,500 +438,18 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
-
- [32m✓[39m src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 3254[2mms[22m[39m
-   [33m[2m✓[22m[39m EditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22mF-3: thử lại sau khi lỗi một phần không POST lại hạng vé đã tạo [33m356[2mms[22m[39m
-   [33m[2m✓[22m[39m EditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22mG-8: sau lỗi một phần, hạng vé đã tạo thành hạng cũ (chỉ sửa quota), hạng chưa lưu vẫn sửa được [33m567[2mms[22m[39m
-   [33m[2m✓[22m[39m EditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22mH-3 (Z-5): reload fails twice after a partial failure -> created tier stays read-only and is not POSTed again [33m482[2mms[22m[39m
- [32m✓[39m src/lib/debt/ac2-refresh-deadlines.test.ts [2m([22m[2m18 tests[22m[2m)[22m[33m 412[2mms[22m[39m
- [32m✓[39m src/lib/organizer-service.contract.test.ts [2m([22m[2m28 tests[22m[2m)[22m[90m 111[2mms[22m[39m
- [32m✓[39m src/lib/format.test.ts [2m([22m[2m94 tests[22m[2m)[22m[90m 34[2mms[22m[39m
- [32m✓[39m src/lib/payment-client.contract.test.ts [2m([22m[2m29 tests[22m[2m)[22m[90m 87[2mms[22m[39m
- [32m✓[39m src/lib/organizer-service.test.ts [2m([22m[2m22 tests[22m[2m)[22m[90m 71[2mms[22m[39m
- [32m✓[39m src/lib/fix2/g1-lock-refresh.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 241[2mms[22m[39m
-[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mchua phat hanh (rong): hien trang thai cho, KHONG ve QR nao, thanh cong khi thu lai
-[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to TicketQr inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at TicketQr (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\ticket-qr.tsx:8:21)
-    at div
-    at div
-    at div
-    at Card2 (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\ui\card.tsx:7:64)
-    at div
-    at section
-    at div
-    at div
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to TicketQr inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at TicketQr (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\ticket-qr.tsx:8:21)
-    at div
-    at div
-    at div
-    at Card2 (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\ui\card.tsx:7:64)
-    at div
-    at section
-    at div
-    at div
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-
-[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
-[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to ForwardRef(LinkComponent) inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at LinkComponent (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\next\dist\client\link.js:138:19)
-    at div
-    at div
-    at div
-    at div
-    at Card2 (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\ui\card.tsx:7:64)
-    at div
-    at div
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-
-[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
-[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-
-[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
-[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-
-[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
-[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-
-[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
-[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-
-[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
-[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-Warning: An update to OrderResultView inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\order-result-view.tsx:19:3)
-
- [32m✓[39m src/components/checkout/order-result-view.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1071[2mms[22m[39m
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+
+ [32m✓[39m src/app/(organizer)/organizer/events/[eventId]/edit/page.test.tsx [2m([22m[2m22 tests[22m[2m)[22m[33m 3066[2mms[22m[39m
+   [33m[2m✓[22m[39m EditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22mlưu: PUT đầy đủ -> quota hạng cũ đổi -> hạng mới POST -> về review-status [33m320[2mms[22m[39m
+   [33m[2m✓[22m[39m EditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22mG-8: sau lỗi một phần, hạng vé đã tạo thành hạng cũ (chỉ sửa quota), hạng chưa lưu vẫn sửa được [33m482[2mms[22m[39m
+   [33m[2m✓[22m[39m EditEventPage route (/organizer/events/[eventId]/edit - AC-22)[2m > [22mH-3 (Z-5): reload fails twice after a partial failure -> created tier stays read-only and is not POSTed again [33m539[2mms[22m[39m
+ [32m✓[39m src/lib/ops-service.contract.test.ts [2m([22m[2m50 tests[22m[2m)[22m[90m 222[2mms[22m[39m
+ [32m✓[39m src/lib/organizer-service.contract.test.ts [2m([22m[2m28 tests[22m[2m)[22m[90m 133[2mms[22m[39m
+ [32m✓[39m src/lib/format.test.ts [2m([22m[2m94 tests[22m[2m)[22m[90m 65[2mms[22m[39m
+ [32m✓[39m src/lib/payment-client.contract.test.ts [2m([22m[2m29 tests[22m[2m)[22m[90m 127[2mms[22m[39m
+ [32m✓[39m src/lib/fix2/g1-lock-refresh.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 219[2mms[22m[39m
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel (EVF-111, BR-Q5, BR-O2)[2m > [22m[2mSCHEDULED va chua toi gio mo ban: hien thi countdown va nut disabled
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
 
@@ -943,7 +461,487 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
+
+[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mchua phat hanh (rong): hien trang thai cho, KHONG ve QR nao, thanh cong khi thu lai
+[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to TicketQr inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TicketQr (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\ticket-qr.tsx:8:21)
+    at div
+    at div
+    at div
+    at Card2 (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\ui\card.tsx:7:64)
+    at div
+    at section
+    at div
+    at div
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to TicketQr inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TicketQr (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\ticket-qr.tsx:8:21)
+    at div
+    at div
+    at div
+    at Card2 (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\ui\card.tsx:7:64)
+    at div
+    at section
+    at div
+    at div
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+
+[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
+[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to ForwardRef(LinkComponent) inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at LinkComponent (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\next\dist\client\link.js:138:19)
+    at div
+    at div
+    at div
+    at div
+    at Card2 (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\ui\card.tsx:7:64)
+    at div
+    at div
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+
+[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
+[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+
+[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
+[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+
+[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
+[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+
+[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
+[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+
+[90mstderr[2m | src/components/checkout/order-result-view.test.tsx[2m > [22m[2mOrderResultView — phat hanh ve va loi (AC-14, AC-15)[2m > [22m[2mhet luot thu lai van chua co ve: bao loi + nut lay ve lai, van khong co QR, so lan thu co gioi han
+[22m[39mWarning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
+Warning: An update to OrderResultView inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at OrderResultView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\order-result-view.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel (EVF-111, BR-Q5, BR-O2)[2m > [22m[2mSOLD_OUT: nut bi vo hieu hoa voi thong bao het ve
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -956,7 +954,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel (EVF-111, BR-Q5, BR-O2)[2m > [22m[2mCANCELLED: nut bi vo hieu hoa voi thong bao su kien da huy
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -969,7 +967,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel (EVF-111, BR-Q5, BR-O2)[2m > [22m[2mCLOSED: nut bi vo hieu hoa voi thong bao da dong ban
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -982,7 +980,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — chi ON_SALE moi co nut vao phong cho (AC-16)[2m > [22m[2mDRAFT: khong co nut vao phong cho, chi nut vo hieu hoa
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -995,7 +993,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — chi ON_SALE moi co nut vao phong cho (AC-16)[2m > [22m[2mPENDING_REVIEW: khong co nut vao phong cho, chi nut vo hieu hoa
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1008,7 +1006,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — chi ON_SALE moi co nut vao phong cho (AC-16)[2m > [22m[2mREJECTED: khong co nut vao phong cho, chi nut vo hieu hoa
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1021,7 +1019,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — chi ON_SALE moi co nut vao phong cho (AC-16)[2m > [22m[2mCOMPLETED: khong co nut vao phong cho, chi nut vo hieu hoa
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1034,7 +1032,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — chi ON_SALE moi co nut vao phong cho (AC-16)[2m > [22m[2mCLOSED: khong co nut vao phong cho, chi nut vo hieu hoa
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1047,7 +1045,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — chi ON_SALE moi co nut vao phong cho (AC-16)[2m > [22m[2mCANCELLED: khong co nut vao phong cho, chi nut vo hieu hoa
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1060,7 +1058,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — chi ON_SALE moi co nut vao phong cho (AC-16)[2m > [22m[2mSOLD_OUT: khong co nut vao phong cho, chi nut vo hieu hoa
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1073,7 +1071,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — i18n (EV-188 AC-8)[2m > [22m[2mtrang thai ON_SALE, khong provider: phan tu goc co lang="vi"
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1086,7 +1084,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — i18n (EV-188 AC-8)[2m > [22m[2mtrang thai SOLD_OUT, khong provider: phan tu goc co lang="vi"
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1099,7 +1097,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — i18n (EV-188 AC-8)[2m > [22m[2mtrang thai CANCELLED, khong provider: phan tu goc co lang="vi"
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1112,7 +1110,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — i18n (EV-188 AC-8)[2m > [22m[2mtrang thai CLOSED, khong provider: phan tu goc co lang="vi"
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1125,7 +1123,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
 [90mstderr[2m | src/components/event/event-action-panel.test.tsx[2m > [22m[2mEventActionPanel — i18n (EV-188 AC-8)[2m > [22m[2mtrang thai SCHEDULED, khong provider: phan tu goc co lang="vi"
 [22m[39mWarning: An update to EventActionPanel inside a test was not wrapped in act(...).
@@ -1138,11 +1136,15 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\event\event-action-panel.tsx:19:3)
+    at EventActionPanel (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\event\event-action-panel.tsx:19:3)
 
- [32m✓[39m src/components/event/event-action-panel.test.tsx [2m([22m[2m28 tests[22m[2m)[22m[33m 634[2mms[22m[39m
- [32m✓[39m src/components/i18n/locale-provider.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 593[2mms[22m[39m
- [32m✓[39m src/components/checkout/checkout-view.debt5.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 2124[2mms[22m[39m
+ [32m✓[39m src/components/checkout/order-result-view.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1095[2mms[22m[39m
+ [32m✓[39m src/lib/organizer-service.test.ts [2m([22m[2m22 tests[22m[2m)[22m[90m 69[2mms[22m[39m
+ [32m✓[39m src/components/event/event-action-panel.test.tsx [2m([22m[2m28 tests[22m[2m)[22m[33m 849[2mms[22m[39m
+ [32m✓[39m src/components/i18n/locale-provider.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 714[2mms[22m[39m
+ [32m✓[39m src/components/checkout/checkout-view.debt5.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 2495[2mms[22m[39m
+ [32m✓[39m src/components/checkout/checkout-view.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1410[2mms[22m[39m
+   [33m[2m✓[22m[39m CheckoutView (EVF-113, EV-183)[2m > [22mrender danh sách hạng vé và nhãn định tính không lộ số tồn kho (BR-O1) [33m425[2mms[22m[39m
 [90mstderr[2m | src/hooks/use-hold-timer.test.tsx[2m > [22m[2museHoldTimer (EVF-113, BR-O2, BR-O5)[2m > [22m[2mBấm đặt nhiều lần không tạo hold trùng (BR-O5)
 [22m[39mWarning: An update to TestComponent inside a test was not wrapped in act(...).
 
@@ -1154,7 +1156,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
+    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
 Warning: An update to TestComponent inside a test was not wrapped in act(...).
 
 When testing, code that causes React state updates should be wrapped into act(...):
@@ -1165,21 +1167,18 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
+    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
 
- [32m✓[39m src/components/checkout/checkout-view.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 1098[2mms[22m[39m
-   [33m[2m✓[22m[39m CheckoutView (EVF-113, EV-183)[2m > [22mrender danh sách hạng vé và nhãn định tính không lộ số tồn kho (BR-O1) [33m397[2mms[22m[39m
- [32m✓[39m src/hooks/use-hold-timer.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[90m 106[2mms[22m[39m
- [32m✓[39m src/lib/payment-client.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 97[2mms[22m[39m
- [32m✓[39m src/lib/api/auth.contract.test.ts [2m([22m[2m20 tests[22m[2m)[22m[90m 97[2mms[22m[39m
- [32m✓[39m src/components/ops/ops-war-room.real.test.tsx [2m([22m[2m29 tests[22m[2m)[22m[33m 3300[2mms[22m[39m
- [32m✓[39m src/components/layout/nav-config.test.ts [2m([22m[2m48 tests[22m[2m)[22m[90m 26[2mms[22m[39m
- [32m✓[39m src/hooks/use-queue-status.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[90m 113[2mms[22m[39m
- [32m✓[39m src/lib/i18n/messages.test.ts [2m([22m[2m55 tests[22m[2m)[22m[90m 30[2mms[22m[39m
- [32m✓[39m src/components/ui/toast.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 337[2mms[22m[39m
- [32m✓[39m src/lib/hold-client.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 2092[2mms[22m[39m
-   [33m[2m✓[22m[39m hold-client (EVF-113, BR-O2, BR-O5)[2m > [22mrequestHold[2m > [22m409 do cùng Idempotency-Key đang xử lý là AMBIGUOUS, không phải SOLD_OUT (BR-O5) [33m2026[2mms[22m[39m
- [32m✓[39m src/lib/debt5/ac2-used-refresh.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 385[2mms[22m[39m
+ [32m✓[39m src/hooks/use-hold-timer.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[90m 197[2mms[22m[39m
+ [32m✓[39m src/lib/payment-client.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 146[2mms[22m[39m
+ [32m✓[39m src/lib/api/auth.contract.test.ts [2m([22m[2m20 tests[22m[2m)[22m[90m 130[2mms[22m[39m
+ [32m✓[39m src/hooks/use-queue-status.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[90m 165[2mms[22m[39m
+ [32m✓[39m src/components/ops/ops-war-room.real.test.tsx [2m([22m[2m29 tests[22m[2m)[22m[33m 4460[2mms[22m[39m
+   [33m[2m✓[22m[39m override control (AC-24, AC-25)[2m > [22mvalid override calls the service, then announces the new state and refreshes [33m337[2mms[22m[39m
+ [32m✓[39m src/components/layout/nav-config.test.ts [2m([22m[2m48 tests[22m[2m)[22m[90m 38[2mms[22m[39m
+ [32m✓[39m src/lib/i18n/messages.test.ts [2m([22m[2m55 tests[22m[2m)[22m[90m 46[2mms[22m[39m
+ [32m✓[39m src/components/ui/toast.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 563[2mms[22m[39m
+ [32m✓[39m src/lib/sse.test.ts [2m([22m[2m17 tests[22m[2m)[22m[90m 70[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx[2m > [22m[2mAC-5 lost addTier response[2m > [22m[2mW-4: retry matches the reloaded server tier: addTier called once in total, no quota PUT, navigates to review-status
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -1191,9 +1190,12 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
+ [32m✓[39m src/lib/debt5/ac2-used-refresh.test.ts [2m([22m[2m21 tests[22m[2m)[22m[33m 636[2mms[22m[39m
+ [32m✓[39m src/lib/hold-client.test.ts [2m([22m[2m14 tests[22m[2m)[22m[33m 2139[2mms[22m[39m
+   [33m[2m✓[22m[39m hold-client (EVF-113, BR-O2, BR-O5)[2m > [22mrequestHold[2m > [22m409 do cùng Idempotency-Key đang xử lý là AMBIGUOUS, không phải SOLD_OUT (BR-O5) [33m2037[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx[2m > [22m[2mAC-5 lost addTier response[2m > [22m[2mmatched tier with a different quota: only the quota is sent, to the server id; still one addTier
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -1205,17 +1207,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
-
-[90mstderr[2m | src/components/auth/RegisterForm.test.tsx[2m > [22m[2mRegisterForm[2m > [22m[2mhandles REGISTERED_LOGIN_FAILED by showing pending login message
-[22m[39mError: Not implemented: navigation (except hash changes)
-    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
-    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
-    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
-    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
-    at listOnTimeout (node:internal/timers:588:17)
-    at processTimers (node:internal/timers:523:7) [90mundefined[39m
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx[2m > [22m[2mAC-5 lost addTier response[2m > [22m[2mtrim + case-insensitive: server stored the name as ' HẠNG VÉ #2 ' -> still matched, no second POST
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -1228,8 +1221,17 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+
+[90mstderr[2m | src/components/auth/RegisterForm.test.tsx[2m > [22m[2mRegisterForm[2m > [22m[2mhandles REGISTERED_LOGIN_FAILED by showing pending login message
+[22m[39mError: Not implemented: navigation (except hash changes)
+    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
+    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
+    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7) [90mundefined[39m
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx[2m > [22m[2mAC-5 lost addTier response[2m > [22m[2many 422 from addTier triggers the same lookup: server tier visible only after the failure -> matched, no error shown
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -1242,8 +1244,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx[2m > [22m[2mAC-5 lost addTier response[2m > [22m[2man UNRELATED existing tier with the same name but a different price is NOT matched: POST as new, show the server 422 detail
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -1256,8 +1258,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx[2m > [22m[2mAC-5 lost addTier response[2m > [22m[2mGUARD: the organizer renamed the lost tier before retrying: no match, POSTed under the new name, 422 detail shown
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -1270,12 +1272,13 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
- [32m✓[39m src/components/auth/RegisterForm.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1125[2mms[22m[39m
-   [33m[2m✓[22m[39m RegisterForm[2m > [22mvalidates identifier, password rules, mismatch, and terms checkbox client-side [33m370[2mms[22m[39m
- [32m✓[39m src/lib/sse.test.ts [2m([22m[2m17 tests[22m[2m)[22m[90m 47[2mms[22m[39m
+ [32m✓[39m src/components/auth/RegisterForm.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 1763[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterForm[2m > [22mvalidates identifier, password rules, mismatch, and terms checkbox client-side [33m600[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterForm[2m > [22mcompletes email registration flow and stores identifier on sign-in click [33m326[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterForm[2m > [22mswitches to Telegram OTP for Vietnamese phone numbers and supports verify/cancel [33m328[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx[2m > [22m[2mAC-5 lost addTier response[2m > [22m[2mGUARD (F-3): without any lost response a normal save POSTs the new tier exactly once
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -1287,14 +1290,18 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at EditEventClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\edit\edit-event-client.tsx:131:28)
 
- [32m✓[39m src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1625[2mms[22m[39m
-   [33m[2m✓[22m[39m AC-5 lost addTier response[2m > [22mW-4: retry matches the reloaded server tier: addTier called once in total, no quota PUT, navigates to review-status [33m472[2mms[22m[39m
- [32m✓[39m src/app/(marketing)/events/[slug]/page.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 430[2mms[22m[39m
- [32m✓[39m src/lib/event-service.contract.test.ts [2m([22m[2m18 tests[22m[2m)[22m[90m 60[2mms[22m[39m
- [32m✓[39m src/components/i18n/language-toggle.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 1013[2mms[22m[39m
+ [32m✓[39m src/app/(organizer)/organizer/events/[eventId]/edit/page.debt.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 2662[2mms[22m[39m
+   [33m[2m✓[22m[39m AC-5 lost addTier response[2m > [22mW-4: retry matches the reloaded server tier: addTier called once in total, no quota PUT, navigates to review-status [33m794[2mms[22m[39m
+   [33m[2m✓[22m[39m AC-5 lost addTier response[2m > [22mmatched tier with a different quota: only the quota is sent, to the server id; still one addTier [33m470[2mms[22m[39m
+   [33m[2m✓[22m[39m AC-5 lost addTier response[2m > [22mGUARD: the organizer renamed the lost tier before retrying: no match, POSTed under the new name, 422 detail shown [33m416[2mms[22m[39m
+ [32m✓[39m src/components/i18n/language-toggle.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 1426[2mms[22m[39m
+ [32m✓[39m src/app/(marketing)/events/[slug]/page.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 491[2mms[22m[39m
+ [32m✓[39m src/components/ui/input.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 844[2mms[22m[39m
+ [32m✓[39m src/lib/money.test.ts [2m([22m[2m24 tests[22m[2m)[22m[90m 33[2mms[22m[39m
+ [32m✓[39m src/lib/event-service.contract.test.ts [2m([22m[2m18 tests[22m[2m)[22m[90m 153[2mms[22m[39m
 [90mstderr[2m | src/components/organizer/event-wizard.test.tsx[2m > [22m[2mEventWizard component (EV-186, EVF-116, Stitch 10.13, BR-E1, BR-E2, BR-E3)[2m > [22m[2mgọi onSubmit với submitForReview=true khi bấm Gửi kiểm duyệt ở Bước 4
 [22m[39mWarning: An update to EventWizard inside a test was not wrapped in act(...).
 
@@ -1306,12 +1313,11 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventWizard (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\organizer\event-wizard.tsx:66:3)
+    at EventWizard (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\organizer\event-wizard.tsx:66:3)
 
- [32m✓[39m src/components/organizer/event-wizard.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 801[2mms[22m[39m
- [32m✓[39m src/components/ui/input.test.tsx [2m([22m[2m23 tests[22m[2m)[22m[33m 591[2mms[22m[39m
- [32m✓[39m src/lib/money.test.ts [2m([22m[2m24 tests[22m[2m)[22m[90m 27[2mms[22m[39m
- [32m✓[39m src/components/queue/waiting-room.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 454[2mms[22m[39m
+ [32m✓[39m src/components/organizer/event-wizard.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 1326[2mms[22m[39m
+   [33m[2m✓[22m[39m EventWizard component (EV-186, EVF-116, Stitch 10.13, BR-E1, BR-E2, BR-E3)[2m > [22mbắt buộc nhập thông tin cơ bản ở Bước 1 trước khi sang Bước 2 [33m468[2mms[22m[39m
+   [33m[2m✓[22m[39m EventWizard component (EV-186, EVF-116, Stitch 10.13, BR-E1, BR-E2, BR-E3)[2m > [22mkiểm tra validation BR-E2 (sale_start_at >= now + 30m) ở Bước 3 [33m308[2mms[22m[39m
 [90mstderr[2m | src/components/checkout/payment-handoff-view.test.tsx[2m > [22m[2mPaymentHandoffView component (EVF-114, BR-O2, BR-O5)[2m > [22m[2mgọi onPaymentSuccess khi nhập đầy đủ thông tin và submit thành công (BR-O5)
 [22m[39mWarning: An update to PaymentHandoffView inside a test was not wrapped in act(...).
 
@@ -1323,9 +1329,11 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at PaymentHandoffView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\checkout\payment-handoff-view.tsx:21:3)
+    at PaymentHandoffView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\checkout\payment-handoff-view.tsx:21:3)
 
- [32m✓[39m src/components/checkout/payment-handoff-view.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 814[2mms[22m[39m
+ [32m✓[39m src/components/checkout/payment-handoff-view.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1260[2mms[22m[39m
+   [33m[2m✓[22m[39m PaymentHandoffView component (EVF-114, BR-O2, BR-O5)[2m > [22mrender đầy đủ thông tin đơn hàng, tổng tiền và các cổng thanh toán [33m417[2mms[22m[39m
+ [32m✓[39m src/components/ui/button.test.tsx [2m([22m[2m32 tests[22m[2m)[22m[33m 848[2mms[22m[39m
 [90mstderr[2m | src/lib/server-time.test.ts[2m > [22m[2mtoEpochMs — chi nhan moc co mui gio tuong minh (AC-3)[2m > [22m[2mtu choi '2026-10-03' (chi co ngay, ECMA hieu la UTC) -> null
 [22m[39m[server-time] moc thoi han "2026-10-03" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 
@@ -1354,28 +1362,30 @@ This ensures that you're testing the behavior the user would see in the browser.
 [22m[39m[server-time] moc thoi han "not-a-date" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 [server-time] moc thoi han "not-a-date" khong co mui gio nen bi bo qua. Can ISO-8601 co offset, vi du "2026-10-03T09:00:00+07:00" hoac "...Z".
 
- [32m✓[39m src/lib/server-time.test.ts [2m([22m[2m39 tests[22m[2m)[22m[90m 30[2mms[22m[39m
- [32m✓[39m src/lib/queue-status.test.ts [2m([22m[2m22 tests[22m[2m)[22m[90m 33[2mms[22m[39m
- [32m✓[39m src/components/ui/button.test.tsx [2m([22m[2m32 tests[22m[2m)[22m[33m 539[2mms[22m[39m
- [32m✓[39m src/components/checkout/order-result-view.debt5.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 644[2mms[22m[39m
- [32m✓[39m src/lib/hold-client.contract.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 2096[2mms[22m[39m
-   [33m[2m✓[22m[39m requestHold: anh xa loi (AC-10)[2m > [22m409 idempotency-in-progress KHONG phai het ve -> AMBIGUOUS [33m2015[2mms[22m[39m
- [32m✓[39m src/components/layout/public-shell.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 443[2mms[22m[39m
- [32m✓[39m src/lib/queue-client.contract.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 68[2mms[22m[39m
- [32m✓[39m src/components/ui/radio.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 476[2mms[22m[39m
- [32m✓[39m src/lib/debt5/ac3-same-user-reuse.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 200[2mms[22m[39m
- [32m✓[39m src/lib/readiness.test.ts [2m([22m[2m19 tests[22m[2m)[22m[90m 32[2mms[22m[39m
- [32m✓[39m src/components/theme/theme-toggle.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 432[2mms[22m[39m
- [32m✓[39m src/lib/assistant-client.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 945[2mms[22m[39m
-   [33m[2m✓[22m[39m assistant-client (EV-185, EVF-115)[2m > [22m5. Mô phỏng luồng Streaming (AC-3)[2m > [22mstream các token tuần tự và gọi onComplete với đầy đủ nội dung [33m932[2mms[22m[39m
- [32m✓[39m src/components/ui/checkbox.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 358[2mms[22m[39m
- [32m✓[39m src/components/organizer/moderation-status-card.actions.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 836[2mms[22m[39m
- [32m✓[39m src/components/organizer/event-wizard.partial.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1137[2mms[22m[39m
-   [33m[2m✓[22m[39m EventWizard — lỗi một phần khi tạo (AC-21)[2m > [22mbước hạng vé lỗi: nêu rõ bước nào lỗi và có link tới bản nháp đã tạo [33m401[2mms[22m[39m
- [32m✓[39m src/components/organizer/sales-dashboard.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 553[2mms[22m[39m
- [32m✓[39m src/lib/ops-service.wire.fix.test.ts [2m([22m[2m14 tests[22m[2m)[22m[90m 56[2mms[22m[39m
- [32m✓[39m src/lib/ops-service.round2.fix.test.ts [2m([22m[2m28 tests[22m[2m)[22m[90m 53[2mms[22m[39m
- [32m✓[39m src/app/(ops)/ops-pages.real.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 413[2mms[22m[39m
+ [32m✓[39m src/lib/server-time.test.ts [2m([22m[2m39 tests[22m[2m)[22m[90m 48[2mms[22m[39m
+ [32m✓[39m src/components/queue/waiting-room.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 672[2mms[22m[39m
+ [32m✓[39m src/lib/hold-client.contract.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 2140[2mms[22m[39m
+   [33m[2m✓[22m[39m requestHold: anh xa loi (AC-10)[2m > [22m409 idempotency-in-progress KHONG phai het ve -> AMBIGUOUS [33m2024[2mms[22m[39m
+ [32m✓[39m src/lib/queue-status.test.ts [2m([22m[2m22 tests[22m[2m)[22m[90m 58[2mms[22m[39m
+ [32m✓[39m src/components/layout/public-shell.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 709[2mms[22m[39m
+ [32m✓[39m src/components/checkout/order-result-view.debt5.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 954[2mms[22m[39m
+   [33m[2m✓[22m[39m AC-7 401 on the first order GET (no order on screen)[2m > [22mR3-1: shows the auth title and one sign-in link, no 'Thử lại', no generic load error; 1 GET over 120 s [33m327[2mms[22m[39m
+ [32m✓[39m src/lib/queue-client.contract.test.ts [2m([22m[2m12 tests[22m[2m)[22m[90m 84[2mms[22m[39m
+ [32m✓[39m src/components/ui/radio.test.tsx [2m([22m[2m18 tests[22m[2m)[22m[33m 896[2mms[22m[39m
+ [32m✓[39m src/lib/readiness.test.ts [2m([22m[2m19 tests[22m[2m)[22m[90m 43[2mms[22m[39m
+ [32m✓[39m src/components/theme/theme-toggle.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 603[2mms[22m[39m
+ [32m✓[39m src/lib/assistant-client.test.ts [2m([22m[2m13 tests[22m[2m)[22m[33m 950[2mms[22m[39m
+   [33m[2m✓[22m[39m assistant-client (EV-185, EVF-115)[2m > [22m5. Mô phỏng luồng Streaming (AC-3)[2m > [22mstream các token tuần tự và gọi onComplete với đầy đủ nội dung [33m929[2mms[22m[39m
+ [32m✓[39m src/lib/debt5/ac3-same-user-reuse.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 244[2mms[22m[39m
+ [32m✓[39m src/components/ui/checkbox.test.tsx [2m([22m[2m20 tests[22m[2m)[22m[33m 524[2mms[22m[39m
+ [32m✓[39m src/components/organizer/event-wizard.partial.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 1442[2mms[22m[39m
+   [33m[2m✓[22m[39m EventWizard — lỗi một phần khi tạo (AC-21)[2m > [22mbước hạng vé lỗi: nêu rõ bước nào lỗi và có link tới bản nháp đã tạo [33m553[2mms[22m[39m
+ [32m✓[39m src/components/organizer/moderation-status-card.actions.test.tsx [2m([22m[2m21 tests[22m[2m)[22m[33m 1050[2mms[22m[39m
+ [32m✓[39m src/components/organizer/sales-dashboard.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 636[2mms[22m[39m
+ [32m✓[39m src/lib/ops-service.wire.fix.test.ts [2m([22m[2m14 tests[22m[2m)[22m[90m 76[2mms[22m[39m
+ [32m✓[39m src/lib/ops-service.round2.fix.test.ts [2m([22m[2m28 tests[22m[2m)[22m[90m 77[2mms[22m[39m
+ [32m✓[39m src/components/layout/skip-link.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 411[2mms[22m[39m
+ [32m✓[39m src/lib/debt/ac4-cross-tab-owner.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[90m 197[2mms[22m[39m
 [90mstderr[2m | src/components/organizer/event-wizard.fixround1.test.tsx[2m > [22m[2mEventWizard — fix round 1[2m > [22m[2mF-19: mở bán < 30 phút vẫn sang được bước 4 và Lưu nháp gọi onSubmit
 [22m[39mWarning: An update to EventWizard inside a test was not wrapped in act(...).
 
@@ -1387,7 +1397,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventWizard (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\organizer\event-wizard.tsx:66:3)
+    at EventWizard (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\organizer\event-wizard.tsx:66:3)
 
 [90mstderr[2m | src/components/organizer/event-wizard.fixround1.test.tsx[2m > [22m[2mEventWizard — fix round 1[2m > [22m[2mF-1: ON_SALE -> chỉ form tăng số lượng vé, trường sự kiện chỉ đọc, chặn giảm
 [22m[39mWarning: An update to EventWizard inside a test was not wrapped in act(...).
@@ -1400,61 +1410,26 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at EventWizard (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\organizer\event-wizard.tsx:66:3)
+    at EventWizard (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\organizer\event-wizard.tsx:66:3)
 
- [32m✓[39m src/components/organizer/event-wizard.fixround1.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1008[2mms[22m[39m
- [32m✓[39m src/components/layout/skip-link.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 328[2mms[22m[39m
- [32m✓[39m src/lib/debt/ac4-cross-tab-owner.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[90m 161[2mms[22m[39m
- [32m✓[39m src/lib/debt5/ac6-role-validation.test.ts [2m([22m[2m33 tests[22m[2m)[22m[90m 74[2mms[22m[39m
- [32m✓[39m src/hooks/use-theme.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[90m 70[2mms[22m[39m
- [32m✓[39m src/components/theme/theme-script.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[90m 130[2mms[22m[39m
- [32m✓[39m src/app/(organizer)/organizer/events/new/page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1084[2mms[22m[39m
- [32m✓[39m src/app/(ops)/layout.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 367[2mms[22m[39m
- [32m✓[39m src/components/organizer/sales-dashboard.real.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 497[2mms[22m[39m
- [32m✓[39m src/components/ui/field.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[90m 206[2mms[22m[39m
- [32m✓[39m src/lib/debt/ac1-user-switch.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 115[2mms[22m[39m
- [32m✓[39m src/components/auth/LoginForm.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 543[2mms[22m[39m
- [32m✓[39m src/components/assistant/chat-panel.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 500[2mms[22m[39m
- [32m✓[39m src/components/ui/select.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 439[2mms[22m[39m
- [32m✓[39m src/lib/session.contract.test.ts [2m([22m[2m17 tests[22m[2m)[22m[90m 30[2mms[22m[39m
- [32m✓[39m src/components/ui/spinner.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 919[2mms[22m[39m
-   [33m[2m✓[22m[39m Spinner[2m > [22mco khai bao prefers-reduced-motion trong source de tat animation [33m533[2mms[22m[39m
-[90mstderr[2m | src/hooks/use-organizer-sales.test.tsx[2m > [22m[2museOrganizerSales — Hook doanh số realtime (AC-4)[2m > [22m[2mdùng initialData nếu được truyền vào để tránh loading skeleton
-[22m[39mWarning: An update to TestComponent inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
-Warning: An update to TestComponent inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
-Warning: An update to TestComponent inside a test was not wrapped in act(...).
-
-When testing, code that causes React state updates should be wrapped into act(...):
-
-act(() => {
-  /* fire events that update state */
-});
-/* assert on the output */
-
-This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
-
- [32m✓[39m src/hooks/use-organizer-sales.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 67[2mms[22m[39m
+ [32m✓[39m src/components/organizer/event-wizard.fixround1.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 1363[2mms[22m[39m
+   [33m[2m✓[22m[39m EventWizard — fix round 1[2m > [22mF-10: SCHEDULED -> không có nút Gửi kiểm duyệt [33m350[2mms[22m[39m
+ [32m✓[39m src/app/(ops)/ops-pages.real.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 519[2mms[22m[39m
+ [32m✓[39m src/components/theme/theme-script.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[90m 175[2mms[22m[39m
+ [32m✓[39m src/lib/debt5/ac6-role-validation.test.ts [2m([22m[2m33 tests[22m[2m)[22m[90m 99[2mms[22m[39m
+ [32m✓[39m src/hooks/use-theme.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[90m 102[2mms[22m[39m
+ [32m✓[39m src/components/ui/field.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[90m 277[2mms[22m[39m
+ [32m✓[39m src/app/(organizer)/organizer/events/new/page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 1553[2mms[22m[39m
+   [33m[2m✓[22m[39m NewEventPage route (/organizer/events/new - AC-21)[2m > [22mtạo và gửi duyệt thành công -> chuyển tới trang review-status của sự kiện vừa tạo [33m421[2mms[22m[39m
+ [32m✓[39m src/app/(ops)/layout.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[33m 512[2mms[22m[39m
+ [32m✓[39m src/components/organizer/sales-dashboard.real.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 684[2mms[22m[39m
+ [32m✓[39m src/lib/debt/ac1-user-switch.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 133[2mms[22m[39m
+ [32m✓[39m src/components/ui/select.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 548[2mms[22m[39m
+ [32m✓[39m src/components/assistant/chat-panel.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 702[2mms[22m[39m
+ [32m✓[39m src/components/auth/LoginForm.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 779[2mms[22m[39m
+ [32m✓[39m src/lib/session.contract.test.ts [2m([22m[2m17 tests[22m[2m)[22m[90m 32[2mms[22m[39m
+ [32m✓[39m src/components/ui/spinner.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 811[2mms[22m[39m
+   [33m[2m✓[22m[39m Spinner[2m > [22mco khai bao prefers-reduced-motion trong source de tat animation [33m445[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx[2m > [22m[2mReviewStatusPage route (/organizer/events/[eventId]/review-status - AC-23, AC-24)[2m > [22m[2mhiện trạng thái thật từ API và nhãn dữ liệu mẫu cho chi tiết kiểm duyệt
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -1466,8 +1441,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx[2m > [22m[2mReviewStatusPage route (/organizer/events/[eventId]/review-status - AC-23, AC-24)[2m > [22m[2m404 -> thẻ không tìm thấy sự kiện
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -1480,8 +1455,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx[2m > [22m[2mReviewStatusPage route (/organizer/events/[eventId]/review-status - AC-23, AC-24)[2m > [22m[2mlỗi tải: hiện lỗi và nút Thử lại
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -1494,9 +1469,46 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
 
+[90mstderr[2m | src/hooks/use-organizer-sales.test.tsx[2m > [22m[2museOrganizerSales — Hook doanh số realtime (AC-4)[2m > [22m[2mdùng initialData nếu được truyền vào để tránh loading skeleton
+[22m[39mWarning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
+Warning: An update to TestComponent inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
+    at TestComponent (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\@testing-library\react\dist\pure.js:307:5)
+
+ [32m✓[39m src/components/organizer/event-list.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 798[2mms[22m[39m
+ [32m✓[39m src/hooks/use-organizer-sales.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 94[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx[2m > [22m[2mReviewStatusPage route (/organizer/events/[eventId]/review-status - AC-23, AC-24)[2m > [22m[2mnộp duyệt lại sự kiện bị từ chối: gọi submit và cập nhật trạng thái trên màn hình
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -1508,8 +1520,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx[2m > [22m[2mReviewStatusPage route (/organizer/events/[eventId]/review-status - AC-23, AC-24)[2m > [22m[2msubmit 422: hiện problem detail
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -1522,8 +1534,8 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
 
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx[2m > [22m[2mReviewStatusPage route (/organizer/events/[eventId]/review-status - AC-23, AC-24)[2m > [22m[2mhuỷ có xác nhận rồi làm mới trạng thái thành CANCELLED
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
@@ -1536,10 +1548,9 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
 
- [32m✓[39m src/components/organizer/event-list.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 588[2mms[22m[39m
 [90mstderr[2m | src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx[2m > [22m[2mReviewStatusPage route (/organizer/events/[eventId]/review-status - AC-23, AC-24)[2m > [22m[2mhuỷ 422: hiện problem detail và vẫn giữ trạng thái cũ
 [22m[39mWarning: An update to OrganizerEventView inside a test was not wrapped in act(...).
 
@@ -1551,14 +1562,12 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
-    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
+    at OrganizerEventView (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\_lib\organizer-event-view.tsx:18:31)
+    at ReviewStatusClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(organizer)\organizer\events\[eventId]\review-status\review-status-client.tsx:10:31)
 
- [32m✓[39m src/components/layout/container.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[90m 230[2mms[22m[39m
- [32m✓[39m src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 550[2mms[22m[39m
- [32m✓[39m src/components/event/ticket-tier-list.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[90m 234[2mms[22m[39m
- [32m✓[39m src/app/(ops)/ops/events/[eventId]/page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[90m 289[2mms[22m[39m
- [32m✓[39m src/hooks/use-assistant.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[90m 68[2mms[22m[39m
+ [32m✓[39m src/app/(organizer)/organizer/events/[eventId]/review-status/page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 788[2mms[22m[39m
+ [32m✓[39m src/components/layout/container.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[90m 254[2mms[22m[39m
+ [32m✓[39m src/components/event/ticket-tier-list.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[90m 287[2mms[22m[39m
 [90mstderr[2m | src/components/organizer/moderation-status-card.test.tsx[2m > [22m[2mModerationStatusCard component (EV-186, EVF-116, Stitch 10.14, BR-E4, BR-E5)[2m > [22m[2mgọi onResubmit khi người dùng bấm Nộp duyệt lại
 [22m[39mWarning: An update to ModerationStatusCard inside a test was not wrapped in act(...).
 
@@ -1570,7 +1579,7 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at ModerationStatusCard (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\organizer\moderation-status-card.tsx:23:3)
+    at ModerationStatusCard (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\organizer\moderation-status-card.tsx:23:3)
 Warning: An update to ModerationStatusCard inside a test was not wrapped in act(...).
 
 When testing, code that causes React state updates should be wrapped into act(...):
@@ -1581,53 +1590,71 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at ModerationStatusCard (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\components\organizer\moderation-status-card.tsx:23:3)
+    at ModerationStatusCard (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\components\organizer\moderation-status-card.tsx:23:3)
 
- [32m✓[39m src/components/organizer/moderation-status-card.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 355[2mms[22m[39m
- [32m✓[39m src/lib/queue-token.test.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 19[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f7-idempotency-in-progress.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 59[2mms[22m[39m
- [32m✓[39m src/app/(organizer)/layout.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 386[2mms[22m[39m
- [32m✓[39m src/components/auth/ForgotPasswordForm.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 496[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f4-proactive-refresh.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 45[2mms[22m[39m
- [32m✓[39m src/components/checkout/order-result-view.fix2.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 376[2mms[22m[39m
- [32m✓[39m src/components/checkout/cancel-hold-dialog.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[90m 275[2mms[22m[39m
- [32m✓[39m src/components/layout/public-footer.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[90m 206[2mms[22m[39m
- [32m✓[39m src/components/ops/ops-auth.fix.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 384[2mms[22m[39m
- [32m✓[39m src/lib/debt/ac3-locks-errors.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 249[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f13-issue-tickets.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 789[2mms[22m[39m
- [32m✓[39m src/lib/ops-service.test.ts [2m([22m[2m24 tests[22m[2m)[22m[90m 22[2mms[22m[39m
- [32m✓[39m src/lib/debt5/ac4-ac5-no-bearerless-send.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 119[2mms[22m[39m
- [32m✓[39m src/components/ui/card.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[90m 231[2mms[22m[39m
- [32m✓[39m src/hooks/use-payment-session.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 47[2mms[22m[39m
- [32m✓[39m src/components/queue/waiting-room.edges.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 358[2mms[22m[39m
- [32m✓[39m src/hooks/use-order-status.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 47[2mms[22m[39m
- [32m✓[39m src/hooks/use-auth.contract.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 95[2mms[22m[39m
- [32m✓[39m src/components/auth/OTPVerification.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 451[2mms[22m[39m
- [32m✓[39m src/components/ui/alert.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 317[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f5-auth-required.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 387[2mms[22m[39m
- [32m✓[39m src/lib/organizer-service.sales.contract.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 35[2mms[22m[39m
- [32m✓[39m src/app/(marketing)/layout.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 375[2mms[22m[39m
- [32m✓[39m src/lib/api-base.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 26[2mms[22m[39m
- [32m✓[39m src/components/i18n/t.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 295[2mms[22m[39m
- [32m✓[39m src/app/(queue)/layout.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 383[2mms[22m[39m
- [32m✓[39m src/real-api.contract.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 21[2mms[22m[39m
- [32m✓[39m src/lib/debt5/ac1-refresh-body.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 195[2mms[22m[39m
- [32m✓[39m src/app/(checkout)/layout.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 325[2mms[22m[39m
- [32m✓[39m src/lib/event-service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 42[2mms[22m[39m
- [32m✓[39m src/lib/theme.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 13[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f6-register-autologin.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 333[2mms[22m[39m
-   [33m[2m✓[22m[39m F-6[2m > [22mform: shows account-created + sign-in link with identifier, never 'OTP khong hop le' [33m310[2mms[22m[39m
- [32m✓[39m src/components/organizer/event-list.status.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 749[2mms[22m[39m
-   [33m[2m✓[22m[39m EventList — 9 trạng thái từ API (AC-20)[2m > [22mhiển thị đủ cả 9 sự kiện, mỗi sự kiện một nhãn trạng thái, kể cả COMPLETED [33m303[2mms[22m[39m
- [32m✓[39m src/lib/queue-client.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 113[2mms[22m[39m
- [32m✓[39m src/components/checkout/cancel-hold-dialog-fallback.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 309[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f11-waiting-auth.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 459[2mms[22m[39m
- [32m✓[39m src/components/checkout/payment-page-client.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 234[2mms[22m[39m
- [32m✓[39m src/components/auth/RoleGuard.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 77[2mms[22m[39m
- [32m✓[39m src/components/checkout/checkout-view.wp2.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 566[2mms[22m[39m
- [32m✓[39m src/app/(organizer)/organizer/events/page.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 354[2mms[22m[39m
- [32m✓[39m src/app/(organizer)/organizer/events/[eventId]/sales/page.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 282[2mms[22m[39m
- [32m✓[39m src/components/layout/focus-shell.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 305[2mms[22m[39m
+ [32m✓[39m src/components/organizer/moderation-status-card.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 462[2mms[22m[39m
+ [32m✓[39m src/app/(ops)/ops/events/[eventId]/page.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 444[2mms[22m[39m
+   [33m[2m✓[22m[39m OpsWarRoomPage route (/ops/events/[eventId])[2m > [22msự kiện có thật: war room tải ở client, h1 là tên sự kiện, không có nhãn 'Dữ liệu mẫu' [33m335[2mms[22m[39m
+ [32m✓[39m src/hooks/use-assistant.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[90m 93[2mms[22m[39m
+ [32m✓[39m src/lib/queue-token.test.ts [2m([22m[2m16 tests[22m[2m)[22m[90m 23[2mms[22m[39m
+ [32m✓[39m src/app/(organizer)/layout.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 475[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f7-idempotency-in-progress.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 82[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f4-proactive-refresh.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 66[2mms[22m[39m
+ [32m✓[39m src/components/checkout/order-result-view.fix2.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 474[2mms[22m[39m
+ [32m✓[39m src/components/layout/public-footer.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[90m 279[2mms[22m[39m
+ [32m✓[39m src/components/checkout/cancel-hold-dialog.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 404[2mms[22m[39m
+ [32m✓[39m src/components/auth/ForgotPasswordForm.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 687[2mms[22m[39m
+ [32m✓[39m src/components/ops/ops-auth.fix.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 543[2mms[22m[39m
+ [32m✓[39m src/lib/debt/ac3-locks-errors.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 212[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f13-issue-tickets.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 728[2mms[22m[39m
+ [32m✓[39m src/components/ui/card.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 310[2mms[22m[39m
+ [32m✓[39m src/hooks/use-payment-session.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 68[2mms[22m[39m
+ [32m✓[39m src/hooks/use-order-status.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 70[2mms[22m[39m
+ [32m✓[39m src/lib/ops-service.test.ts [2m([22m[2m24 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+ [32m✓[39m src/lib/debt5/ac4-ac5-no-bearerless-send.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 132[2mms[22m[39m
+ [32m✓[39m src/components/queue/waiting-room.edges.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 448[2mms[22m[39m
+ [32m✓[39m src/components/ui/alert.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 431[2mms[22m[39m
+ [32m✓[39m src/hooks/use-auth.contract.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 132[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f5-auth-required.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 463[2mms[22m[39m
+   [33m[2m✓[22m[39m F-5 CheckoutView[2m > [22m401 shows the sign-in prompt [33m332[2mms[22m[39m
+ [32m✓[39m src/app/(marketing)/layout.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 486[2mms[22m[39m
+ [32m✓[39m src/components/auth/OTPVerification.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 601[2mms[22m[39m
+   [33m[2m✓[22m[39m OTPVerification[2m > [22mrenders identifier, focuses first box, and enables submit after 6 digits [33m350[2mms[22m[39m
+ [32m✓[39m src/components/i18n/t.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 453[2mms[22m[39m
+ [32m✓[39m src/app/(queue)/layout.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[33m 380[2mms[22m[39m
+ [32m✓[39m src/lib/organizer-service.sales.contract.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 51[2mms[22m[39m
+ [32m✓[39m src/lib/api-base.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 28[2mms[22m[39m
+ [32m✓[39m src/app/(checkout)/layout.test.tsx [2m([22m[2m11 tests[22m[2m)[22m[90m 296[2mms[22m[39m
+ [32m✓[39m src/real-api.contract.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 20[2mms[22m[39m
+ [32m✓[39m src/lib/event-service.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 41[2mms[22m[39m
+ [32m✓[39m src/lib/theme.test.ts [2m([22m[2m11 tests[22m[2m)[22m[90m 19[2mms[22m[39m
+ [32m✓[39m src/lib/debt5/ac1-refresh-body.test.ts [2m([22m[2m8 tests[22m[2m)[22m[90m 175[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f6-register-autologin.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 442[2mms[22m[39m
+   [33m[2m✓[22m[39m F-6[2m > [22mform: shows account-created + sign-in link with identifier, never 'OTP khong hop le' [33m410[2mms[22m[39m
+ [32m✓[39m src/lib/queue-client.test.ts [2m([22m[2m6 tests[22m[2m)[22m[90m 163[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f11-waiting-auth.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 531[2mms[22m[39m
+ [32m✓[39m src/components/organizer/event-list.status.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[33m 917[2mms[22m[39m
+   [33m[2m✓[22m[39m EventList — 9 trạng thái từ API (AC-20)[2m > [22mhiển thị đủ cả 9 sự kiện, mỗi sự kiện một nhãn trạng thái, kể cả COMPLETED [33m313[2mms[22m[39m
+ [32m✓[39m src/components/checkout/cancel-hold-dialog-fallback.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 450[2mms[22m[39m
+ [32m✓[39m src/components/checkout/payment-page-client.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 299[2mms[22m[39m
+ [32m✓[39m src/components/auth/RoleGuard.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 114[2mms[22m[39m
+ [32m✓[39m src/app/(organizer)/organizer/events/page.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 469[2mms[22m[39m
+ [32m✓[39m src/components/checkout/checkout-view.wp2.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 718[2mms[22m[39m
+ [32m✓[39m src/app/(organizer)/organizer/events/[eventId]/sales/page.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 263[2mms[22m[39m
+ [32m✓[39m src/components/layout/focus-shell.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 360[2mms[22m[39m
+ [32m✓[39m src/components/event/event-loader.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 508[2mms[22m[39m
+[90mstderr[2m | src/lib/fix2/g7-signin-prefill.test.tsx[2m > [22m[2mG-7[2m > [22m[2mLoginForm prefills from the one-shot key and removes it
+[22m[39mError: Not implemented: navigation (except hash changes)
+    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
+    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
+    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
+    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
+    at listOnTimeout (node:internal/timers:588:17)
+    at processTimers (node:internal/timers:523:7) [90mundefined[39m
+
+ [32m✓[39m src/lib/fix2/g7-signin-prefill.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 492[2mms[22m[39m
+   [33m[2m✓[22m[39m G-7[2m > [22mregister -> sign-in link has no identifier in the URL and stores it one-shot in sessionStorage [33m440[2mms[22m[39m
+ [32m✓[39m src/app/(marketing)/events/page.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 357[2mms[22m[39m
 [90mstderr[2m | src/app/(ops)/ops/events/page.test.tsx[2m > [22m[2mOpsEventsPage route (/ops/events - AC-8)[2m > [22m[2mcó tiêu đề trang
 [22m[39mWarning: An update to OpsEventsClient inside a test was not wrapped in act(...).
 
@@ -1639,122 +1666,112 @@ act(() => {
 /* assert on the output */
 
 This ensures that you're testing the behavior the user would see in the browser. Learn more at https://reactjs.org/link/wrap-tests-with-act
-    at OpsEventsClient (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\src\app\(ops)\ops\events\events-client.tsx:21:51)
+    at OpsEventsClient (D:\Documents\Nam4-1\Project1\EvenFlow-\apps\web\src\app\(ops)\ops\events\events-client.tsx:21:51)
     at div
 
- [32m✓[39m src/components/event/event-loader.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 279[2mms[22m[39m
- [32m✓[39m src/app/(ops)/ops/events/page.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[90m 200[2mms[22m[39m
- [32m✓[39m src/components/checkout/checkout-view.cancel-focus.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 472[2mms[22m[39m
-[90mstderr[2m | src/lib/fix2/g7-signin-prefill.test.tsx[2m > [22m[2mG-7[2m > [22m[2mLoginForm prefills from the one-shot key and removes it
-[22m[39mError: Not implemented: navigation (except hash changes)
-    at module.exports (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\browser\not-implemented.js:9:17)
-    at navigateFetch (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:77:3)
-    at exports.navigate (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\window\navigation.js:55:3)
-    at Timeout._onTimeout (D:\Documents\Nam4-1\Project1\EvenFlow-report\apps\web\node_modules\jsdom\lib\jsdom\living\nodes\HTMLHyperlinkElementUtils-impl.js:81:7)
-    at listOnTimeout (node:internal/timers:588:17)
-    at processTimers (node:internal/timers:523:7) [90mundefined[39m
-
- [32m✓[39m src/lib/fix2/g7-signin-prefill.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 506[2mms[22m[39m
-   [33m[2m✓[22m[39m G-7[2m > [22mregister -> sign-in link has no identifier in the URL and stores it one-shot in sessionStorage [33m439[2mms[22m[39m
- [32m✓[39m src/lib/jitter.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 21[2mms[22m[39m
- [32m✓[39m src/app/(marketing)/events/page.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[90m 283[2mms[22m[39m
- [32m✓[39m src/lib/idempotency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 19[2mms[22m[39m
- [32m✓[39m src/lib/fix2/g5-g6-payment-key.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 62[2mms[22m[39m
- [32m✓[39m src/hooks/use-order-status.debt5.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 112[2mms[22m[39m
- [32m✓[39m src/components/assistant/streaming-message.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 245[2mms[22m[39m
- [32m✓[39m src/components/showcase/domain-gallery.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2364[2mms[22m[39m
-   [33m[2m✓[22m[39m DomainGallery — section Trợ lý AI (AC-10)[2m > [22mrender duoc khong throw (AC-10) [33m381[2mms[22m[39m
-   [33m[2m✓[22m[39m DomainGallery — section Trợ lý AI (AC-10)[2m > [22mco heading chua 'Trợ lý' (AC-10) [33m571[2mms[22m[39m
-   [33m[2m✓[22m[39m DomainGallery — section Trợ lý AI (AC-10)[2m > [22mcac section cu van con (khong sua section cu, chi them) (AC-10, §5 rui ro c) [33m328[2mms[22m[39m
- [32m✓[39m src/lib/fix3/h2-user-switch.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 42[2mms[22m[39m
- [32m✓[39m src/components/ops/ops-controls.round2.fix.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 589[2mms[22m[39m
-   [33m[2m✓[22m[39m reason error names the cause (X2-5)[2m > [22mcontrol [33m303[2mms[22m[39m
- [32m✓[39m src/components/ui/badge.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[90m 107[2mms[22m[39m
- [32m✓[39m src/lib/debt/ac6-payment-forbidden.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 47[2mms[22m[39m
- [32m✓[39m src/lib/debt5/ac10-safe-redirect.test.ts [2m([22m[2m21 tests[22m[2m)[22m[90m 89[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f15-logout-session-write.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 28[2mms[22m[39m
- [32m✓[39m src/components/queue/waiting-room.wp2.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 318[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f16-google-remember.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 461[2mms[22m[39m
-   [33m[2m✓[22m[39m F-16[2m > [22mremember unchecked -> session stored in sessionStorage only [33m345[2mms[22m[39m
- [32m✓[39m src/components/queue/progress-ring.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 224[2mms[22m[39m
- [32m✓[39m src/hooks/use-server-time-sync.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 262[2mms[22m[39m
- [32m✓[39m src/components/checkout/ticket-qr.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 407[2mms[22m[39m
+ [32m✓[39m src/app/(ops)/ops/events/page.test.tsx [2m([22m[2m5 tests[22m[2m)[22m[33m 314[2mms[22m[39m
+ [32m✓[39m src/lib/jitter.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 29[2mms[22m[39m
+ [32m✓[39m src/components/checkout/checkout-view.cancel-focus.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 620[2mms[22m[39m
+   [33m[2m✓[22m[39m AC-11 focus[2m > [22mfocus moves into the dialog, and back to the trigger after 'Giữ lại' [33m414[2mms[22m[39m
+ [32m✓[39m src/lib/idempotency.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 25[2mms[22m[39m
+ [32m✓[39m src/lib/fix2/g5-g6-payment-key.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 52[2mms[22m[39m
+ [32m✓[39m src/components/showcase/domain-gallery.test.tsx [2m([22m[2m8 tests[22m[2m)[22m[33m 2350[2mms[22m[39m
+   [33m[2m✓[22m[39m DomainGallery — section Trợ lý AI (AC-10)[2m > [22mrender duoc khong throw (AC-10) [33m375[2mms[22m[39m
+   [33m[2m✓[22m[39m DomainGallery — section Trợ lý AI (AC-10)[2m > [22mco heading chua 'Trợ lý' (AC-10) [33m594[2mms[22m[39m
+   [33m[2m✓[22m[39m DomainGallery — section Trợ lý AI (AC-10)[2m > [22mcac section cu van con (khong sua section cu, chi them) (AC-10, §5 rui ro c) [33m367[2mms[22m[39m
+ [32m✓[39m src/components/assistant/streaming-message.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 210[2mms[22m[39m
+ [32m✓[39m src/hooks/use-order-status.debt5.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 99[2mms[22m[39m
+ [32m✓[39m src/components/ui/badge.test.tsx [2m([22m[2m15 tests[22m[2m)[22m[90m 158[2mms[22m[39m
+ [32m✓[39m src/lib/debt/ac6-payment-forbidden.test.ts [2m([22m[2m10 tests[22m[2m)[22m[90m 55[2mms[22m[39m
+ [32m✓[39m src/lib/fix3/h2-user-switch.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 52[2mms[22m[39m
+ [32m✓[39m src/components/queue/waiting-room.wp2.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 365[2mms[22m[39m
+ [32m✓[39m src/components/ops/ops-controls.round2.fix.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 889[2mms[22m[39m
+   [33m[2m✓[22m[39m reason error names the cause (X2-5)[2m > [22mcontrol [33m447[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f15-logout-session-write.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 25[2mms[22m[39m
+ [32m✓[39m src/hooks/use-server-time-sync.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 272[2mms[22m[39m
+ [32m✓[39m src/lib/debt5/ac10-safe-redirect.test.ts [2m([22m[2m21 tests[22m[2m)[22m[90m 84[2mms[22m[39m
+ [32m✓[39m src/components/queue/progress-ring.test.tsx [2m([22m[2m6 tests[22m[2m)[22m[90m 237[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f16-google-remember.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 474[2mms[22m[39m
+   [33m[2m✓[22m[39m F-16[2m > [22mremember unchecked -> session stored in sessionStorage only [33m352[2mms[22m[39m
+ [32m✓[39m src/components/checkout/ticket-qr.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 346[2mms[22m[39m
  [32m✓[39m src/components/checkout/order-result-view.debt.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 170[2mms[22m[39m
- [32m✓[39m src/lib/debt/fix1-f5-clear-guards.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 66[2mms[22m[39m
- [32m✓[39m src/components/event/events-browser-list.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 340[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f8-payment-key.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 74[2mms[22m[39m
- [32m✓[39m src/lib/debt5-verify/m11-used-copy-from-session-storage.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 48[2mms[22m[39m
- [32m✓[39m src/components/checkout/payment-handoff-view.debt.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 445[2mms[22m[39m
-   [33m[2m✓[22m[39m PaymentHandoffView 403 forbidden (AC-6)[2m > [22mshows checkout.forbidden (not the generic HTTP 403 text) and sends exactly one payment POST [33m441[2mms[22m[39m
- [32m✓[39m src/components/checkout/order-result-view.fix1.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 189[2mms[22m[39m
- [32m✓[39m src/app/(marketing)/unauthorized/page.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 323[2mms[22m[39m
- [32m✓[39m src/components/assistant/faq-chips.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 281[2mms[22m[39m
- [32m✓[39m src/lib/debt5-verify/m12-shadowed-wipe-keeps-live-result.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 50[2mms[22m[39m
- [32m✓[39m src/components/queue/queue-position.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 172[2mms[22m[39m
- [32m✓[39m src/lib/debt5-fix/r2-used-record-eviction.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 42[2mms[22m[39m
- [32m✓[39m src/lib/device.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 19[2mms[22m[39m
- [32m✓[39m src/lib/ops-service.reason.fix.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 28[2mms[22m[39m
- [32m✓[39m src/app/auth/pages.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 96[2mms[22m[39m
- [32m✓[39m src/components/showcase/primitive-gallery.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1164[2mms[22m[39m
-   [33m[2m✓[22m[39m PrimitiveGallery[2m > [22mrenders all UI variants, interactive inputs, and triggers sample toast [33m1159[2mms[22m[39m
- [32m✓[39m src/components/event/event-list-view.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 173[2mms[22m[39m
- [32m✓[39m src/app/(checkout)/checkout/[eventId]/payment/page.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 65[2mms[22m[39m
- [32m✓[39m src/components/checkout/result-page-client.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 119[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f5-payment-signin.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 348[2mms[22m[39m
-   [33m[2m✓[22m[39m F-5 payment page[2m > [22mshows sign-in link on AUTH_REQUIRED [33m345[2mms[22m[39m
- [32m✓[39m src/lib/debt5-fix/x2-empty-lock-token.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 52[2mms[22m[39m
- [32m✓[39m src/ops-warroom.no-sample.contract.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 13[2mms[22m[39m
- [32m✓[39m src/lib/backoff.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 21[2mms[22m[39m
- [32m✓[39m src/hooks/use-payment-session.debt.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 62[2mms[22m[39m
- [32m✓[39m src/lib/debt/fix1-f2-no-refresh-token.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 48[2mms[22m[39m
- [32m✓[39m src/lib/debt/fix1-f3-empty-user-id.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 44[2mms[22m[39m
- [32m✓[39m src/components/checkout/checkout-view.fix3.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 246[2mms[22m[39m
- [32m✓[39m src/lib/debt5-fix/x4-throwing-getitem.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 46[2mms[22m[39m
- [32m✓[39m src/lib/security-headers.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 7[2mms[22m[39m
- [32m✓[39m src/lib/organizer-service.sales.fix.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 27[2mms[22m[39m
- [32m✓[39m src/app/(checkout)/checkout/[eventId]/result/page.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 55[2mms[22m[39m
- [32m✓[39m src/app/(marketing)/showcase/page.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 191[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f14-lock-timeout.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 36[2mms[22m[39m
- [32m✓[39m src/lib/fix2/g4-involuntary-expiry.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 31[2mms[22m[39m
- [32m✓[39m src/app/auth/layout.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 166[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f20-max-per-order.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 125[2mms[22m[39m
- [32m✓[39m src/lib/debt5-verify/m8-lock-non-string-token.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 66[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f12-logout-inflight.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 24[2mms[22m[39m
- [32m✓[39m src/components/queue/admit-banner.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 212[2mms[22m[39m
- [32m✓[39m src/hooks/use-payment-session.fix1.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 45[2mms[22m[39m
- [32m✓[39m src/lib/cn.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 8[2mms[22m[39m
- [32m✓[39m src/app/(checkout)/checkout/[eventId]/page.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 50[2mms[22m[39m
- [32m✓[39m src/components/auth/AuthLayout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 167[2mms[22m[39m
- [32m✓[39m src/app/(queue)/waiting/[eventId]/page.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 62[2mms[22m[39m
- [32m✓[39m src/components/checkout/checkout-page-client.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 66[2mms[22m[39m
- [32m✓[39m src/hooks/use-auth.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 5[2mms[22m[39m
- [32m✓[39m src/lib/debt5-verify/m14-prev-role-other-user.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 6[2mms[22m[39m
- [32m✓[39m src/lib/ops-service.auth.contract.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 6[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f17-logout-clears-buyflow.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 16[2mms[22m[39m
- [32m✓[39m src/lib/fix1/f18-availability-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 17[2mms[22m[39m
- [32m✓[39m src/app/api/time/route.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 12[2mms[22m[39m
- [32m✓[39m src/components/auth/SignInRequired.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 122[2mms[22m[39m
- [32m✓[39m src/components/showcase/token-gallery.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 107[2mms[22m[39m
- [32m✓[39m src/app/(ops)/ops/events/[eventId]/not-found.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 75[2mms[22m[39m
-(node:3648) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
+ [32m✓[39m src/components/event/events-browser-list.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 328[2mms[22m[39m
+ [32m✓[39m src/lib/debt/fix1-f5-clear-guards.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 71[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f8-payment-key.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 102[2mms[22m[39m
+ [32m✓[39m src/components/checkout/payment-handoff-view.debt.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 475[2mms[22m[39m
+   [33m[2m✓[22m[39m PaymentHandoffView 403 forbidden (AC-6)[2m > [22mshows checkout.forbidden (not the generic HTTP 403 text) and sends exactly one payment POST [33m471[2mms[22m[39m
+ [32m✓[39m src/components/checkout/order-result-view.fix1.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 149[2mms[22m[39m
+ [32m✓[39m src/lib/debt5-verify/m11-used-copy-from-session-storage.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 56[2mms[22m[39m
+ [32m✓[39m src/components/assistant/faq-chips.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 342[2mms[22m[39m
+ [32m✓[39m src/app/(marketing)/unauthorized/page.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 316[2mms[22m[39m
+ [32m✓[39m src/components/queue/queue-position.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 234[2mms[22m[39m
+ [32m✓[39m src/lib/debt5-verify/m12-shadowed-wipe-keeps-live-result.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 59[2mms[22m[39m
+ [32m✓[39m src/lib/debt5-fix/r2-used-record-eviction.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 67[2mms[22m[39m
+ [32m✓[39m src/lib/device.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+ [32m✓[39m src/lib/ops-service.reason.fix.test.ts [2m([22m[2m9 tests[22m[2m)[22m[90m 27[2mms[22m[39m
+ [32m✓[39m src/app/(checkout)/checkout/[eventId]/payment/page.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 73[2mms[22m[39m
+ [32m✓[39m src/components/showcase/primitive-gallery.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 966[2mms[22m[39m
+   [33m[2m✓[22m[39m PrimitiveGallery[2m > [22mrenders all UI variants, interactive inputs, and triggers sample toast [33m963[2mms[22m[39m
+ [32m✓[39m src/app/auth/pages.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 85[2mms[22m[39m
+ [32m✓[39m src/components/checkout/result-page-client.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 150[2mms[22m[39m
+ [32m✓[39m src/components/event/event-list-view.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 247[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f5-payment-signin.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 448[2mms[22m[39m
+   [33m[2m✓[22m[39m F-5 payment page[2m > [22mshows sign-in link on AUTH_REQUIRED [33m445[2mms[22m[39m
+ [32m✓[39m src/lib/debt5-fix/x2-empty-lock-token.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 70[2mms[22m[39m
+ [32m✓[39m src/lib/backoff.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 17[2mms[22m[39m
+ [32m✓[39m src/hooks/use-payment-session.debt.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 55[2mms[22m[39m
+ [32m✓[39m src/ops-warroom.no-sample.contract.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+ [32m✓[39m src/lib/debt/fix1-f2-no-refresh-token.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 59[2mms[22m[39m
+ [32m✓[39m src/lib/debt/fix1-f3-empty-user-id.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 65[2mms[22m[39m
+ [32m✓[39m src/components/checkout/checkout-view.fix3.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 315[2mms[22m[39m
+   [33m[2m✓[22m[39m CheckoutView - G-9[2m > [22mFORBIDDEN shows a distinct message, no 'back to waiting room', token kept [33m311[2mms[22m[39m
+ [32m✓[39m src/app/(checkout)/checkout/[eventId]/result/page.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 77[2mms[22m[39m
+ [32m✓[39m src/lib/debt5-fix/x4-throwing-getitem.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 54[2mms[22m[39m
+ [32m✓[39m src/lib/security-headers.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m src/lib/organizer-service.sales.fix.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 38[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f14-lock-timeout.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 37[2mms[22m[39m
+ [32m✓[39m src/app/(marketing)/showcase/page.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 220[2mms[22m[39m
+ [32m✓[39m src/app/auth/layout.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 204[2mms[22m[39m
+ [32m✓[39m src/lib/fix2/g4-involuntary-expiry.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 40[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f20-max-per-order.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[90m 168[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f12-logout-inflight.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 33[2mms[22m[39m
+ [32m✓[39m src/components/queue/admit-banner.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[90m 295[2mms[22m[39m
+ [32m✓[39m src/hooks/use-payment-session.fix1.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 48[2mms[22m[39m
+ [32m✓[39m src/lib/cn.test.ts [2m([22m[2m7 tests[22m[2m)[22m[90m 11[2mms[22m[39m
+ [32m✓[39m src/lib/debt5-verify/m8-lock-non-string-token.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 73[2mms[22m[39m
+ [32m✓[39m src/components/auth/AuthLayout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 270[2mms[22m[39m
+ [32m✓[39m src/app/(checkout)/checkout/[eventId]/page.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 76[2mms[22m[39m
+ [32m✓[39m src/app/(queue)/waiting/[eventId]/page.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 79[2mms[22m[39m
+ [32m✓[39m src/hooks/use-auth.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 7[2mms[22m[39m
+ [32m✓[39m src/components/checkout/checkout-page-client.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 70[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f17-logout-clears-buyflow.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 19[2mms[22m[39m
+ [32m✓[39m src/lib/debt5-verify/m14-prev-role-other-user.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 9[2mms[22m[39m
+ [32m✓[39m src/lib/ops-service.auth.contract.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 8[2mms[22m[39m
+ [32m✓[39m src/lib/fix1/f18-availability-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 23[2mms[22m[39m
+ [32m✓[39m src/app/api/time/route.test.ts [2m([22m[2m1 test[22m[2m)[22m[90m 14[2mms[22m[39m
+ [32m✓[39m src/components/auth/SignInRequired.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 194[2mms[22m[39m
+ [32m✓[39m src/components/showcase/token-gallery.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 158[2mms[22m[39m
+ [32m✓[39m src/components/event/lobby-notice.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 178[2mms[22m[39m
+ [32m✓[39m src/app/(ops)/ops/events/[eventId]/not-found.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[90m 92[2mms[22m[39m
+(node:36676) MaxListenersExceededWarning: Possible EventEmitter memory leak detected. 11 SIGINT listeners added to [process]. MaxListeners is 10. Use emitter.setMaxListeners() to increase limit
 (Use `node --trace-warnings ...` to show where the warning was created)
- [32m✓[39m src/instrumentation.test.ts [2m([22m[2m19 tests[22m[2m)[22m[90m 119[2mms[22m[39m
- [32m✓[39m src/components/event/lobby-notice.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 129[2mms[22m[39m
- [32m✓[39m src/app/(organizer)/organizer/page.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 8[2mms[22m[39m
- [32m✓[39m src/app/(marketing)/page.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 162[2mms[22m[39m
- [32m✓[39m src/app/api/readyz/route.test.ts [2m([22m[2m19 tests[22m[2m)[22m[90m 35[2mms[22m[39m
- [32m✓[39m src/app/api/healthz/route.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 31[2mms[22m[39m
+ [32m✓[39m src/instrumentation.test.ts [2m([22m[2m19 tests[22m[2m)[22m[90m 178[2mms[22m[39m
+ [32m✓[39m src/app/(organizer)/organizer/page.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 10[2mms[22m[39m
+ [32m✓[39m src/app/(marketing)/page.test.tsx [2m([22m[2m1 test[22m[2m)[22m[90m 220[2mms[22m[39m
+ [32m✓[39m src/app/api/readyz/route.test.ts [2m([22m[2m19 tests[22m[2m)[22m[90m 48[2mms[22m[39m
+ [32m✓[39m src/app/api/healthz/route.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 42[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m214 passed[39m[22m[90m (214)[39m
 [2m      Tests [22m [1m[32m2776 passed[39m[22m[90m (2776)[39m
-[2m   Start at [22m 01:08:13
-[2m   Duration [22m 130.55s[2m (transform 6.25s, setup 186.64s, collect 35.08s, tests 86.47s, environment 510.40s, prepare 58.65s)[22m
+[2m   Start at [22m 08:52:23
+[2m   Duration [22m 154.91s[2m (transform 9.34s, setup 213.24s, collect 42.80s, tests 101.71s, environment 600.91s, prepare 69.88s)[22m
 
+JUNIT report written to D:/Documents/Nam4-1/Project1/EvenFlow-/tests/report/raw/unit-web-junit.xml
 [34m % [39m[2mCoverage report from [22m[33mv8[39m
 
 =============================== Coverage summary ===============================
 Statements   : 96.05% ( 12154/12653 )
-Branches     : 91.93% ( 3658/3979 )
+Branches     : 91.93% ( 3659/3980 )
 Functions    : 93.1% ( 621/667 )
 Lines        : 96.05% ( 12154/12653 )
 ================================================================================

@@ -1,0 +1,33 @@
+Unable to find image 'golang:1.26' locally
+1.26: Pulling from library/golang
+84af7bfcc06d: Pulling fs layer
+faa2f3cf011b: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+c2acb1a7e244: Pulling fs layer
+133e21d3e00f: Pulling fs layer
+c47c3303b136: Pulling fs layer
+f0be6780dc18: Pulling fs layer
+c47c3303b136: Already exists
+4f4fb700ef54: Already exists
+4f4fb700ef54: Pull complete
+faa2f3cf011b: Download complete
+f0be6780dc18: Download complete
+133e21d3e00f: Download complete
+c2acb1a7e244: Download complete
+84af7bfcc06d: Download complete
+133e21d3e00f: Pull complete
+f0be6780dc18: Pull complete
+c2acb1a7e244: Pull complete
+84af7bfcc06d: Pull complete
+c47c3303b136: Pull complete
+faa2f3cf011b: Pull complete
+Digest: sha256:5f240956f965ebed294243ca174e775f8357e25d3a7bce8923d69c0909b08f7f
+Status: Downloaded newer image for golang:1.26
+Linux 6.18.58.1-microsoft-standard-WSL2
+go version go1.26.12 linux/amd64
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (7.32s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.19s)
+PASS
+ok  	github.com/eventflow/eventflow/services/ticketing/test/concurrency	26.087s

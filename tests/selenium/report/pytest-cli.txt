@@ -1,8 +1,8 @@
 ============================= test session starts =============================
-platform win32 -- Python 3.13.14, pytest-8.3.4, pluggy-1.7.0 -- D:\Documents\Nam4-1\Project1\EvenFlow-testing\tests\selenium\.venv\Scripts\python.exe
+platform win32 -- Python 3.13.14, pytest-8.3.4, pluggy-1.7.0 -- D:\Documents\Nam4-1\Project1\EvenFlow-\tests\selenium\.venv\Scripts\python.exe
 cachedir: .pytest_cache
 metadata: {'Python': '3.13.14', 'Platform': 'Windows-11-10.0.26300-SP0', 'Packages': {'pytest': '8.3.4', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.1.1', 'metadata': '3.1.1'}}
-rootdir: D:\Documents\Nam4-1\Project1\EvenFlow-report\tests\selenium
+rootdir: D:\Documents\Nam4-1\Project1\EvenFlow-\tests\selenium
 configfile: pytest.ini
 testpaths: tests
 plugins: html-4.1.1, metadata-3.1.1
@@ -30,6 +30,6 @@ tests/test_waiting_room.py::test_UI_004_polling_updates_position PASSED  [ 90%]
 tests/test_waiting_room.py::test_UI_005_admitted_redirects_to_checkout PASSED [ 95%]
 tests/test_waiting_room.py::test_UI_006_sold_out_message PASSED          [100%]
 
-- generated xml file: D:\Documents\Nam4-1\Project1\EvenFlow-report\tests\selenium\report\junit.xml -
-- Generated html report: file:///D:/Documents/Nam4-1/Project1/EvenFlow-report/tests/selenium/report/report.html -
-======================= 21 passed in 254.35s (0:04:14) ========================
+- generated xml file: D:\Documents\Nam4-1\Project1\EvenFlow-\tests\selenium\report\junit.xml -
+- Generated html report: file:///D:/Documents/Nam4-1/Project1/EvenFlow-/tests/selenium/report/report.html -
+======================= 21 passed in 270.29s (0:04:30) ========================

@@ -1,6 +1,6 @@
-<testsuites id="" name="" tests="69" failures="0" skipped="0" errors="0" time="142.13186000000002">
-<testsuite name="a11y-workspaces.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="4" failures="0" skipped="0" time="15.92" errors="0">
-<testcase name="Workspace A11y (Organizer &amp; Ops) — theme light › organizer workspace (/events, /events/new, /sales) | light" classname="a11y-workspaces.spec.ts" time="5.434">
+<testsuites id="" name="" tests="69" failures="0" skipped="0" errors="0" time="130.267542">
+<testsuite name="a11y-workspaces.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="4" failures="0" skipped="0" time="16.342" errors="0">
+<testcase name="Workspace A11y (Organizer &amp; Ops) — theme light › organizer workspace (/events, /events/new, /sales) | light" classname="a11y-workspaces.spec.ts" time="5.853">
 <system-out>
 <![CDATA[[axe] /organizer/events | light — khong chan (moderate/minor + incomplete):
   incomplete link-in-text-block               serious   1 node
@@ -9,9 +9,9 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="Workspace A11y (Organizer &amp; Ops) — theme light › ops war room (/ops/events, /ops/events/{id}) | light" classname="a11y-workspaces.spec.ts" time="3.306">
+<testcase name="Workspace A11y (Organizer &amp; Ops) — theme light › ops war room (/ops/events, /ops/events/{id}) | light" classname="a11y-workspaces.spec.ts" time="3.241">
 </testcase>
-<testcase name="Workspace A11y (Organizer &amp; Ops) — theme dark › organizer workspace (/events, /events/new, /sales) | dark" classname="a11y-workspaces.spec.ts" time="3.981">
+<testcase name="Workspace A11y (Organizer &amp; Ops) — theme dark › organizer workspace (/events, /events/new, /sales) | dark" classname="a11y-workspaces.spec.ts" time="4.197">
 <system-out>
 <![CDATA[[axe] /organizer/events | dark — khong chan (moderate/minor + incomplete):
   incomplete color-contrast                   serious   1 node
@@ -23,7 +23,7 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="Workspace A11y (Organizer &amp; Ops) — theme dark › ops war room (/ops/events, /ops/events/{id}) | dark" classname="a11y-workspaces.spec.ts" time="3.199">
+<testcase name="Workspace A11y (Organizer &amp; Ops) — theme dark › ops war room (/ops/events, /ops/events/{id}) | dark" classname="a11y-workspaces.spec.ts" time="3.051">
 <system-out>
 <![CDATA[[axe] /ops/events | dark — khong chan (moderate/minor + incomplete):
   incomplete color-contrast                   serious   1 node
@@ -33,10 +33,10 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="a11y.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="12" failures="0" skipped="0" time="46.087" errors="0">
-<testcase name="AC-1 quet axe — theme light › trang cong khai: /, /events, /events/vietnam-tech-summit-2026 | light" classname="a11y.spec.ts" time="3.895">
+<testsuite name="a11y.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="12" failures="0" skipped="0" time="45.06" errors="0">
+<testcase name="AC-1 quet axe — theme light › trang cong khai: /, /events, /events/vietnam-tech-summit-2026 | light" classname="a11y.spec.ts" time="3.635">
 </testcase>
-<testcase name="AC-1 quet axe — theme light › luong mua ve: QUEUED -&gt; checkout truoc/sau giu -&gt; thanh toan -&gt; ket qua | light" classname="a11y.spec.ts" time="9.338">
+<testcase name="AC-1 quet axe — theme light › luong mua ve: QUEUED -&gt; checkout truoc/sau giu -&gt; thanh toan -&gt; ket qua | light" classname="a11y.spec.ts" time="9.35">
 <system-out>
 <![CDATA[[axe] /waiting QUEUED | light — khong chan (moderate/minor + incomplete):
   incomplete color-contrast                   serious   2 node
@@ -47,15 +47,15 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="AC-1 quet axe — theme light › phong cho khi join bi 401 | light" classname="a11y.spec.ts" time="1.979">
+<testcase name="AC-1 quet axe — theme light › phong cho khi join bi 401 | light" classname="a11y.spec.ts" time="1.751">
 </testcase>
-<testcase name="AC-1 quet axe — theme light › /auth/sign-in (chan Google + grainy-gradients) | light" classname="a11y.spec.ts" time="2.412">
+<testcase name="AC-1 quet axe — theme light › /auth/sign-in (chan Google + grainy-gradients) | light" classname="a11y.spec.ts" time="1.859">
 </testcase>
-<testcase name="AC-1 quet axe — theme light › locale en (m10): /, /events/vietnam-tech-summit-2026 | light" classname="a11y.spec.ts" time="3.266">
+<testcase name="AC-1 quet axe — theme light › locale en (m10): /, /events/vietnam-tech-summit-2026 | light" classname="a11y.spec.ts" time="3.363">
 </testcase>
-<testcase name="M3 reflow 320px — theme light › / menu dong va mo, khong tran ngang | light" classname="a11y.spec.ts" time="2.621">
+<testcase name="M3 reflow 320px — theme light › / menu dong va mo, khong tran ngang | light" classname="a11y.spec.ts" time="2.346">
 </testcase>
-<testcase name="AC-1 quet axe — theme dark › trang cong khai: /, /events, /events/vietnam-tech-summit-2026 | dark" classname="a11y.spec.ts" time="3.771">
+<testcase name="AC-1 quet axe — theme dark › trang cong khai: /, /events, /events/vietnam-tech-summit-2026 | dark" classname="a11y.spec.ts" time="4.236">
 <system-out>
 <![CDATA[[axe] / | dark — khong chan (moderate/minor + incomplete):
   incomplete color-contrast                   serious   1 node
@@ -66,7 +66,7 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="AC-1 quet axe — theme dark › luong mua ve: QUEUED -&gt; checkout truoc/sau giu -&gt; thanh toan -&gt; ket qua | dark" classname="a11y.spec.ts" time="9.169">
+<testcase name="AC-1 quet axe — theme dark › luong mua ve: QUEUED -&gt; checkout truoc/sau giu -&gt; thanh toan -&gt; ket qua | dark" classname="a11y.spec.ts" time="9.518">
 <system-out>
 <![CDATA[[axe] /waiting QUEUED | dark — khong chan (moderate/minor + incomplete):
   incomplete color-contrast                   serious   2 node
@@ -77,11 +77,11 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="AC-1 quet axe — theme dark › phong cho khi join bi 401 | dark" classname="a11y.spec.ts" time="2.02">
+<testcase name="AC-1 quet axe — theme dark › phong cho khi join bi 401 | dark" classname="a11y.spec.ts" time="1.803">
 </testcase>
-<testcase name="AC-1 quet axe — theme dark › /auth/sign-in (chan Google + grainy-gradients) | dark" classname="a11y.spec.ts" time="1.896">
+<testcase name="AC-1 quet axe — theme dark › /auth/sign-in (chan Google + grainy-gradients) | dark" classname="a11y.spec.ts" time="1.502">
 </testcase>
-<testcase name="AC-1 quet axe — theme dark › locale en (m10): /, /events/vietnam-tech-summit-2026 | dark" classname="a11y.spec.ts" time="3.071">
+<testcase name="AC-1 quet axe — theme dark › locale en (m10): /, /events/vietnam-tech-summit-2026 | dark" classname="a11y.spec.ts" time="3.015">
 <system-out>
 <![CDATA[[axe] / en | dark — khong chan (moderate/minor + incomplete):
   incomplete color-contrast                   serious   1 node
@@ -90,7 +90,7 @@
 ]]>
 </system-out>
 </testcase>
-<testcase name="M3 reflow 320px — theme dark › / menu dong va mo, khong tran ngang | dark" classname="a11y.spec.ts" time="2.649">
+<testcase name="M3 reflow 320px — theme dark › / menu dong va mo, khong tran ngang | dark" classname="a11y.spec.ts" time="2.682">
 <system-out>
 <![CDATA[[axe] / 320px menu dong | dark — khong chan (moderate/minor + incomplete):
   incomplete color-contrast                   serious   1 node
@@ -100,132 +100,132 @@
 </system-out>
 </testcase>
 </testsuite>
-<testsuite name="assistant-chat.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="2" failures="0" skipped="0" time="3.647" errors="0">
-<testcase name="AI Assistant Drawer in WaitingRoom (EV-198) › FAQ 0 token, tu choi BR-A4, cau hoi mo giam quota va dong bang Escape" classname="assistant-chat.spec.ts" time="2.242">
+<testsuite name="assistant-chat.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="2" failures="0" skipped="0" time="3.396" errors="0">
+<testcase name="AI Assistant Drawer in WaitingRoom (EV-198) › FAQ 0 token, tu choi BR-A4, cau hoi mo giam quota va dong bang Escape" classname="assistant-chat.spec.ts" time="2.168">
 </testcase>
-<testcase name="AI Assistant Drawer in WaitingRoom (EV-198) › het quota BR-A2 khoa input va chuyen nac suy bien FAQ_ONLY / OFF" classname="assistant-chat.spec.ts" time="1.405">
-</testcase>
-</testsuite>
-<testsuite name="auth-flow.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="6" failures="0" skipped="0" time="11.097" errors="0">
-<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang nhap thanh cong luu token va chuyen toi /events" classname="auth-flow.spec.ts" time="5.069">
-</testcase>
-<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang nhap tra 429 rate-limit -&gt; hien canh bao va khoa form" classname="auth-flow.spec.ts" time="1.257">
-</testcase>
-<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang ky email 2 buoc (request OTP -&gt; verify OTP -&gt; thanh cong)" classname="auth-flow.spec.ts" time="1.661">
-</testcase>
-<testcase name="Auth flow &amp; RBAC guards (EV-198) › quen mat khau 2 buoc (request OTP -&gt; reset -&gt; thanh cong)" classname="auth-flow.spec.ts" time="1.319">
-</testcase>
-<testcase name="Auth flow &amp; RBAC guards (EV-198) › chua dang nhap vao /ops/events bi chuyen ve /auth/sign-in" classname="auth-flow.spec.ts" time="0.944">
-</testcase>
-<testcase name="Auth flow &amp; RBAC guards (EV-198) › tai khoan buyer vao /ops/events bi chuyen ve /unauthorized 403" classname="auth-flow.spec.ts" time="0.847">
+<testcase name="AI Assistant Drawer in WaitingRoom (EV-198) › het quota BR-A2 khoa input va chuyen nac suy bien FAQ_ONLY / OFF" classname="assistant-chat.spec.ts" time="1.228">
 </testcase>
 </testsuite>
-<testsuite name="buy-flow.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="5" failures="0" skipped="0" time="13.819" errors="0">
-<testcase name="EV-198 luong mua ve (backend gia lap) › AC-1..AC-4: xep hang -&gt; duoc goi -&gt; giu ve -&gt; thanh toan -&gt; nhan ve" classname="buy-flow.spec.ts" time="6.173">
+<testsuite name="auth-flow.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="6" failures="0" skipped="0" time="9.773" errors="0">
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang nhap thanh cong luu token va chuyen toi /events" classname="auth-flow.spec.ts" time="4.792">
 </testcase>
-<testcase name="EV-198 luong mua ve (backend gia lap) › AC-5: join tra 401 -&gt; phong cho moi dang nhap (lien ket /auth/sign-in), khong chuyen trang" classname="buy-flow.spec.ts" time="1.096">
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang nhap tra 429 rate-limit -&gt; hien canh bao va khoa form" classname="auth-flow.spec.ts" time="0.905">
 </testcase>
-<testcase name="EV-198 luong mua ve (backend gia lap) › AC-6: hold tra 409 -&gt; bao hang ve da het, khong sang trang thanh toan" classname="buy-flow.spec.ts" time="4.933">
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › dang ky email 2 buoc (request OTP -&gt; verify OTP -&gt; thanh cong)" classname="auth-flow.spec.ts" time="1.563">
 </testcase>
-<testcase name="AC-7: gia lap khong che loi › ghi vi pham kem URL cho request /v1/** toi origin web va request API khong co handler" classname="buy-flow.spec.ts" time="0.809">
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › quen mat khau 2 buoc (request OTP -&gt; reset -&gt; thanh cong)" classname="auth-flow.spec.ts" time="1.16">
 </testcase>
-<testcase name="AC-7: gia lap khong che loi › teardown cua fixture nem loi kem URL khi co request /v1/** toi origin web" classname="buy-flow.spec.ts" time="0.808">
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › chua dang nhap vao /ops/events bi chuyen ve /auth/sign-in" classname="auth-flow.spec.ts" time="0.76">
 </testcase>
-</testsuite>
-<testsuite name="buyer-edge-cases.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="4" failures="0" skipped="0" time="4.07" errors="0">
-<testcase name="Buyer edge cases (EV-198) › join tra SOLD_OUT -&gt; hien thong bao het ve, khong poll status" classname="buyer-edge-cases.spec.ts" time="0.867">
-</testcase>
-<testcase name="Buyer edge cases (EV-198) › status tra EXPIRED -&gt; hien panel het han va nut Xếp hàng lại" classname="buyer-edge-cases.spec.ts" time="0.884">
-</testcase>
-<testcase name="Buyer edge cases (EV-198) › tao hold tra 422 /problems/per-identity-limit -&gt; hien alert va chan thanh toan" classname="buyer-edge-cases.spec.ts" time="1.019">
-</testcase>
-<testcase name="Buyer edge cases (EV-198) › huy giu ve tu nguyen: Giu lai giu hold, xac nhan goi DELETE kem Idempotency-Key" classname="buyer-edge-cases.spec.ts" time="1.3">
+<testcase name="Auth flow &amp; RBAC guards (EV-198) › tai khoan buyer vao /ops/events bi chuyen ve /unauthorized 403" classname="auth-flow.spec.ts" time="0.593">
 </testcase>
 </testsuite>
-<testsuite name="i18n.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="19" failures="0" skipped="0" time="17.402" errors="0">
-<testcase name="AC-6 doi ngon ngu khong reload › trang chu: bam English -&gt; chu doi ngay, html lang = en, khong dieu huong, focus giu tren nut" classname="i18n.spec.ts" time="1.202">
+<testsuite name="buy-flow.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="5" failures="0" skipped="0" time="12.374" errors="0">
+<testcase name="EV-198 luong mua ve (backend gia lap) › AC-1..AC-4: xep hang -&gt; duoc goi -&gt; giu ve -&gt; thanh toan -&gt; nhan ve" classname="buy-flow.spec.ts" time="5.627">
 </testcase>
-<testcase name="AC-6 doi ngon ngu khong reload › bam Tiếng Việt -&gt; tro ve vi, luu vi, van khong reload" classname="i18n.spec.ts" time="1.099">
+<testcase name="EV-198 luong mua ve (backend gia lap) › AC-5: join tra 401 -&gt; phong cho moi dang nhap (lien ket /auth/sign-in), khong chuyen trang" classname="buy-flow.spec.ts" time="0.869">
 </testcase>
-<testcase name="AC-6 doi ngon ngu khong reload › lua chon duoc nho qua reload" classname="i18n.spec.ts" time="1.191">
+<testcase name="EV-198 luong mua ve (backend gia lap) › AC-6: hold tra 409 -&gt; bao hang ve da het, khong sang trang thanh toan" classname="buy-flow.spec.ts" time="4.785">
 </testcase>
-<testcase name="AC-6 doi ngon ngu khong reload › trang su kien: bam English -&gt; panel mua ve dich, goc panel lang = en, main van lang = vi" classname="i18n.spec.ts" time="1.014">
+<testcase name="AC-7: gia lap khong che loi › ghi vi pham kem URL cho request /v1/** toi origin web va request API khong co handler" classname="buy-flow.spec.ts" time="0.552">
 </testcase>
-<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › /: HTML server la vi; sau mount thanh en; khong console.error" classname="i18n.spec.ts" time="1.353">
-</testcase>
-<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › /events/vietnam-tech-summit-2026: HTML server la vi; sau mount thanh en; khong console.error" classname="i18n.spec.ts" time="1.009">
-</testcase>
-<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › reload voi en da luu khong sinh loi hydration" classname="i18n.spec.ts" time="1.102">
-</testcase>
-<testcase name="AC-7 /events va /events/[slug] van la ISR (khong bi cookies()/headers() bien thanh dynamic) › /events: Cache-Control cua ISR (s-maxage), khong no-store" classname="i18n.spec.ts" time="0.205">
-</testcase>
-<testcase name="AC-7 /events va /events/[slug] van la ISR (khong bi cookies()/headers() bien thanh dynamic) › /events/vietnam-tech-summit-2026: Cache-Control cua ISR (s-maxage), khong no-store" classname="i18n.spec.ts" time="0.208">
-</testcase>
-<testcase name="M1 vung chua dich nam trong [lang=vi] khi da chon en › /auth/sign-in: noi dung trang co lang hieu luc vi" classname="i18n.spec.ts" time="0.991">
-</testcase>
-<testcase name="M1 vung chua dich nam trong [lang=vi] khi da chon en › /ops/events: tieu de workspace, nav va noi dung co lang hieu luc vi" classname="i18n.spec.ts" time="1.055">
-</testcase>
-<testcase name="m1 nut ngon ngu: ten truy cap chua chu hien thi — 320px (man hep) › Tiếng Việt va English | 320px (man hep)" classname="i18n.spec.ts" time="0.94">
-</testcase>
-<testcase name="m1 nut ngon ngu: ten truy cap chua chu hien thi — 1280px (desktop) › Tiếng Việt va English | 1280px (desktop)" classname="i18n.spec.ts" time="0.886">
-</testcase>
-<testcase name="m6 header cong khai o 700px van mot hang › logo, nhom ngon ngu, ThemeToggle va nut menu cung mot hang; hang tren khong cao hon o desktop" classname="i18n.spec.ts" time="0.943">
-</testcase>
-<testcase name="challenge F1: panel SCHEDULED voi en — chu tieng Viet cua dong ho nam trong lang=vi › /events/evenflow-grand-concert-2026: moi text node tieng Viet trong panel co [lang] gan nhat = vi" classname="i18n.spec.ts" time="0.923">
-</testcase>
-<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale vi › /auth/sign-up | vi" classname="i18n.spec.ts" time="0.835">
-</testcase>
-<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale vi › /auth/forgot-password | vi" classname="i18n.spec.ts" time="0.8">
-</testcase>
-<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale en › /auth/sign-up | en" classname="i18n.spec.ts" time="0.838">
-</testcase>
-<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale en › /auth/forgot-password | en" classname="i18n.spec.ts" time="0.808">
+<testcase name="AC-7: gia lap khong che loi › teardown cua fixture nem loi kem URL khi co request /v1/** toi origin web" classname="buy-flow.spec.ts" time="0.541">
 </testcase>
 </testsuite>
-<testsuite name="ops-war-room.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.762" errors="0">
-<testcase name="ops: war room số liệu thật, ghi đè -&gt; tạm dừng -&gt; tiếp tục tự động" classname="ops-war-room.spec.ts" time="1.762">
+<testsuite name="buyer-edge-cases.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="4" failures="0" skipped="0" time="3.282" errors="0">
+<testcase name="Buyer edge cases (EV-198) › join tra SOLD_OUT -&gt; hien thong bao het ve, khong poll status" classname="buyer-edge-cases.spec.ts" time="0.587">
+</testcase>
+<testcase name="Buyer edge cases (EV-198) › status tra EXPIRED -&gt; hien panel het han va nut Xếp hàng lại" classname="buyer-edge-cases.spec.ts" time="0.631">
+</testcase>
+<testcase name="Buyer edge cases (EV-198) › tao hold tra 422 /problems/per-identity-limit -&gt; hien alert va chan thanh toan" classname="buyer-edge-cases.spec.ts" time="0.827">
+</testcase>
+<testcase name="Buyer edge cases (EV-198) › huy giu ve tu nguyen: Giu lai giu hold, xac nhan goi DELETE kem Idempotency-Key" classname="buyer-edge-cases.spec.ts" time="1.237">
 </testcase>
 </testsuite>
-<testsuite name="organizer-flow.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="3" failures="0" skipped="0" time="3.516" errors="0">
-<testcase name="Organizer Event Flow (EV-186, EV-198) › tao su kien 4 buoc -&gt; them hang ve -&gt; gui kiem duyet -&gt; trang review-status" classname="organizer-flow.spec.ts" time="1.326">
+<testsuite name="i18n.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="19" failures="0" skipped="0" time="13.4" errors="0">
+<testcase name="AC-6 doi ngon ngu khong reload › trang chu: bam English -&gt; chu doi ngay, html lang = en, khong dieu huong, focus giu tren nut" classname="i18n.spec.ts" time="0.885">
 </testcase>
-<testcase name="Organizer Event Flow (EV-186, EV-198) › loi tao hang ve sau khi da tao ban nhap -&gt; khoa submit lai va link sua ban nhap (AC-21)" classname="organizer-flow.spec.ts" time="1.335">
+<testcase name="AC-6 doi ngon ngu khong reload › bam Tiếng Việt -&gt; tro ve vi, luu vi, van khong reload" classname="i18n.spec.ts" time="0.773">
 </testcase>
-<testcase name="Organizer Event Flow (EV-186, EV-198) › danh sach su kien organizer hien thi du lieu va mang Bearer token" classname="organizer-flow.spec.ts" time="0.855">
+<testcase name="AC-6 doi ngon ngu khong reload › lua chon duoc nho qua reload" classname="i18n.spec.ts" time="0.934">
+</testcase>
+<testcase name="AC-6 doi ngon ngu khong reload › trang su kien: bam English -&gt; panel mua ve dich, goc panel lang = en, main van lang = vi" classname="i18n.spec.ts" time="0.912">
+</testcase>
+<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › /: HTML server la vi; sau mount thanh en; khong console.error" classname="i18n.spec.ts" time="0.805">
+</testcase>
+<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › /events/vietnam-tech-summit-2026: HTML server la vi; sau mount thanh en; khong console.error" classname="i18n.spec.ts" time="0.89">
+</testcase>
+<testcase name="AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › reload voi en da luu khong sinh loi hydration" classname="i18n.spec.ts" time="1.05">
+</testcase>
+<testcase name="AC-7 /events va /events/[slug] van la ISR (khong bi cookies()/headers() bien thanh dynamic) › /events: Cache-Control cua ISR (s-maxage), khong no-store" classname="i18n.spec.ts" time="0.257">
+</testcase>
+<testcase name="AC-7 /events va /events/[slug] van la ISR (khong bi cookies()/headers() bien thanh dynamic) › /events/vietnam-tech-summit-2026: Cache-Control cua ISR (s-maxage), khong no-store" classname="i18n.spec.ts" time="0.245">
+</testcase>
+<testcase name="M1 vung chua dich nam trong [lang=vi] khi da chon en › /auth/sign-in: noi dung trang co lang hieu luc vi" classname="i18n.spec.ts" time="0.64">
+</testcase>
+<testcase name="M1 vung chua dich nam trong [lang=vi] khi da chon en › /ops/events: tieu de workspace, nav va noi dung co lang hieu luc vi" classname="i18n.spec.ts" time="0.615">
+</testcase>
+<testcase name="m1 nut ngon ngu: ten truy cap chua chu hien thi — 320px (man hep) › Tiếng Việt va English | 320px (man hep)" classname="i18n.spec.ts" time="0.777">
+</testcase>
+<testcase name="m1 nut ngon ngu: ten truy cap chua chu hien thi — 1280px (desktop) › Tiếng Việt va English | 1280px (desktop)" classname="i18n.spec.ts" time="0.775">
+</testcase>
+<testcase name="m6 header cong khai o 700px van mot hang › logo, nhom ngon ngu, ThemeToggle va nut menu cung mot hang; hang tren khong cao hon o desktop" classname="i18n.spec.ts" time="0.654">
+</testcase>
+<testcase name="challenge F1: panel SCHEDULED voi en — chu tieng Viet cua dong ho nam trong lang=vi › /events/evenflow-grand-concert-2026: moi text node tieng Viet trong panel co [lang] gan nhat = vi" classname="i18n.spec.ts" time="0.68">
+</testcase>
+<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale vi › /auth/sign-up | vi" classname="i18n.spec.ts" time="0.602">
+</testcase>
+<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale vi › /auth/forgot-password | vi" classname="i18n.spec.ts" time="0.581">
+</testcase>
+<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale en › /auth/sign-up | en" classname="i18n.spec.ts" time="0.621">
+</testcase>
+<testcase name="challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale en › /auth/forgot-password | en" classname="i18n.spec.ts" time="0.704">
 </testcase>
 </testsuite>
-<testsuite name="organizer-sales.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.026" errors="0">
-<testcase name="organizer: doanh số thật, không nhãn mẫu, peak TPS chưa có dữ liệu" classname="organizer-sales.spec.ts" time="1.026">
+<testsuite name="ops-war-room.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="1" failures="0" skipped="0" time="1.48" errors="0">
+<testcase name="ops: war room số liệu thật, ghi đè -&gt; tạm dừng -&gt; tiếp tục tự động" classname="ops-war-room.spec.ts" time="1.48">
 </testcase>
 </testsuite>
-<testsuite name="payment-and-edit-edges.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="4" failures="0" skipped="0" time="4.028" errors="0">
-<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › phuong thuc thanh toan 503 -&gt; bam Tai lai tai lai duoc Sandbox" classname="payment-and-edit-edges.spec.ts" time="0.985">
+<testsuite name="organizer-flow.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="3" failures="0" skipped="0" time="2.775" errors="0">
+<testcase name="Organizer Event Flow (EV-186, EV-198) › tao su kien 4 buoc -&gt; them hang ve -&gt; gui kiem duyet -&gt; trang review-status" classname="organizer-flow.spec.ts" time="1.107">
 </testcase>
-<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › phuong thuc thanh toan rong -&gt; hien canh bao chua co cong thanh toan" classname="payment-and-edit-edges.spec.ts" time="0.843">
+<testcase name="Organizer Event Flow (EV-186, EV-198) › loi tao hang ve sau khi da tao ban nhap -&gt; khoa submit lai va link sua ban nhap (AC-21)" classname="organizer-flow.spec.ts" time="1.007">
 </testcase>
-<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › ket qua don FAILED va CANCELLED hien dung thong diep khoi phuc" classname="payment-and-edit-edges.spec.ts" time="1.14">
-</testcase>
-<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › organizer sua su kien ON_SALE: chan giam quota (BR-E3), cho phep tang quota" classname="payment-and-edit-edges.spec.ts" time="1.06">
+<testcase name="Organizer Event Flow (EV-186, EV-198) › danh sach su kien organizer hien thi du lieu va mang Bearer token" classname="organizer-flow.spec.ts" time="0.661">
 </testcase>
 </testsuite>
-<testsuite name="smoke.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.772" errors="0">
-<testcase name="trang chu tai duoc" classname="smoke.spec.ts" time="0.772">
+<testsuite name="organizer-sales.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.991" errors="0">
+<testcase name="organizer: doanh số thật, không nhãn mẫu, peak TPS chưa có dữ liệu" classname="organizer-sales.spec.ts" time="0.991">
 </testcase>
 </testsuite>
-<testsuite name="ui-ux.spec.ts" timestamp="2026-12-16T18:05:37.706Z" hostname="chromium" tests="7" failures="0" skipped="0" time="14.33" errors="0">
-<testcase name="UI/UX — Theme switching &amp; persistence › toggles light &lt;-&gt; dark on / and persists across reload" classname="ui-ux.spec.ts" time="1.106">
+<testsuite name="payment-and-edit-edges.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="4" failures="0" skipped="0" time="3.252" errors="0">
+<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › phuong thuc thanh toan 503 -&gt; bam Tai lai tai lai duoc Sandbox" classname="payment-and-edit-edges.spec.ts" time="0.827">
 </testcase>
-<testcase name="UI/UX — Keyboard navigation &amp; mobile menu › skip link is reachable by Tab and targets #main" classname="ui-ux.spec.ts" time="0.968">
+<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › phuong thuc thanh toan rong -&gt; hien canh bao chua co cong thanh toan" classname="payment-and-edit-edges.spec.ts" time="0.594">
 </testcase>
-<testcase name="UI/UX — Keyboard navigation &amp; mobile menu › mobile drawer opens and closes cleanly at 390x844 without overflow" classname="ui-ux.spec.ts" time="1.075">
+<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › ket qua don FAILED va CANCELLED hien dung thong diep khoi phuc" classname="payment-and-edit-edges.spec.ts" time="0.935">
 </testcase>
-<testcase name="UI/UX — Auth forms inline validation &amp; navigation › /auth/sign-in validates empty submit client-side without calling API" classname="ui-ux.spec.ts" time="2.085">
+<testcase name="Payment handoff, Order result &amp; Organizer BR-E3 edges › organizer sua su kien ON_SALE: chan giam quota (BR-E3), cho phep tang quota" classname="payment-and-edit-edges.spec.ts" time="0.896">
 </testcase>
-<testcase name="UI/UX — Auth forms inline validation &amp; navigation › /auth/forgot-password validates invalid identifier client-side" classname="ui-ux.spec.ts" time="1.747">
+</testsuite>
+<testsuite name="smoke.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="1" failures="0" skipped="0" time="0.486" errors="0">
+<testcase name="trang chu tai duoc" classname="smoke.spec.ts" time="0.486">
 </testcase>
-<testcase name="UI/UX — Responsive reflow &amp; error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 320px" classname="ui-ux.spec.ts" time="3.53">
+</testsuite>
+<testsuite name="ui-ux.spec.ts" timestamp="2026-12-17T02:30:03.501Z" hostname="chromium" tests="7" failures="0" skipped="0" time="13.035" errors="0">
+<testcase name="UI/UX — Theme switching &amp; persistence › toggles light &lt;-&gt; dark on / and persists across reload" classname="ui-ux.spec.ts" time="1.031">
 </testcase>
-<testcase name="UI/UX — Responsive reflow &amp; error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 1280px" classname="ui-ux.spec.ts" time="3.819">
+<testcase name="UI/UX — Keyboard navigation &amp; mobile menu › skip link is reachable by Tab and targets #main" classname="ui-ux.spec.ts" time="0.611">
+</testcase>
+<testcase name="UI/UX — Keyboard navigation &amp; mobile menu › mobile drawer opens and closes cleanly at 390x844 without overflow" classname="ui-ux.spec.ts" time="0.675">
+</testcase>
+<testcase name="UI/UX — Auth forms inline validation &amp; navigation › /auth/sign-in validates empty submit client-side without calling API" classname="ui-ux.spec.ts" time="1.717">
+</testcase>
+<testcase name="UI/UX — Auth forms inline validation &amp; navigation › /auth/forgot-password validates invalid identifier client-side" classname="ui-ux.spec.ts" time="1.521">
+</testcase>
+<testcase name="UI/UX — Responsive reflow &amp; error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 320px" classname="ui-ux.spec.ts" time="3.778">
+</testcase>
+<testcase name="UI/UX — Responsive reflow &amp; error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 1280px" classname="ui-ux.spec.ts" time="3.702">
 </testcase>
 </testsuite>
 </testsuites>

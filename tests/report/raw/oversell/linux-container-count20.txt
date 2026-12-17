@@ -1,0 +1,84 @@
+Linux 6.18.58.1-microsoft-standard-WSL2
+go version go1.26.12 linux/amd64
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (8.60s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.14s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (1.74s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.10s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.18s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.54s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.08s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.66s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.16s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.81s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.79s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.03s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.64s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.64s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.48s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.67s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.46s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.83s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.57s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.95s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.84s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.03s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (1.23s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.83s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.69s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.99s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.53s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.24s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.58s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.34s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (1.96s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.21s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (3.12s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.25s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.33s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.80s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.59s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (18.01s)
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+--- PASS: TestNoOversell_UnderExtremeConcurrency (2.40s)
+=== RUN   TestNoOversell_WithConcurrentExpiry
+--- PASS: TestNoOversell_WithConcurrentExpiry (17.94s)
+PASS
+ok  	github.com/eventflow/eventflow/services/ticketing/test/concurrency	412.746s
