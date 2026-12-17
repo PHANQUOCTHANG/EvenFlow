@@ -232,6 +232,12 @@ func main() {
 		}
 	}()
 
+	// Sweeper hoan tien (EV-154): don thanh toan muon cho su kien da huy, don con sot khi consumer
+	// event.cancelled het luot thu. An toan khi chay cung consumer nho lease theo don.
+	refundSweeper := worker.NewRefundSweeper(repo, refundCancelledEventUC, worker.DefaultRefundSweeperConfig(), log)
+	go func() { _ = refundSweeper.Run(workerCtx) }()
+	log.Info("khoi dong sweeper hoan tien su kien huy", "interval", worker.DefaultRefundSweeperConfig().Interval)
+
 	// Relay outbox: order.paid -> ticketing phat ve + notification gui email (EV-131).
 	// Consumer event.cancelled -> tu dong hoan tien khi su kien bi huy (EV-154).
 	if rabbitURL := os.Getenv("RABBITMQ_URL"); rabbitURL == "" || dbPool == nil {

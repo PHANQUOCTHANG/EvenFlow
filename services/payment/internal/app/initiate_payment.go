@@ -89,6 +89,14 @@ func (uc *InitiatePaymentUseCase) Execute(ctx context.Context, in InitiatePaymen
 		return InitiatePaymentOutput{}, fmt.Errorf("%w: don hang khong thuoc su kien nay", domain.ErrInvalidInput)
 	}
 
+	// EV-154: su kien da huy thi khong khoi tao (ke ca tra lai payment PENDING cu): khach khong bi tru tien
+	// cho mot su kien se phai hoan. Thanh toan da khoi tao truoc khi huy ma van thanh cong thi
+	// ProcessPaymentSuccessTx dua don sang REFUNDING.
+	if order.IsEventCancelled() {
+		uc.log.Warn("tu choi thanh toan vi su kien da huy", "order_id", in.OrderID, "event_id", order.EventID)
+		return InitiatePaymentOutput{}, domain.ErrEventCancelled
+	}
+
 	// 3. Kiem tra trang thai don hang
 	if !order.IsHeld() {
 		// Neu don da o trang thai PAYMENT_PENDING va da co payment ton tai, tra ve payment do

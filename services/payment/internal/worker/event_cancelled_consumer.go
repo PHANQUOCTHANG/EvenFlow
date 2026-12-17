@@ -70,53 +70,72 @@ func (h *EventCancelledHandler) Handle(ctx context.Context, d mq.Delivery) error
 		return fmt.Errorf("%w: event.cancelled co event_id khong hop le %q", mq.ErrPermanent, eventID)
 	}
 
-	in := app.RefundCancelledEventInput{
+	res, err := refundAll(ctx, h.refunder, app.RefundCancelledEventInput{
 		EventID:   eventID,
 		Reason:    strings.TrimSpace(p.Reason),
 		TraceID:   "event-cancelled-" + eventID,
 		BatchSize: h.batchSize,
+	}, h.maxRounds)
+	if err != nil {
+		if errors.Is(err, domain.ErrInvalidInput) {
+			return fmt.Errorf("%w: %w", mq.ErrPermanent, err)
+		}
+		return fmt.Errorf("hoan tien su kien %s: %w", eventID, err)
+	}
+	if res.done {
+		h.log.Info("da hoan tien xong su kien bi huy",
+			"event_id", eventID, "so_don_hoan", res.refunded, "so_don_bo_qua", res.skipped,
+			"tong_tien", res.amount, "so_lo", res.rounds, "message_id", d.MessageID, "lan_thu", d.Attempt)
+		return nil
 	}
 
-	var refunded, skipped int
-	var amount int64
-	for round := 1; round <= h.maxRounds; round++ {
-		out, err := h.refunder.Execute(ctx, in)
-		if err != nil {
-			if errors.Is(err, domain.ErrInvalidInput) {
-				return fmt.Errorf("%w: %w", mq.ErrPermanent, err)
-			}
-			return fmt.Errorf("hoan tien su kien %s: %w", eventID, err)
-		}
-		refunded += out.RefundedCount
-		skipped += out.SkippedCount
-		amount += out.TotalAmount
-
-		lastBatch := out.TotalOrders < h.batchSize
-		progress := out.RefundedCount + out.SkippedCount
-		switch {
-		case lastBatch && out.FailedCount == 0:
-			h.log.Info("da hoan tien xong su kien bi huy",
-				"event_id", eventID, "so_don_hoan", refunded, "so_don_bo_qua", skipped,
-				"tong_tien", amount, "so_lo", round, "message_id", d.MessageID, "lan_thu", d.Attempt)
-			return nil
-		case lastBatch, progress == 0:
-			// Chi con don loi (lo cuoi, hoac lo day toan don REFUNDING van loi): goi tiep ngay
-			// cung khong khac, de hang tre cho cong thanh toan hoi phuc.
-			return h.remainingFailed(eventID, out.FailedCount, refunded, d)
-		}
+	args := []any{"event_id", eventID, "so_don_loi", res.failed, "so_don_ben_khac_giu", res.inProgress,
+		"so_don_da_hoan", res.refunded, "message_id", d.MessageID, "lan_thu", d.Attempt}
+	if d.Attempt >= eventCancelledMaxAttempts {
+		h.log.Error("het luot tu dong hoan tien; sweeper hoan tien se thu tiep, Ops co the goi POST /v1/events/{eventID}/refund", args...)
+	} else {
+		h.log.Warn("con don chua hoan xong, se thu lai", args...)
 	}
-	return fmt.Errorf("hoan tien su kien %s: chua xong sau %d lo, se chay tiep", eventID, h.maxRounds)
+	return fmt.Errorf("su kien %s con %d don hoan loi, %d don ben khac dang giu", eventID, res.failed, res.inProgress)
 }
 
-func (h *EventCancelledHandler) remainingFailed(eventID string, failed, refunded int, d mq.Delivery) error {
-	args := []any{"event_id", eventID, "so_don_loi", failed, "so_don_da_hoan", refunded,
-		"message_id", d.MessageID, "lan_thu", d.Attempt}
-	if d.Attempt >= eventCancelledMaxAttempts {
-		h.log.Error("het luot tu dong hoan tien, can Ops goi POST /v1/events/{eventID}/refund", args...)
-	} else {
-		h.log.Warn("con don hoan tien that bai, se thu lai", args...)
+// refundResult tong hop cac lo cua refundAll. failed/inProgress la cua lo cuoi (con lai chua xong).
+type refundResult struct {
+	done                      bool
+	refunded, skipped, rounds int
+	failed, inProgress        int
+	amount                    int64
+}
+
+// refundAll goi use case theo lo cho toi khi het don, dung chung cho consumer va sweeper.
+//
+// Dung som (done = false) khi chi con don loi hoac don ben khac dang giu lease: lo cuoi con loi, hoac
+// lo day ma khong don nao tien trien. Goi tiep ngay cung khong khac (don loi/don dang giu xep cuoi),
+// va cong dang chet thi khong goi hang nghin don, moi don cho timeout. Loi tu use case tra ve nguyen.
+func refundAll(ctx context.Context, refunder EventRefunder, in app.RefundCancelledEventInput, maxRounds int) (refundResult, error) {
+	var res refundResult
+	for res.rounds < maxRounds {
+		res.rounds++
+		out, err := refunder.Execute(ctx, in)
+		if err != nil {
+			return res, err
+		}
+		res.refunded += out.RefundedCount
+		res.skipped += out.SkippedCount
+		res.amount += out.TotalAmount
+		res.failed, res.inProgress = out.FailedCount, out.InProgressCount
+
+		lastBatch := out.TotalOrders < in.BatchSize
+		progress := out.RefundedCount + out.SkippedCount
+		switch {
+		case lastBatch && out.FailedCount == 0 && out.InProgressCount == 0:
+			res.done = true
+			return res, nil
+		case lastBatch, progress == 0:
+			return res, nil
+		}
 	}
-	return fmt.Errorf("su kien %s con %d don hoan tien that bai", eventID, failed)
+	return res, fmt.Errorf("chua xong sau %d lo, se chay tiep", maxRounds)
 }
 
 // EventCancelledConsumerConfig la cau hinh mq.Consume cho hang payment.event-cancelled.q.

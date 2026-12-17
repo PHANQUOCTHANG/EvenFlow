@@ -73,6 +73,40 @@ func TestRefund_MarkRefundingFails_CountedFailedNoGatewayCall(t *testing.T) {
 	}
 }
 
+// EV-154: tien trinh khac dang giu lease -> khong goi cong, khong tinh la loi, dem InProgressCount.
+func TestRefund_ClaimHeldElsewhere_NoGatewayCall(t *testing.T) {
+	for _, st := range []string{"PAID", "REFUNDING"} {
+		repo := refundRepo(refundOrder(st))
+		repo.markRefunding = func(string) error { return domain.ErrRefundInProgress }
+		repo.refundFailed = func(_, _, _ string) error {
+			t.Fatal("khong duoc ghi loi hoan tien cho don dang do ben khac giu")
+			return nil
+		}
+		gw := &scriptGW{refund: func(domain.PaymentRefundRequest) (domain.PaymentRefundResult, error) {
+			t.Fatal("khong duoc goi cong khi ben khac dang giu lease")
+			return domain.PaymentRefundResult{}, nil
+		}}
+		out, err := refundUC(repo, scriptReg{gw: gw}).Execute(context.Background(), app.RefundCancelledEventInput{EventID: "e1"})
+		if err != nil || out.InProgressCount != 1 || out.FailedCount != 0 || out.RefundedCount != 0 {
+			t.Fatalf("%s: out=%+v err=%v", st, out, err)
+		}
+	}
+}
+
+// EV-154: ben khac vua hoan xong sau khi doc danh sach -> bo qua, KHONG goi cong lan hai.
+func TestRefund_AlreadyRefundedAtClaim_SkippedNoGatewayCall(t *testing.T) {
+	repo := refundRepo(refundOrder("ISSUED"))
+	repo.markRefunding = func(string) error { return domain.ErrAlreadyRefunded }
+	gw := &scriptGW{refund: func(domain.PaymentRefundRequest) (domain.PaymentRefundResult, error) {
+		t.Fatal("khong duoc goi cong cho don da REFUNDED")
+		return domain.PaymentRefundResult{}, nil
+	}}
+	out, err := refundUC(repo, scriptReg{gw: gw}).Execute(context.Background(), app.RefundCancelledEventInput{EventID: "e1"})
+	if err != nil || out.SkippedCount != 1 || out.FailedCount != 0 || len(out.OrderResults) != 1 || !out.OrderResults[0].AlreadyDone {
+		t.Fatalf("out=%+v err=%v", out, err)
+	}
+}
+
 func TestRefund_RegistryError_RecordsRefundFailure(t *testing.T) {
 	order := refundOrder("PAID")
 	order.Provider = "" // falls back to default provider
@@ -101,10 +135,16 @@ func TestRefund_GatewayRejection_ReasonRecorded(t *testing.T) {
 			repo := refundRepo(refundOrder("REFUNDING"))
 			var gotReason string
 			repo.refundFailed = func(_, _, r string) error { gotReason = r; return nil }
-			repo.markRefunding = func(string) error { t.Fatal("REFUNDING order must not be re-marked"); return nil }
+			// EV-154: don REFUNDING cung phai gianh lease truoc khi goi cong (chong hoan trung giua
+			// consumer, sweeper va endpoint Ops), dung mot lan.
+			claims := 0
+			repo.markRefunding = func(string) error { claims++; return nil }
 			out, err := refundUC(repo, refundGW(tt.res, tt.err)).Execute(context.Background(), app.RefundCancelledEventInput{EventID: "e1"})
 			if err != nil || out.FailedCount != 1 || out.RefundedCount != 0 || gotReason != tt.wantReason {
 				t.Fatalf("out=%+v err=%v reason=%q", out, err, gotReason)
+			}
+			if claims != 1 {
+				t.Fatalf("so lan gianh lease = %d, muon 1", claims)
 			}
 		})
 	}

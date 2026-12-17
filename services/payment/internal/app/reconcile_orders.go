@@ -201,12 +201,22 @@ func (uc *ReconcileStaleOrdersUseCase) Execute(ctx context.Context, limit int) (
 				continue
 			}
 
-			if txRes.AlreadyDone {
+			switch {
+			case txRes.RefundRequired:
+				// EV-154: cong da thu tien nhung su kien da huy -> don REFUNDING, sweeper hoan tien.
+				result.Skipped++
+				uc.log.Warn("doi soat: don da tra tien cho su kien da huy, chuyen REFUNDING cho hoan tien",
+					"order_id", order.OrderID,
+				)
+				if uc.metrics != nil {
+					uc.metrics.IncReconciliation("skipped")
+				}
+			case txRes.AlreadyDone:
 				result.Skipped++
 				if uc.metrics != nil {
 					uc.metrics.IncReconciliation("skipped")
 				}
-			} else {
+			default:
 				result.HealedPaid++
 				if uc.metrics != nil {
 					uc.metrics.IncReconciliation("healed_paid")

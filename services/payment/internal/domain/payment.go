@@ -74,6 +74,16 @@ type OrderView struct {
 	ExpiresAt  time.Time `json:"expires_at"`
 	CreatedAt  time.Time `json:"created_at"`
 	UpdatedAt  time.Time `json:"updated_at,omitempty"`
+	// EventStatus la trang thai cua su kien chua don (bang events), rong neu khong doc duoc.
+	EventStatus string `json:"event_status,omitempty"`
+}
+
+// EventStatusCancelled la trang thai su kien da huy (bang events, BR-E1).
+const EventStatusCancelled = "CANCELLED"
+
+// IsEventCancelled cho biet su kien chua don da bi huy: khong duoc nhan thanh toan moi (EV-154).
+func (o *OrderView) IsEventCancelled() bool {
+	return o.EventStatus == EventStatusCancelled
 }
 
 // IsHeld kiem tra don hang co dang o trang thai giu ve khong.
@@ -137,6 +147,9 @@ type WebhookProcessResult struct {
 	ProviderTxnID string        `json:"provider_txn_id"`
 	Status        PaymentStatus `json:"status"`
 	Message       string        `json:"message"`
+	// RefundRequired: tien da thu nhung su kien da huy (EV-154). Don sang REFUNDING thay vi PAID,
+	// khong phat order.paid (khong phat ve, khong gui email xac nhan); sweeper hoan tien sau.
+	RefundRequired bool `json:"refund_required,omitempty"`
 }
 
 // PaymentInboxItem dai dien cho ban ghi trong bang payment_inbox (BR-O6).
