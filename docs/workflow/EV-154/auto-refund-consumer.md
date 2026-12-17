@@ -41,4 +41,4 @@ cầu gửi cổng mang `RefundID = ref-<order_id>`.
 ## Ngoài phạm vi
 
 - Đơn đang `PENDING` lúc huỷ sự kiện mà thanh toán thành công sau đó sẽ không được message này hoàn
-  (message chỉ chạy một lần). Cần chặn thanh toán cho sự kiện đã huỷ hoặc quét bù; để task riêng.
+  (message chỉ chạy một lần). Đã xử lý ở phần 3: [block-payment-cancelled-event.md](block-payment-cancelled-event.md).
