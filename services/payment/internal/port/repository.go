@@ -58,7 +58,11 @@ type PaymentRepository interface {
 	GetPaidOrdersByEvent(ctx context.Context, eventID string, limit int) ([]domain.RefundOrderInfo, error)
 
 	// MarkOrderRefundingTx cap nhat trang thai don hang sang REFUNDING trong transaction rieng biet (Quy tac bat bien 1).
+	// Tu EV-154 day la gianh quyen co thoi han: tien trinh khac dang giu thi tra domain.ErrRefundInProgress.
 	MarkOrderRefundingTx(ctx context.Context, orderID string) error
+
+	// ListCancelledEventsWithRefundableOrders tra ve su kien da huy con don PAID/ISSUED/REFUNDING (EV-154).
+	ListCancelledEventsWithRefundableOrders(ctx context.Context, limit int) ([]string, error)
 
 	// ProcessRefundSuccessTx cap nhat trang thai orders -> REFUNDED, payments -> REFUNDED, tickets -> REFUNDED
 	// va ghi nhan outbox_events 'payment.refunded' trong CUNG MOT TRANSACTION (Quy tac bat bien 1, BR-O4).

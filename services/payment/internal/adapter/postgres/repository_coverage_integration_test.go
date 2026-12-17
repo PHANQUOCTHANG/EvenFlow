@@ -595,6 +595,32 @@ func TestEV154_PG_GetPaidOrdersByEvent_RefundingXepCuoi(t *testing.T) {
 	}
 }
 
+// EV-154: lease hoan tien tren Postgres that.
+func TestEV154_PG_MarkOrderRefundingTx_Lease(t *testing.T) {
+	e := newPGEnv(t)
+	ctx := context.Background()
+	oid := e.order(t, "PAID")
+	e.payment(t, oid, "txn-lease", "SUCCEEDED")
+	if err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
+		t.Fatalf("lan 1: %v", err)
+	}
+	if err := e.repo.MarkOrderRefundingTx(ctx, oid); !errors.Is(err, domain.ErrRefundInProgress) {
+		t.Fatalf("lan 2 khi lease con: mong ErrRefundInProgress, nhan %v", err)
+	}
+	if err := e.repo.ProcessRefundFailedTx(ctx, oid, "", "cong loi"); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
+		t.Fatalf("sau ProcessRefundFailedTx lease phai duoc tha: %v", err)
+	}
+	if _, err := e.pool.Exec(ctx, `UPDATE orders SET refund_claimed_until = now() - interval '1 second' WHERE id = $1`, oid); err != nil {
+		t.Fatal(err)
+	}
+	if err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
+		t.Fatalf("lease het han phai gianh lai duoc: %v", err)
+	}
+}
+
 func TestEV205_PG_MarkOrderRefundingTx(t *testing.T) {
 	e := newPGEnv(t)
 	ctx := context.Background()
@@ -607,15 +633,17 @@ func TestEV205_PG_MarkOrderRefundingTx(t *testing.T) {
 			t.Errorf("[%s] mong REFUNDING, nhan %s", st, got)
 		}
 	}
-	// Idempotent: REFUNDING / REFUNDED => nil, khong doi.
-	for _, st := range []string{"REFUNDING", "REFUNDED"} {
-		oid := e.order(t, st)
-		if err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
-			t.Errorf("[%s] mong nil, nhan %v", st, err)
-		}
-		if got := e.orderStatus(t, oid); got != st {
-			t.Errorf("[%s] bi doi thanh %s", st, got)
-		}
+	// REFUNDING khong ai giu lease => gianh duoc (nil), van REFUNDING.
+	if oid := e.order(t, "REFUNDING"); e.repo.MarkOrderRefundingTx(ctx, oid) != nil || e.orderStatus(t, oid) != "REFUNDING" {
+		t.Errorf("[REFUNDING] mong gianh duoc va giu REFUNDING")
+	}
+	// EV-154: REFUNDED => ErrAlreadyRefunded (khong nil: ben goi se goi cong hoan tien lan hai), khong doi.
+	oid := e.order(t, "REFUNDED")
+	if err := e.repo.MarkOrderRefundingTx(ctx, oid); !errors.Is(err, domain.ErrAlreadyRefunded) {
+		t.Errorf("[REFUNDED] mong ErrAlreadyRefunded, nhan %v", err)
+	}
+	if got := e.orderStatus(t, oid); got != "REFUNDED" {
+		t.Errorf("[REFUNDED] bi doi thanh %s", got)
 	}
 	for _, st := range []string{"HELD", "PAYMENT_PENDING", "CANCELLED", "EXPIRED"} {
 		oid := e.order(t, st)

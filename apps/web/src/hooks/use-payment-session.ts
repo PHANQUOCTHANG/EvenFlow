@@ -35,6 +35,8 @@ export interface UsePaymentSessionReturn {
   fieldErrors: Partial<Record<keyof PaymentFormData, string>>;
   submitting: boolean;
   holdExpired: boolean;
+  /** 409 /problems/event-cancelled (EV-154): su kien da huy, khoa nut thanh toan. */
+  eventCancelled: boolean;
   remainingMs: number;
   error: string | null;
   /** true khi phien dang nhap het han (F-5): UI hien loi moi dang nhap lai. */
@@ -89,6 +91,7 @@ export function usePaymentSession({
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<keyof PaymentFormData, string>>>({});
   const [submitting, setSubmitting] = useState(false);
   const [holdExpired, setHoldExpired] = useState(false);
+  const [eventCancelled, setEventCancelled] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [authRequired, setAuthRequired] = useState(false);
   const [forbidden, setForbidden] = useState(false);
@@ -108,6 +111,9 @@ export function usePaymentSession({
   const submitPayment = useCallback(async (): Promise<PaymentInitiationResult | null> => {
     if (holdExpired || countdown.expired) {
       setError("Phiên giữ vé đã hết hạn. Vui lòng quay lại chọn vé mới.");
+      return null;
+    }
+    if (eventCancelled) {
       return null;
     }
 
@@ -146,7 +152,11 @@ export function usePaymentSession({
       return result;
     } catch (err) {
       if (err instanceof PaymentClientError) {
-        if (err.type === "HOLD_EXPIRED") {
+        if (err.type === "EVENT_CANCELLED") {
+          setEventCancelled(true);
+          clearActiveHold(eventId);
+          setError(err.message);
+        } else if (err.type === "HOLD_EXPIRED") {
           setHoldExpired(true);
           clearActiveHold(eventId);
           setError("Phiên giữ vé đã hết hạn trong lúc thanh toán (BR-O2)");
@@ -169,6 +179,7 @@ export function usePaymentSession({
     }
   }, [
     holdExpired,
+    eventCancelled,
     countdown.expired,
     submitting,
     formData,
@@ -185,6 +196,7 @@ export function usePaymentSession({
     fieldErrors,
     submitting,
     holdExpired: holdExpired || countdown.expired,
+    eventCancelled,
     remainingMs: countdown.remainingMs,
     error,
     authRequired,

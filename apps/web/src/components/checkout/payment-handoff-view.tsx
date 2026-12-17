@@ -50,6 +50,7 @@ export function PaymentHandoffView({
     fieldErrors,
     submitting,
     holdExpired,
+    eventCancelled,
     error,
     authRequired,
     forbidden,
@@ -69,6 +70,8 @@ export function PaymentHandoffView({
       }
     },
   });
+  // EV-154: su kien da huy cung khoa form nhu het han giu ve.
+  const paymentClosed = holdExpired || eventCancelled;
 
   // Phuong thuc dang chon phai nam trong danh sach dang bat do backend tra (AC-13).
   const { status: methodsStatus, methods } = methodsState;
@@ -127,7 +130,13 @@ export function PaymentHandoffView({
       {error && !holdExpired ? (
         <Alert
           variant="error"
-          title={authRequired ? t("checkout.authRequired") : "Không thể khởi tạo thanh toán"}
+          title={
+            authRequired
+              ? t("checkout.authRequired")
+              : eventCancelled
+                ? "Sự kiện đã bị hủy"
+                : "Không thể khởi tạo thanh toán"
+          }
           className="mb-md"
         >
           {forbidden ? (
@@ -158,7 +167,7 @@ export function PaymentHandoffView({
                 value={formData.buyerName}
                 onChange={(e) => handleInputChange("buyerName", e.target.value)}
                 error={fieldErrors.buyerName}
-                disabled={submitting || holdExpired}
+                disabled={submitting || paymentClosed}
                 required
               />
 
@@ -170,7 +179,7 @@ export function PaymentHandoffView({
                 onChange={(e) => handleInputChange("buyerEmail", e.target.value)}
                 error={fieldErrors.buyerEmail}
                 helpText="Vé và mã QR check-in sẽ được gửi tới email này."
-                disabled={submitting || holdExpired}
+                disabled={submitting || paymentClosed}
                 required
               />
 
@@ -180,7 +189,7 @@ export function PaymentHandoffView({
                 value={formData.buyerPhone}
                 onChange={(e) => handleInputChange("buyerPhone", e.target.value)}
                 error={fieldErrors.buyerPhone}
-                disabled={submitting || holdExpired}
+                disabled={submitting || paymentClosed}
                 required
               />
             </form>
@@ -221,7 +230,7 @@ export function PaymentHandoffView({
                 options={methodsState.methods.map((m) => ({
                   value: m.code,
                   label: m.description ? `${m.name} — ${m.description}` : m.name,
-                  disabled: submitting || holdExpired,
+                  disabled: submitting || paymentClosed,
                 }))}
               />
             ) : null}
@@ -271,13 +280,15 @@ export function PaymentHandoffView({
                 type="submit"
                 form="payment-form"
                 variant="primary"
-                disabled={submitting || holdExpired || !methodsReady}
+                disabled={submitting || paymentClosed || !methodsReady}
                 loading={submitting}
                 onClick={handleSubmit}
                 className="w-full py-md text-label-md"
               >
                 {holdExpired
                   ? "Hết hạn giữ vé"
+                  : eventCancelled
+                    ? "Sự kiện đã bị hủy"
                   : `Thanh toán ${formatMoney(totalAmount, "VND")}`}
               </Button>
             </div>

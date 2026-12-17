@@ -100,6 +100,7 @@ export interface OrderDetails {
 export type PaymentClientErrorType =
   | "MISSING_IDEMPOTENCY_KEY"
   | "HOLD_EXPIRED"
+  | "EVENT_CANCELLED"
   | "INVALID_INPUT"
   | "AMBIGUOUS"
   | "NETWORK_ERROR"
@@ -124,6 +125,8 @@ export class PaymentClientError extends Error {
 }
 
 const FORBIDDEN_PROBLEM = "/problems/forbidden";
+/** 409 khi su kien da bi huy (EV-154): khong phai het han giu ve, khong thu lai. */
+export const EVENT_CANCELLED_PROBLEM = "/problems/event-cancelled";
 
 /** 403 `/problems/forbidden` (sai vai tro / khong du quyen): loi rieng, khong thu lai (AC-6). Cac 403 khac giu nguyen. */
 async function forbiddenError(res: Response): Promise<PaymentClientError | null> {
@@ -315,6 +318,14 @@ export async function initiatePayment(
   const forbidden = await forbiddenError(response);
   if (forbidden) throw forbidden;
   if (response.status === 409) {
+    const p = await readProblem(response);
+    if (p.type === EVENT_CANCELLED_PROBLEM) {
+      throw new PaymentClientError(
+        p.detail || "Sự kiện đã bị hủy, không nhận thanh toán",
+        "EVENT_CANCELLED",
+        409,
+      );
+    }
     throw new PaymentClientError("Phiên giữ vé đã hết hạn trước khi thanh toán (BR-O2)", "HOLD_EXPIRED", 409);
   }
   if (response.status === 422 || response.status === 400) {

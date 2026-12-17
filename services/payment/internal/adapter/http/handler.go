@@ -20,6 +20,9 @@ import (
 	"github.com/eventflow/eventflow/services/payment/internal/domain"
 )
 
+// ProblemEventCancelled la "type" RFC 7807 khi khoi tao thanh toan cho su kien da huy (EV-154).
+const ProblemEventCancelled = "/problems/event-cancelled"
+
 type PaymentInitiator interface {
 	Execute(ctx context.Context, in app.InitiatePaymentInput) (app.InitiatePaymentOutput, error)
 }
@@ -218,6 +221,9 @@ func (h *Handler) initiatePayment(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteProblem(w, http.StatusConflict, "Phiên giữ vé đã hết hạn trước khi thanh toán (BR-O2)")
 		case errors.Is(err, domain.ErrOrderNotFound):
 			httpx.WriteProblem(w, http.StatusNotFound, "Không tìm thấy đơn hàng")
+		case errors.Is(err, domain.ErrEventCancelled):
+			// EV-154: type rieng de web bao dung ly do (khong phai "het han giu ve") va khong cho thu lai.
+			httpx.WriteProblemType(w, http.StatusConflict, ProblemEventCancelled, err.Error())
 		case errors.Is(err, domain.ErrOrderNotHeld):
 			httpx.WriteProblem(w, http.StatusConflict, err.Error())
 		case errors.Is(err, domain.ErrAmountMismatch), errors.Is(err, domain.ErrCurrencyMismatch):
