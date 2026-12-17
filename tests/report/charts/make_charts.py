@@ -44,9 +44,9 @@ ax.legend(); fig.tight_layout(); fig.savefig(OUT / "chart_jmeter_phanvi.png", dp
 
 # 3. Coverage per module (tests/report/raw/coverage-final, develop e4375dd), target 90%:
 #    unit domain+app (CI gate script) and unit + integration on product code (excl. cmd/ and test support).
-cov = [("identity", 90.6, 94.7), ("event", 99.5, 95.4), ("waitingroom", 98.7, 96.5), ("ticketing", 99.2, 90.6),
+cov = [("identity", 90.6, 94.7), ("event", 99.5, 95.5), ("waitingroom", 98.7, 96.5), ("ticketing", 99.2, 90.8),
        ("payment", 99.8, 94.8), ("notification", 97.1, 95.0), ("antibot", 100.0, 98.8),
-       ("gateway*", 91.0, 98.4), ("libs/go*", 90.9, 97.8), ("ai-worker*", 92.0, None), ("web*", 96.05, None)]
+       ("gateway*", 91.0, 98.4), ("libs/go*", 91.0, 97.8), ("ai-worker*", 92.0, None), ("web*", 96.05, None)]
 import numpy as np
 x = np.arange(len(cov)); w = 0.4
 fig, ax = plt.subplots(figsize=(12, 5))
