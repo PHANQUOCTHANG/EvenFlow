@@ -5,6 +5,7 @@ import (
 	"log/slog"
 	"testing"
 
+	"github.com/eventflow/eventflow/libs/go/mq"
 	"github.com/eventflow/eventflow/services/event/internal/app"
 	"github.com/eventflow/eventflow/services/event/internal/worker"
 )
@@ -16,6 +17,18 @@ func TestDefaultRoutes_ModerationDiAiDirect(t *testing.T) {
 	}
 	if routes[app.ReportRoutingKey] != "ai.direct" {
 		t.Fatalf("job bao cao sau ban phai di exchange ai.direct, got %q", routes[app.ReportRoutingKey])
+	}
+}
+
+// EV-154: event.cancelled phai co tuyen, neu khong relay bo qua dong do moi vong (khong danh
+// dau published_at) va payment khong bao gio nhan duoc de hoan tien.
+func TestDefaultRoutes_EventCancelledDiEventEvents(t *testing.T) {
+	routes := worker.DefaultRoutes()
+	if got := routes[app.EventCancelledRoutingKey]; got != mq.EventExchange {
+		t.Fatalf("event.cancelled phai di exchange %q, got %q", mq.EventExchange, got)
+	}
+	if app.EventCancelledRoutingKey != mq.EventCancelledKey {
+		t.Fatalf("routing key event-service %q khac binding payment %q", app.EventCancelledRoutingKey, mq.EventCancelledKey)
 	}
 }
 

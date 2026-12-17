@@ -182,8 +182,10 @@ func startOutboxRelay(db *sql.DB, rabbitURL string, log *slog.Logger) (func(), e
 		return fail(fmt.Errorf("mo kenh rabbitmq: %w", err))
 	}
 	// Topology AI do code Go khai bao (nguon chuan, EVF-7); idempotent voi ai-worker.
-	if err := mq.Declare(ch, mq.AITopology()); err != nil {
-		return fail(fmt.Errorf("khai bao topology AI: %w", err))
+	// EventTopology: exchange event.events + sink cho event.cancelled (EV-154). Thieu exchange
+	// thi publish loi va relay dung o dong do, chan ca job AI phia sau.
+	if err := mq.Declare(ch, mq.Merge(mq.AITopology(), mq.EventTopology())); err != nil {
+		return fail(fmt.Errorf("khai bao topology AI/event: %w", err))
 	}
 	pub, err := mq.NewPublisher(ch)
 	if err != nil {
