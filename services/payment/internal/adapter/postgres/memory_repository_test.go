@@ -584,3 +584,24 @@ func TestMemoryRepository_RefundOperations(t *testing.T) {
 		t.Fatalf("ProcessRefundFailedTx failed: %v", err)
 	}
 }
+
+// EV-154: khop ORDER BY cua Postgres -- don REFUNDING xep sau don chua thu du duoc tao truoc.
+func TestMemoryRepository_GetPaidOrdersByEvent_RefundingXepCuoi(t *testing.T) {
+	repo := postgres.NewMemoryRepository()
+	now := time.Now()
+	repo.SeedOrder(domain.OrderView{ID: "ord-refunding", EventID: "ev-154", Status: "REFUNDING", CreatedAt: now.Add(-2 * time.Hour)})
+	repo.SeedOrder(domain.OrderView{ID: "ord-issued", EventID: "ev-154", Status: "ISSUED", CreatedAt: now.Add(-1 * time.Hour)})
+	repo.SeedOrder(domain.OrderView{ID: "ord-paid", EventID: "ev-154", Status: "PAID", CreatedAt: now})
+
+	got, err := repo.GetPaidOrdersByEvent(context.Background(), "ev-154", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, g := range got {
+		ids = append(ids, g.OrderID)
+	}
+	if len(ids) != 3 || ids[0] != "ord-issued" || ids[1] != "ord-paid" || ids[2] != "ord-refunding" {
+		t.Fatalf("thu tu = %v, muon [ord-issued ord-paid ord-refunding]", ids)
+	}
+}

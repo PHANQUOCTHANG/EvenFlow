@@ -309,7 +309,9 @@ func TestNotificationTopology_EmailGiuNguyen(t *testing.T) {
 // Moi exchange su kien phai co sink "#": publisher bat mandatory, key chua co consumer ma bi
 // tra ve thi relay outbox ket vinh vien o dong do.
 func TestSink_MoiExchangeSuKienCoHangNhanMoiKey(t *testing.T) {
-	for ex, top := range map[string]Topology{"payment.events": PaymentTopology(), "ticketing.events": TicketingTopology()} {
+	for ex, top := range map[string]Topology{
+		"payment.events": PaymentTopology(), "ticketing.events": TicketingTopology(), EventExchange: EventTopology(),
+	} {
 		q := findQueue(t, top, ex+".sink.q")
 		assertArgs(t, q.Name, q.Args, map[string]any{"x-queue-type": "quorum", "x-max-length": int64(1000), "x-overflow": "drop-head"})
 		if !hasBinding(top, Binding{Source: ex, Destination: q.Name, RoutingKey: "#"}) {
@@ -337,6 +339,9 @@ func TestConsumer_RetryQuayVeDungHangGoc(t *testing.T) {
 				{Source: "payment.events", Destination: NotificationEventsQueue, RoutingKey: "payment.refunded"},
 				{Source: "ticketing.events", Destination: NotificationEventsQueue, RoutingKey: "ticketing.ticket.issued"},
 			}},
+		{PaymentRefundTopology(), PaymentEventCancelledQueue, "payment.event-cancelled.retry", PaymentEventCancelledKey,
+			PaymentRetryExchange, PaymentDeadLetterQueue, PaymentDeadLetterEx, 60000,
+			[]Binding{{Source: EventExchange, Destination: PaymentEventCancelledQueue, RoutingKey: EventCancelledKey}}},
 	}
 	for _, c := range cases {
 		assertArgs(t, c.work, findQueue(t, c.top, c.work).Args, map[string]any{"x-queue-type": "quorum"})
@@ -363,6 +368,37 @@ func TestPaymentTopology_Exchange(t *testing.T) {
 	top := PaymentTopology()
 	if len(top.Exchanges) != 1 || top.Exchanges[0] != (Exchange{Name: "payment.events", Kind: "topic", Durable: true}) {
 		t.Errorf("exchanges = %+v", top.Exchanges)
+	}
+}
+
+func TestEventTopology_Exchange(t *testing.T) {
+	top := EventTopology()
+	if len(top.Exchanges) != 1 || top.Exchanges[0] != (Exchange{Name: "event.events", Kind: "topic", Durable: true}) {
+		t.Errorf("exchanges = %+v", top.Exchanges)
+	}
+}
+
+// EV-154: PaymentTopology duoc ticketing/notification khai bao khong kem EventTopology, nen
+// khong duoc bind toi event.events (binding toi exchange chua co -> kenh AMQP loi luc khoi dong).
+func TestPaymentTopology_KhongPhuThuocEventExchange(t *testing.T) {
+	for _, b := range Merge(PaymentTopology(), TicketingTopology(), NotificationTopology()).Bindings {
+		if b.Source == EventExchange {
+			t.Errorf("binding %+v can EventTopology ma ticketing/notification khong khai bao", b)
+		}
+	}
+}
+
+// Moi binding cua PaymentRefundTopology tro toi exchange co trong bo payment khai bao.
+func TestPaymentRefundTopology_NguonDuocKhaiBao(t *testing.T) {
+	all := Merge(EventTopology(), PaymentTopology(), PaymentRefundTopology())
+	declared := map[string]bool{}
+	for _, e := range all.Exchanges {
+		declared[e.Name] = true
+	}
+	for _, b := range all.Bindings {
+		if !declared[b.Source] {
+			t.Errorf("binding %+v: exchange nguon chua khai bao", b)
+		}
 	}
 }
 
@@ -700,7 +736,8 @@ func TestDefinitionsJSON_KhopTopologyCode(t *testing.T) {
 	if err != nil {
 		t.Fatalf("definitions.json: %v", err)
 	}
-	code := Merge(AITopology(), PaymentTopology(), TicketingTopology(), NotificationTopology())
+	code := Merge(AITopology(), PaymentTopology(), TicketingTopology(), NotificationTopology(),
+		EventTopology(), PaymentRefundTopology())
 
 	// Exchanges
 	var fileEx, codeEx uniqueIndex[exSpec]

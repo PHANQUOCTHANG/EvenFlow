@@ -576,6 +576,25 @@ func TestEV205_PG_GetPaidOrdersByEvent(t *testing.T) {
 	}
 }
 
+// EV-154: don REFUNDING (da thu, cong loi) xep sau don chua thu du duoc tao truoc, de consumer
+// event.cancelled goi theo lo khong bi mot lo day don loi chan mai.
+func TestEV154_PG_GetPaidOrdersByEvent_RefundingXepCuoi(t *testing.T) {
+	e := newPGEnv(t)
+	ctx := context.Background()
+	refunding := e.order(t, "REFUNDING")
+	e.payment(t, refunding, "txn-refunding-first", "SUCCEEDED")
+	paid := e.order(t, "PAID")
+	e.payment(t, paid, "txn-paid-later", "SUCCEEDED")
+
+	got, err := e.repo.GetPaidOrdersByEvent(ctx, e.evID, 1)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(got) != 1 || got[0].OrderID != paid {
+		t.Fatalf("lo 1 don phai la don PAID chua thu, nhan %+v", got)
+	}
+}
+
 func TestEV205_PG_MarkOrderRefundingTx(t *testing.T) {
 	e := newPGEnv(t)
 	ctx := context.Background()
