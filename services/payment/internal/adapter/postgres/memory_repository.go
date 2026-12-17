@@ -590,7 +590,13 @@ func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID strin
 		}
 	}
 
-	sort.Slice(results, func(i, j int) bool {
+	// Khop ORDER BY cua Postgres: don REFUNDING (da thu, cong loi) xep sau PAID/ISSUED de mot lo
+	// toan don loi khong chan cac don chua thu phia sau (EV-154).
+	sort.SliceStable(results, func(i, j int) bool {
+		ri, rj := results[i].Status == "REFUNDING", results[j].Status == "REFUNDING"
+		if ri != rj {
+			return !ri
+		}
 		return results[i].CreatedAt.Before(results[j].CreatedAt)
 	})
 

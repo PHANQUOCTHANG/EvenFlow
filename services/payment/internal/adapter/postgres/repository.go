@@ -948,6 +948,8 @@ func (r *Repository) ProcessOrderCancellationTx(ctx context.Context, params doma
 }
 
 // GetPaidOrdersByEvent lay danh sach cac don hang o trang thai PAID, ISSUED hoac REFUNDING cua mot su kien de hoan tien (EV-154 / EVF-74).
+// Don REFUNDING (da thu, cong thanh toan loi) xep sau cung: consumer event.cancelled goi lap theo lo,
+// neu don loi nam dau thi mot lo day don loi se chan mai cac don chua thu phia sau.
 func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, limit int) ([]domain.RefundOrderInfo, error) {
 	if limit <= 0 {
 		limit = 50
@@ -960,7 +962,7 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 		FROM orders o
 		LEFT JOIN payments p ON p.order_id = o.id AND p.status IN ('SUCCEEDED', 'REFUNDED')
 		WHERE o.event_id = $1::uuid AND o.status IN ('PAID', 'ISSUED', 'REFUNDING')
-		ORDER BY o.created_at ASC
+		ORDER BY (o.status = 'REFUNDING') ASC, o.created_at ASC
 		LIMIT $2;
 	`
 
