@@ -87,9 +87,11 @@ func (s *RefundSweeper) Sweep(ctx context.Context) {
 			EventID:   id,
 			TraceID:   "refund-sweeper-" + id,
 			BatchSize: s.cfg.BatchSize,
+			// Don cong tu choi: cho moc thu lai gian dan, het luot tu dong thi de Ops (khong goi cong mai mai).
+			RespectRetryBackoff: true,
 		}, s.cfg.MaxRounds)
 		args := []any{"event_id", id, "so_don_hoan", res.refunded, "so_don_loi", res.failed,
-			"so_don_ben_khac_giu", res.inProgress, "tong_tien", res.amount, "so_lo", res.rounds}
+			"so_don_ben_khac_giu", res.inProgress, "so_don_cho_thu_lai", res.deferred, "tong_tien", res.amount, "so_lo", res.rounds}
 		switch {
 		case err != nil:
 			s.log.Warn("sweeper hoan tien: chua xong su kien, vong sau thu tiep", append(args, "err", err)...)

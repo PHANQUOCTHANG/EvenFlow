@@ -992,11 +992,15 @@ func (r *Repository) ListCancelledEventsWithRefundableOrders(ctx context.Context
 		FROM orders o
 		JOIN events e ON e.id = o.event_id
 		WHERE e.status = 'CANCELLED' AND o.status IN ('PAID', 'ISSUED', 'REFUNDING')
+		  -- Don cong tu choi: cho toi moc thu lai (gian dan), qua so lan toi da thi de Ops. Khong loc thi su kien
+		  -- chi con don loi vinh vien chiem cho trong LIMIT moi vong va goi cong 2 phut mot lan mai mai.
+		  AND o.refund_attempts < $2
+		  AND (o.refund_retry_after IS NULL OR o.refund_retry_after <= now())
 		  -- Su kien vua huy de consumer event.cancelled lam truoc (no thu toi ~5 phut); sweeper chi don phan
 		  -- con lai, tranh hai ben cung don request vao cong thanh toan. Lease van chan hoan trung neu trung nhau.
 		  AND e.updated_at < now() - interval '10 minutes'
 		LIMIT $1;
-	`, limit)
+	`, limit, domain.MaxAutoRefundAttempts)
 	if err != nil {
 		return nil, fmt.Errorf("truy van su kien huy con don can hoan that bai: %w", err)
 	}
@@ -1023,15 +1027,19 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 	query := `
 		SELECT o.id::text, o.event_id::text, o.identity_id::text, o.status, o.total_cents, o.currency,
 		       o.created_at, o.updated_at,
-		       COALESCE(p.id::text, ''), COALESCE(p.provider, ''), COALESCE(p.provider_txn_id, '')
+		       COALESCE(p.id::text, ''), COALESCE(p.provider, ''), COALESCE(p.provider_txn_id, ''),
+		       o.refund_attempts, o.refund_retry_after
 		FROM orders o
 		LEFT JOIN payments p ON p.order_id = o.id AND p.status IN ('SUCCEEDED', 'REFUNDED')
 		WHERE o.event_id = $1::uuid AND o.status IN ('PAID', 'ISSUED', 'REFUNDING')
-		ORDER BY (o.status = 'REFUNDING') ASC, o.created_at ASC
+		-- Trong nhom REFUNDING: don het luot tu dong xep cuoi, roi theo moc thu lai, de lo day don dang cho
+		-- (sweeper bo qua) khong che mat don REFUNDING moi (thanh toan muon) phia sau.
+		ORDER BY (o.status = 'REFUNDING') ASC, (o.refund_attempts >= $3) ASC,
+		         COALESCE(o.refund_retry_after, '-infinity'::timestamptz) ASC, o.created_at ASC
 		LIMIT $2;
 	`
 
-	rows, err := r.pool.Query(ctx, query, eventID, limit)
+	rows, err := r.pool.Query(ctx, query, eventID, limit, domain.MaxAutoRefundAttempts)
 	if err != nil {
 		return nil, fmt.Errorf("truy van don hang can hoan tien that bai: %w", err)
 	}
@@ -1051,12 +1059,15 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 			paymentID     string
 			providerStr   string
 			providerTxnID string
+			attempts      int
+			retryAfter    *time.Time
 		)
 
 		if err := rows.Scan(
 			&orderID, &evtID, &identityID, &status, &totalCents, &currency,
 			&createdAt, &updatedAt,
 			&paymentID, &providerStr, &providerTxnID,
+			&attempts, &retryAfter,
 		); err != nil {
 			return nil, fmt.Errorf("scan refund order info that bai: %w", err)
 		}
@@ -1073,7 +1084,12 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 			ProviderTxnID: providerTxnID,
 			CreatedAt:     createdAt,
 			UpdatedAt:     updatedAt,
+
+			RefundAttempts: attempts,
 		})
+		if retryAfter != nil {
+			results[len(results)-1].RefundRetryAfter = *retryAfter
+		}
 	}
 	// EV-206 (DEF-UT-006): loi xay ra trong luc duyet (vd event_id sai) khong duoc bi coi la "khong co don".
 	if err := rows.Err(); err != nil {
@@ -1092,37 +1108,54 @@ const refundClaimLease = "2 minutes"
 // Chi thanh cong khi khong ai dang giu lease; tien trinh khac dang giu thi tra domain.ErrRefundInProgress,
 // don da REFUNDED thi tra domain.ErrAlreadyRefunded (khong goi cong nua),
 // de consumer, sweeper va endpoint Ops chay cung luc khong goi cong hoan tien hai lan cho mot don.
-func (r *Repository) MarkOrderRefundingTx(ctx context.Context, orderID string) error {
+// Tra kem refund_gateway_txn_id doc ngay luc gianh lease (khong dung ban doc danh sach co the da cu).
+func (r *Repository) MarkOrderRefundingTx(ctx context.Context, orderID string) (string, error) {
 	query := `
 		UPDATE orders
 		SET status = 'REFUNDING', updated_at = now(), refund_claimed_until = now() + $2::interval
 		WHERE id = $1::uuid AND status IN ('PAID', 'ISSUED', 'REFUNDING')
-		  AND (refund_claimed_until IS NULL OR refund_claimed_until < now());
+		  AND (refund_claimed_until IS NULL OR refund_claimed_until < now())
+		RETURNING COALESCE(refund_gateway_txn_id, '');
 	`
-	cmdTag, err := r.pool.Exec(ctx, query, orderID, refundClaimLease)
-	if err != nil {
-		return fmt.Errorf("cap nhat don hang sang REFUNDING that bai: %w", err)
+	var gatewayTxnID string
+	err := r.pool.QueryRow(ctx, query, orderID, refundClaimLease).Scan(&gatewayTxnID)
+	if err == nil {
+		return gatewayTxnID, nil
 	}
-	if cmdTag.RowsAffected() > 0 {
-		return nil
+	if !errors.Is(err, pgx.ErrNoRows) {
+		return "", fmt.Errorf("cap nhat don hang sang REFUNDING that bai: %w", err)
 	}
 	var status string
 	err = r.pool.QueryRow(ctx, "SELECT status FROM orders WHERE id = $1::uuid", orderID).Scan(&status)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
-			return domain.ErrOrderNotFound
+			return "", domain.ErrOrderNotFound
 		}
-		return fmt.Errorf("kiem tra trang thai don hang that bai: %w", err)
+		return "", fmt.Errorf("kiem tra trang thai don hang that bai: %w", err)
 	}
 	switch status {
 	case "REFUNDED":
 		// Khong tra nil: ben goi doc danh sach truoc khi ben khac hoan xong, tra nil thi no goi cong lan hai.
-		return domain.ErrAlreadyRefunded
+		return "", domain.ErrAlreadyRefunded
 	case "PAID", "ISSUED", "REFUNDING":
-		return domain.ErrRefundInProgress
+		return "", domain.ErrRefundInProgress
 	default:
-		return domain.ErrOrderNotRefundable
+		return "", domain.ErrOrderNotRefundable
 	}
+}
+
+// RecordRefundGatewaySuccess ghi ma hoan ngay khi cong tra thanh cong (EV-154). Neu ProcessRefundSuccessTx sau
+// do loi (mat ket noi, PgBouncer timeout), lease het han va ben khac gianh lai se thay ma nay, chi ghi DB ma
+// khong goi cong lan hai. Chi ghi khi don con REFUNDING (khong ghi de don da REFUNDED).
+func (r *Repository) RecordRefundGatewaySuccess(ctx context.Context, orderID, refundTxnID string) error {
+	_, err := r.pool.Exec(ctx, `
+		UPDATE orders SET refund_gateway_txn_id = $2, updated_at = now()
+		WHERE id = $1::uuid AND status = 'REFUNDING';
+	`, orderID, refundTxnID)
+	if err != nil {
+		return fmt.Errorf("ghi ma hoan cua cong that bai: %w", err)
+	}
+	return nil
 }
 
 // ProcessRefundSuccessTx cap nhat trang thai orders -> REFUNDED, payments -> REFUNDED, tickets -> REFUNDED
@@ -1272,8 +1305,14 @@ func (r *Repository) ProcessRefundFailedTx(ctx context.Context, orderID string, 
 	if _, err := tx.Exec(ctx, query, orderID, reason); err != nil {
 		return err
 	}
-	// Tha lease (EV-154): lan thu sau (retry consumer, sweeper) gianh lai ngay, khong doi het han.
-	if _, err := tx.Exec(ctx, `UPDATE orders SET refund_claimed_until = NULL WHERE id = $1::uuid AND status = 'REFUNDING';`, orderID); err != nil {
+	// Tha lease (EV-154): retry consumer va endpoint Ops gianh lai ngay. Sweeper thi cho toi refund_retry_after,
+	// gian dan 2, 4, 8... phut (toi da 1 gio) va ngung khi refund_attempts dat domain.MaxAutoRefundAttempts.
+	if _, err := tx.Exec(ctx, `
+		UPDATE orders
+		SET refund_claimed_until = NULL,
+		    refund_attempts = refund_attempts + 1,
+		    refund_retry_after = now() + LEAST(interval '2 minutes' * power(2, LEAST(refund_attempts, 10)), interval '1 hour')
+		WHERE id = $1::uuid AND status = 'REFUNDING';`, orderID); err != nil {
 		return fmt.Errorf("tha quyen hoan tien that bai: %w", err)
 	}
 	return tx.Commit(ctx)

@@ -81,6 +81,10 @@ type OrderView struct {
 // EventStatusCancelled la trang thai su kien da huy (bang events, BR-E1).
 const EventStatusCancelled = "CANCELLED"
 
+// MaxAutoRefundAttempts la so lan cong tu choi hoan mot don truoc khi sweeper ngung tu thu lai va can Ops (EV-154).
+// Consumer event.cancelled (co gioi han luot rieng) va endpoint Ops goi tay khong bi gioi han nay.
+const MaxAutoRefundAttempts = 8
+
 // IsEventCancelled cho biet su kien chua don da bi huy: khong duoc nhan thanh toan moi (EV-154).
 func (o *OrderView) IsEventCancelled() bool {
 	return o.EventStatus == EventStatusCancelled
@@ -325,6 +329,10 @@ type RefundOrderInfo struct {
 	ProviderTxnID string    `json:"provider_txn_id,omitempty"`
 	CreatedAt     time.Time `json:"created_at"`
 	UpdatedAt     time.Time `json:"updated_at,omitempty"`
+	// RefundAttempts: so lan cong da tu choi hoan don nay (EV-154).
+	RefundAttempts int `json:"refund_attempts,omitempty"`
+	// RefundRetryAfter: moc som nhat de sweeper thu lai (gian dan sau moi lan loi); zero = thu ngay.
+	RefundRetryAfter time.Time `json:"refund_retry_after,omitempty"`
 }
 
 // ProcessRefundParams chua thong tin can thiet de cap nhat hoan tien atomic trong DB (Quy tac 1).

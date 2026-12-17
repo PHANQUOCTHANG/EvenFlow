@@ -81,9 +81,10 @@ func (r *scriptRepo) ProcessOrderCancellationTx(_ context.Context, p domain.Canc
 func (r *scriptRepo) GetPaidOrdersByEvent(_ context.Context, e string, l int) ([]domain.RefundOrderInfo, error) {
 	return r.paidByEvent(e, l)
 }
-func (r *scriptRepo) MarkOrderRefundingTx(_ context.Context, id string) error {
-	return r.markRefunding(id)
+func (r *scriptRepo) MarkOrderRefundingTx(_ context.Context, id string) (string, error) {
+	return "", r.markRefunding(id)
 }
+func (r *scriptRepo) RecordRefundGatewaySuccess(context.Context, string, string) error { return nil }
 func (r *scriptRepo) ProcessRefundSuccessTx(_ context.Context, p domain.ProcessRefundParams) (domain.ProcessRefundResult, error) {
 	return r.refundOK(p)
 }

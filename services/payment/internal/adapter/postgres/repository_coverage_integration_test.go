@@ -601,24 +601,30 @@ func TestEV154_PG_MarkOrderRefundingTx_Lease(t *testing.T) {
 	ctx := context.Background()
 	oid := e.order(t, "PAID")
 	e.payment(t, oid, "txn-lease", "SUCCEEDED")
-	if err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
+	if _, err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
 		t.Fatalf("lan 1: %v", err)
 	}
-	if err := e.repo.MarkOrderRefundingTx(ctx, oid); !errors.Is(err, domain.ErrRefundInProgress) {
+	if _, err := e.repo.MarkOrderRefundingTx(ctx, oid); !errors.Is(err, domain.ErrRefundInProgress) {
 		t.Fatalf("lan 2 khi lease con: mong ErrRefundInProgress, nhan %v", err)
 	}
 	if err := e.repo.ProcessRefundFailedTx(ctx, oid, "", "cong loi"); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
+	if _, err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
 		t.Fatalf("sau ProcessRefundFailedTx lease phai duoc tha: %v", err)
 	}
 	if _, err := e.pool.Exec(ctx, `UPDATE orders SET refund_claimed_until = now() - interval '1 second' WHERE id = $1`, oid); err != nil {
 		t.Fatal(err)
 	}
-	if err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
+	if _, err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
 		t.Fatalf("lease het han phai gianh lai duoc: %v", err)
 	}
+}
+
+// markErr goi MarkOrderRefundingTx va chi giu loi (EV-154: ham tra kem ma hoan cua cong).
+func markErr(ctx context.Context, e *pgEnv, oid string) error {
+	_, err := e.repo.MarkOrderRefundingTx(ctx, oid)
+	return err
 }
 
 func TestEV205_PG_MarkOrderRefundingTx(t *testing.T) {
@@ -626,7 +632,7 @@ func TestEV205_PG_MarkOrderRefundingTx(t *testing.T) {
 	ctx := context.Background()
 	for _, st := range []string{"PAID", "ISSUED"} {
 		oid := e.order(t, st)
-		if err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
+		if _, err := e.repo.MarkOrderRefundingTx(ctx, oid); err != nil {
 			t.Fatalf("[%s] %v", st, err)
 		}
 		if got := e.orderStatus(t, oid); got != "REFUNDING" {
@@ -634,12 +640,12 @@ func TestEV205_PG_MarkOrderRefundingTx(t *testing.T) {
 		}
 	}
 	// REFUNDING khong ai giu lease => gianh duoc (nil), van REFUNDING.
-	if oid := e.order(t, "REFUNDING"); e.repo.MarkOrderRefundingTx(ctx, oid) != nil || e.orderStatus(t, oid) != "REFUNDING" {
+	if oid := e.order(t, "REFUNDING"); markErr(ctx, e, oid) != nil || e.orderStatus(t, oid) != "REFUNDING" {
 		t.Errorf("[REFUNDING] mong gianh duoc va giu REFUNDING")
 	}
 	// EV-154: REFUNDED => ErrAlreadyRefunded (khong nil: ben goi se goi cong hoan tien lan hai), khong doi.
 	oid := e.order(t, "REFUNDED")
-	if err := e.repo.MarkOrderRefundingTx(ctx, oid); !errors.Is(err, domain.ErrAlreadyRefunded) {
+	if _, err := e.repo.MarkOrderRefundingTx(ctx, oid); !errors.Is(err, domain.ErrAlreadyRefunded) {
 		t.Errorf("[REFUNDED] mong ErrAlreadyRefunded, nhan %v", err)
 	}
 	if got := e.orderStatus(t, oid); got != "REFUNDED" {
@@ -647,14 +653,14 @@ func TestEV205_PG_MarkOrderRefundingTx(t *testing.T) {
 	}
 	for _, st := range []string{"HELD", "PAYMENT_PENDING", "CANCELLED", "EXPIRED"} {
 		oid := e.order(t, st)
-		if err := e.repo.MarkOrderRefundingTx(ctx, oid); !errors.Is(err, domain.ErrOrderNotRefundable) {
+		if _, err := e.repo.MarkOrderRefundingTx(ctx, oid); !errors.Is(err, domain.ErrOrderNotRefundable) {
 			t.Errorf("[%s] mong ErrOrderNotRefundable, nhan %v", st, err)
 		}
 		if got := e.orderStatus(t, oid); got != st {
 			t.Errorf("[%s] bi doi thanh %s", st, got)
 		}
 	}
-	if err := e.repo.MarkOrderRefundingTx(ctx, uuid.NewString()); !errors.Is(err, domain.ErrOrderNotFound) {
+	if _, err := e.repo.MarkOrderRefundingTx(ctx, uuid.NewString()); !errors.Is(err, domain.ErrOrderNotFound) {
 		t.Errorf("don khong ton tai: mong ErrOrderNotFound, nhan %v", err)
 	}
 }

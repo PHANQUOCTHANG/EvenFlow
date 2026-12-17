@@ -59,9 +59,16 @@ type PaymentRepository interface {
 
 	// MarkOrderRefundingTx cap nhat trang thai don hang sang REFUNDING trong transaction rieng biet (Quy tac bat bien 1).
 	// Tu EV-154 day la gianh quyen co thoi han: tien trinh khac dang giu thi tra domain.ErrRefundInProgress.
-	MarkOrderRefundingTx(ctx context.Context, orderID string) error
+	// Tra ve ma hoan cua cong da ghi truoc do (RecordRefundGatewaySuccess), rong neu cong chua hoan: khac rong
+	// thi ben goi KHONG duoc goi cong nua, chi ghi DB.
+	MarkOrderRefundingTx(ctx context.Context, orderID string) (gatewayRefundTxnID string, err error)
 
-	// ListCancelledEventsWithRefundableOrders tra ve su kien da huy con don PAID/ISSUED/REFUNDING (EV-154).
+	// RecordRefundGatewaySuccess ghi ma hoan ngay khi cong tra thanh cong, truoc ProcessRefundSuccessTx (EV-154):
+	// neu transaction do loi, lan sau khong goi cong lan hai.
+	RecordRefundGatewaySuccess(ctx context.Context, orderID, refundTxnID string) error
+
+	// ListCancelledEventsWithRefundableOrders tra ve su kien da huy con don PAID/ISSUED/REFUNDING ma sweeper duoc
+	// dong toi: bo qua don dang cho moc thu lai hoac da vuot domain.MaxAutoRefundAttempts (EV-154).
 	ListCancelledEventsWithRefundableOrders(ctx context.Context, limit int) ([]string, error)
 
 	// ProcessRefundSuccessTx cap nhat trang thai orders -> REFUNDED, payments -> REFUNDED, tickets -> REFUNDED
@@ -69,7 +76,8 @@ type PaymentRepository interface {
 	// Neu don da o trang thai REFUNDED truoc do, ham tra ve AlreadyDone = true ma khong gay loi (Idempotent / BR-O7).
 	ProcessRefundSuccessTx(ctx context.Context, params domain.ProcessRefundParams) (domain.ProcessRefundResult, error)
 
-	// ProcessRefundFailedTx ghi nhan trang thai hoan tien that bai hoac can retry.
+	// ProcessRefundFailedTx ghi nhan trang thai hoan tien that bai hoac can retry: tha lease, tang
+	// refund_attempts va dat refund_retry_after gian dan (EV-154).
 	ProcessRefundFailedTx(ctx context.Context, orderID string, paymentID string, reason string) error
 }
 

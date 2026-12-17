@@ -140,9 +140,11 @@ func (m *memoryRepo) GetPaidOrdersByEvent(_ context.Context, eventID string, lim
 	return nil, nil
 }
 
-func (m *memoryRepo) MarkOrderRefundingTx(_ context.Context, orderID string) error {
-	return nil
+func (m *memoryRepo) MarkOrderRefundingTx(_ context.Context, orderID string) (string, error) {
+	return "", nil
 }
+
+func (m *memoryRepo) RecordRefundGatewaySuccess(context.Context, string, string) error { return nil }
 
 func (m *memoryRepo) ListCancelledEventsWithRefundableOrders(_ context.Context, _ int) ([]string, error) {
 	return nil, nil

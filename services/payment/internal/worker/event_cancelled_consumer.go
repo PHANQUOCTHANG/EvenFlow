@@ -88,6 +88,14 @@ func (h *EventCancelledHandler) Handle(ctx context.Context, d mq.Delivery) error
 			"tong_tien", res.amount, "so_lo", res.rounds, "message_id", d.MessageID, "lan_thu", d.Attempt)
 		return nil
 	}
+	if res.failed == 0 && res.inProgress > 0 {
+		// Chi con don tien trinh khac (endpoint Ops, sweeper, replica khac) dang giu lease: ben do hoan tiep,
+		// lease het ma chua xong thi sweeper nhat lai. Thu lai o day chi dua message vao DLQ va bao Error nham.
+		h.log.Info("con don dang duoc tien trinh khac hoan tien, ket thuc message",
+			"event_id", eventID, "so_don_hoan", res.refunded, "so_don_ben_khac_giu", res.inProgress,
+			"message_id", d.MessageID, "lan_thu", d.Attempt)
+		return nil
+	}
 
 	args := []any{"event_id", eventID, "so_don_loi", res.failed, "so_don_ben_khac_giu", res.inProgress,
 		"so_don_da_hoan", res.refunded, "message_id", d.MessageID, "lan_thu", d.Attempt}
@@ -104,6 +112,7 @@ type refundResult struct {
 	done                      bool
 	refunded, skipped, rounds int
 	failed, inProgress        int
+	deferred                  int // don cho moc thu lai/het luot tu dong (chi sweeper), khong tinh la chua xong
 	amount                    int64
 }
 
@@ -124,6 +133,7 @@ func refundAll(ctx context.Context, refunder EventRefunder, in app.RefundCancell
 		res.skipped += out.SkippedCount
 		res.amount += out.TotalAmount
 		res.failed, res.inProgress = out.FailedCount, out.InProgressCount
+		res.deferred += out.DeferredCount
 
 		lastBatch := out.TotalOrders < in.BatchSize
 		progress := out.RefundedCount + out.SkippedCount

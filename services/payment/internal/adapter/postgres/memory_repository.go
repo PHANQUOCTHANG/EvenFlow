@@ -24,6 +24,10 @@ type MemoryRepository struct {
 	eventStatus map[string]string
 	// refundClaims mo phong orders.refund_claimed_until (lease hoan tien, EV-154).
 	refundClaims map[string]time.Time
+	// refundGatewayTxn, refundAttempts, refundRetryAfter mo phong cac cot cung ten cua orders (EV-154).
+	refundGatewayTxn map[string]string
+	refundAttempts   map[string]int
+	refundRetryAfter map[string]time.Time
 }
 
 // memoryRefundClaimLease khop refundClaimLease cua Postgres.
@@ -39,6 +43,10 @@ func NewMemoryRepository() *MemoryRepository {
 
 		eventStatus:  make(map[string]string),
 		refundClaims: make(map[string]time.Time),
+
+		refundGatewayTxn: make(map[string]string),
+		refundAttempts:   make(map[string]int),
+		refundRetryAfter: make(map[string]time.Time),
 	}
 }
 
@@ -60,6 +68,13 @@ func (m *MemoryRepository) SeedOrder(order domain.OrderView) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.orders[order.ID] = order
+}
+
+// RefundAttempts tra ve so lan cong tu choi hoan don (test, EV-154).
+func (m *MemoryRepository) RefundAttempts(orderID string) (int, time.Time) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	return m.refundAttempts[orderID], m.refundRetryAfter[orderID]
 }
 
 // SeedEventStatus dat trang thai su kien (vd CANCELLED) cho test va chay local (EV-154).
@@ -610,6 +625,9 @@ func (m *MemoryRepository) ListCancelledEventsWithRefundableOrders(_ context.Con
 		if m.eventStatus[o.EventID] != domain.EventStatusCancelled || seen[o.EventID] {
 			continue
 		}
+		if !m.sweepableLocked(o.ID) {
+			continue
+		}
 		if o.Status == "PAID" || o.Status == "ISSUED" || o.Status == "REFUNDING" {
 			seen[o.EventID] = true
 			ids = append(ids, o.EventID)
@@ -620,6 +638,15 @@ func (m *MemoryRepository) ListCancelledEventsWithRefundableOrders(_ context.Con
 		ids = ids[:limit]
 	}
 	return ids, nil
+}
+
+// sweepableLocked: don chua vuot so lan tu dong va da qua moc thu lai (khop dieu kien SQL cua Postgres).
+func (m *MemoryRepository) sweepableLocked(orderID string) bool {
+	if m.refundAttempts[orderID] >= domain.MaxAutoRefundAttempts {
+		return false
+	}
+	ra, ok := m.refundRetryAfter[orderID]
+	return !ok || !ra.After(m.now())
 }
 
 // GetPaidOrdersByEvent lay danh sach cac don hang o trang thai PAID, ISSUED hoac REFUNDING cua mot su kien de hoan tien (EV-154 / EVF-74).
@@ -639,6 +666,9 @@ func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID strin
 				Currency:   order.Currency,
 				CreatedAt:  order.CreatedAt,
 				UpdatedAt:  order.UpdatedAt,
+
+				RefundAttempts:   m.refundAttempts[order.ID],
+				RefundRetryAfter: m.refundRetryAfter[order.ID],
 			}
 
 			// Tim payment tuong ung neu co
@@ -662,6 +692,14 @@ func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID strin
 		if ri != rj {
 			return !ri
 		}
+		xi := results[i].RefundAttempts >= domain.MaxAutoRefundAttempts
+		xj := results[j].RefundAttempts >= domain.MaxAutoRefundAttempts
+		if xi != xj {
+			return !xi
+		}
+		if !results[i].RefundRetryAfter.Equal(results[j].RefundRetryAfter) {
+			return results[i].RefundRetryAfter.Before(results[j].RefundRetryAfter)
+		}
 		return results[i].CreatedAt.Before(results[j].CreatedAt)
 	})
 
@@ -673,30 +711,40 @@ func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID strin
 }
 
 // MarkOrderRefundingTx gianh quyen hoan tien don (lease), khop Postgres (EV-154).
-func (m *MemoryRepository) MarkOrderRefundingTx(_ context.Context, orderID string) error {
+func (m *MemoryRepository) MarkOrderRefundingTx(_ context.Context, orderID string) (string, error) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
 	order, exists := m.orders[orderID]
 	if !exists {
-		return domain.ErrOrderNotFound
+		return "", domain.ErrOrderNotFound
 	}
 
 	if order.Status == "REFUNDED" {
-		return domain.ErrAlreadyRefunded
+		return "", domain.ErrAlreadyRefunded
 	}
 	if order.Status != "PAID" && order.Status != "ISSUED" && order.Status != "REFUNDING" {
-		return domain.ErrOrderNotRefundable
+		return "", domain.ErrOrderNotRefundable
 	}
 	now := m.now()
 	if until, held := m.refundClaims[orderID]; held && until.After(now) {
-		return domain.ErrRefundInProgress
+		return "", domain.ErrRefundInProgress
 	}
 
 	order.Status = "REFUNDING"
 	order.UpdatedAt = now
 	m.orders[orderID] = order
 	m.refundClaims[orderID] = now.Add(memoryRefundClaimLease)
+	return m.refundGatewayTxn[orderID], nil
+}
+
+// RecordRefundGatewaySuccess khop Postgres (EV-154).
+func (m *MemoryRepository) RecordRefundGatewaySuccess(_ context.Context, orderID, refundTxnID string) error {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	if o, ok := m.orders[orderID]; ok && o.Status == "REFUNDING" {
+		m.refundGatewayTxn[orderID] = refundTxnID
+	}
 	return nil
 }
 
@@ -779,6 +827,16 @@ func (m *MemoryRepository) ProcessRefundFailedTx(_ context.Context, orderID stri
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	delete(m.refundClaims, orderID)
+	if o, ok := m.orders[orderID]; ok && o.Status == "REFUNDING" {
+		// Khop Postgres: 2, 4, 8... phut, toi da 1 gio (EV-154).
+		n := m.refundAttempts[orderID]
+		backoff := time.Hour
+		if n < 5 {
+			backoff = (2 * time.Minute) << n
+		}
+		m.refundAttempts[orderID] = n + 1
+		m.refundRetryAfter[orderID] = m.now().Add(backoff)
+	}
 
 	for id, p := range m.payments {
 		if p.OrderID == orderID || (paymentID != "" && p.ID == paymentID) {

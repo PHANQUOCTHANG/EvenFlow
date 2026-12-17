@@ -18,6 +18,9 @@ type RefundCancelledEventInput struct {
 	Reason    string `json:"reason"`
 	TraceID   string `json:"trace_id"`
 	BatchSize int    `json:"batch_size"`
+	// RespectRetryBackoff (sweeper): bo qua don cong da tu choi ma chua toi refund_retry_after hoac da dat
+	// domain.MaxAutoRefundAttempts, dem vao DeferredCount. Consumer va endpoint Ops de false: thu moi don.
+	RespectRetryBackoff bool `json:"-"`
 }
 
 // RefundCancelledEventOutput chua ket qua tong hop sau khi thuc hien hoan tien theo lo.
@@ -28,10 +31,12 @@ type RefundCancelledEventOutput struct {
 	FailedCount   int    `json:"failed_count"`
 	SkippedCount  int    `json:"skipped_count"`
 	// InProgressCount: don dang duoc tien trinh khac hoan (lease chua het), lan nay khong dong toi.
-	InProgressCount int                          `json:"in_progress_count"`
-	TotalAmount     int64                        `json:"total_amount"`
-	Duration        time.Duration                `json:"duration"`
-	OrderResults    []domain.ProcessRefundResult `json:"order_results,omitempty"`
+	InProgressCount int `json:"in_progress_count"`
+	// DeferredCount: don cong da tu choi, dang cho moc thu lai hoac het luot tu dong (chi khi RespectRetryBackoff).
+	DeferredCount int                          `json:"deferred_count,omitempty"`
+	TotalAmount   int64                        `json:"total_amount"`
+	Duration      time.Duration                `json:"duration"`
+	OrderResults  []domain.ProcessRefundResult `json:"order_results,omitempty"`
 }
 
 // refundGatewayTimeout la han moi lan goi cong hoan tien (AC-2). Phai ngan hon lease quyen hoan tien
@@ -137,9 +142,17 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 			continue
 		}
 
+		// Sweeper: don cong da tu choi thi cho moc thu lai (gian dan), het luot tu dong thi de Ops (EV-154).
+		if in.RespectRetryBackoff &&
+			(order.RefundAttempts >= domain.MaxAutoRefundAttempts || order.RefundRetryAfter.After(uc.clock.Now())) {
+			out.DeferredCount++
+			continue
+		}
+
 		// Gianh quyen hoan tien (REFUNDING + lease, EV-154). Ca don da REFUNDING cung phai gianh: consumer,
 		// sweeper va endpoint Ops co the chay cung luc, chi mot ben duoc goi cong cho mot don.
-		if mErr := uc.repo.MarkOrderRefundingTx(ctx, order.OrderID); mErr != nil {
+		gatewayTxnID, mErr := uc.repo.MarkOrderRefundingTx(ctx, order.OrderID)
+		if mErr != nil {
 			if errors.Is(mErr, domain.ErrRefundInProgress) {
 				out.InProgressCount++
 				continue
@@ -179,6 +192,7 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 			)
 			_ = uc.repo.ProcessRefundFailedTx(ctx, order.OrderID, order.PaymentID, gwErr.Error())
 			out.FailedCount++
+			uc.logIfAutoRetryExhausted(order, in.EventID, orderTraceID)
 			continue
 		}
 
@@ -193,9 +207,23 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 			RefundID:      fmt.Sprintf("ref-%s", order.OrderID),
 		}
 
-		gwCtx, cancel := context.WithTimeout(ctx, refundGatewayTimeout)
-		refundRes, rErr := gw.RefundPayment(gwCtx, refundReq)
-		cancel()
+		var (
+			refundRes domain.PaymentRefundResult
+			rErr      error
+		)
+		if gatewayTxnID != "" {
+			// Cong da hoan o lan truoc nhung transaction ghi REFUNDED loi: chi ghi DB, khong goi cong lan hai.
+			uc.log.Warn("cong da hoan don nay truoc do, chi cap nhat DB",
+				"order_id", order.OrderID,
+				"refund_txn_id", gatewayTxnID,
+				"trace_id", orderTraceID,
+			)
+			refundRes = domain.PaymentRefundResult{RefundTxnID: gatewayTxnID, Status: domain.StatusRefunded}
+		} else {
+			gwCtx, cancel := context.WithTimeout(ctx, refundGatewayTimeout)
+			refundRes, rErr = gw.RefundPayment(gwCtx, refundReq)
+			cancel()
+		}
 		if rErr != nil || refundRes.Status == domain.StatusFailed {
 			errMsg := "cong thanh toan tu choi hoan tien"
 			if rErr != nil {
@@ -213,7 +241,20 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 
 			_ = uc.repo.ProcessRefundFailedTx(ctx, order.OrderID, order.PaymentID, errMsg)
 			out.FailedCount++
+			uc.logIfAutoRetryExhausted(order, in.EventID, orderTraceID)
 			continue
+		}
+
+		// Ghi ma hoan ngay (EV-154): neu transaction ben duoi loi, lan sau chi ghi DB, khong hoan lan hai.
+		if gatewayTxnID == "" {
+			if recErr := uc.repo.RecordRefundGatewaySuccess(ctx, order.OrderID, refundRes.RefundTxnID); recErr != nil {
+				uc.log.Error("ghi ma hoan cua cong that bai; neu cap nhat DB cung loi, lan sau co the goi cong lan hai",
+					"order_id", order.OrderID,
+					"refund_txn_id", refundRes.RefundTxnID,
+					"err", recErr,
+					"trace_id", orderTraceID,
+				)
+			}
 		}
 
 		// Cap nhat DB atomic trong transaction: orders -> REFUNDED, payments -> REFUNDED, outbox -> payment.refunded (Quy tac bat bien 1)
@@ -265,9 +306,24 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 		"failed", out.FailedCount,
 		"skipped", out.SkippedCount,
 		"in_progress", out.InProgressCount,
+		"deferred", out.DeferredCount,
 		"total_amount", out.TotalAmount,
 		"duration", out.Duration,
 	)
 
 	return out, nil
+}
+
+// logIfAutoRetryExhausted bao Ops khi lan loi vua roi la lan tu dong cuoi: sweeper se khong thu lai don nay
+// nua (EV-154). Ops xu ly tay roi goi POST /v1/events/{eventID}/refund.
+func (uc *RefundCancelledEventUseCase) logIfAutoRetryExhausted(order domain.RefundOrderInfo, eventID, traceID string) {
+	if order.RefundAttempts+1 != domain.MaxAutoRefundAttempts {
+		return
+	}
+	uc.log.Error("hoan tien don that bai qua so lan tu dong, sweeper ngung thu lai, can Ops xu ly",
+		"order_id", order.OrderID,
+		"event_id", eventID,
+		"attempts", domain.MaxAutoRefundAttempts,
+		"trace_id", traceID,
+	)
 }

@@ -498,7 +498,7 @@ func TestMemoryRepository_RefundOperations(t *testing.T) {
 	}
 
 	// 3. Test MarkOrderRefundingTx
-	err = repo.MarkOrderRefundingTx(ctx, "ord-paid-1")
+	_, err = repo.MarkOrderRefundingTx(ctx, "ord-paid-1")
 	if err != nil {
 		t.Fatalf("MarkOrderRefundingTx failed: %v", err)
 	}
@@ -508,7 +508,7 @@ func TestMemoryRepository_RefundOperations(t *testing.T) {
 	}
 
 	// Ineligible order fails MarkOrderRefundingTx
-	err = repo.MarkOrderRefundingTx(ctx, "ord-cancelled-3")
+	_, err = repo.MarkOrderRefundingTx(ctx, "ord-cancelled-3")
 	if err == nil {
 		t.Errorf("expected error marking CANCELLED order as REFUNDING")
 	}
@@ -649,21 +649,21 @@ func TestMemoryRepository_MarkOrderRefunding_Lease(t *testing.T) {
 	repo := postgres.NewMemoryRepository()
 	repo.SeedOrder(domain.OrderView{ID: "ord-1", EventID: "ev-1", Status: "PAID"})
 
-	if err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
+	if _, err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
 		t.Fatalf("lan 1: %v", err)
 	}
-	if err := repo.MarkOrderRefundingTx(ctx, "ord-1"); !errors.Is(err, domain.ErrRefundInProgress) {
+	if _, err := repo.MarkOrderRefundingTx(ctx, "ord-1"); !errors.Is(err, domain.ErrRefundInProgress) {
 		t.Fatalf("lan 2 khi lease con: err = %v, muon ErrRefundInProgress", err)
 	}
 	if err := repo.ProcessRefundFailedTx(ctx, "ord-1", "", "cong loi"); err != nil {
 		t.Fatal(err)
 	}
-	if err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
+	if _, err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
 		t.Fatalf("sau khi tha lease phai gianh lai duoc: %v", err)
 	}
 	// Lease het han thi ben khac gianh duoc.
 	repo.ClaimRefundForTest("ord-1", time.Now().Add(-time.Second))
-	if err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
+	if _, err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
 		t.Fatalf("lease het han: %v", err)
 	}
 }
