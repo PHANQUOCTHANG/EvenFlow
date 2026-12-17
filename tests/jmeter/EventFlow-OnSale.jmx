@@ -1001,7 +1001,7 @@ vars.put('poll_done', done ? 'true' : 'false')
             <hashTree />
           </hashTree>
         </hashTree>
-        <IfController guiclass="IfControlPanel" testclass="IfController" testname="if ADMITTED" enabled="true">
+        <IfController guiclass="IfControllerPanel" testclass="IfController" testname="if ADMITTED" enabled="true">
           <stringProp name="IfController.condition">${__groovy(vars.get('state') == 'ADMITTED',)}</stringProp>
           <boolProp name="IfController.evaluateAll">false</boolProp>
           <boolProp name="IfController.useExpression">true</boolProp>
@@ -1085,7 +1085,7 @@ if (code == '200' &amp;&amp; (vars.get('hold_id') ?: '').trim()) {
             </DurationAssertion>
             <hashTree />
           </hashTree>
-          <IfController guiclass="IfControlPanel" testclass="IfController" testname="if held" enabled="true">
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="if held" enabled="true">
             <stringProp name="IfController.condition">${__groovy((vars.get('hold_id') ?: '').trim() != '',)}</stringProp>
             <boolProp name="IfController.evaluateAll">false</boolProp>
             <boolProp name="IfController.useExpression">true</boolProp>
@@ -1297,7 +1297,7 @@ vars.put('issue_tries', String.valueOf(Integer.parseInt(vars.get('issue_tries') 
               </DurationAssertion>
               <hashTree />
             </hashTree>
-            <IfController guiclass="IfControlPanel" testclass="IfController" testname="if payment created" enabled="true">
+            <IfController guiclass="IfControllerPanel" testclass="IfController" testname="if payment created" enabled="true">
               <stringProp name="IfController.condition">${__groovy((vars.get('payment_id') ?: '').trim() != '',)}</stringProp>
               <boolProp name="IfController.evaluateAll">false</boolProp>
               <boolProp name="IfController.useExpression">true</boolProp>
@@ -1440,7 +1440,7 @@ AssertionResult.setFailureMessage('webhook: expected 200, got ' + code)
                   <hashTree />
                 </hashTree>
               </hashTree>
-              <IfController guiclass="IfControlPanel" testclass="IfController" testname="if webhook accepted" enabled="true">
+              <IfController guiclass="IfControllerPanel" testclass="IfController" testname="if webhook accepted" enabled="true">
                 <stringProp name="IfController.condition">${__groovy(vars.get('wh_ok') == 'true',)}</stringProp>
                 <boolProp name="IfController.evaluateAll">false</boolProp>
                 <boolProp name="IfController.useExpression">true</boolProp>
@@ -1698,7 +1698,7 @@ if (code == '429') {
             </JSR223Assertion>
             <hashTree />
           </hashTree>
-          <IfController guiclass="IfControlPanel" testclass="IfController" testname="if queued" enabled="true">
+          <IfController guiclass="IfControllerPanel" testclass="IfController" testname="if queued" enabled="true">
             <stringProp name="IfController.condition">${__groovy((vars.get('job_id') ?: '').trim() != '',)}</stringProp>
             <boolProp name="IfController.evaluateAll">false</boolProp>
             <boolProp name="IfController.useExpression">true</boolProp>
