@@ -4,7 +4,7 @@ EventFlow API
 
 □ 01 Auth (identity)
 └ API-001 Dang nhap thanh cong tai khoan buyer
-  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.36kB, 70ms]
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.36kB, 160ms]
   √  API-001 Khong loi may chu 5xx
   √  API-001 Thoi gian phan hoi < 5 s
   √  API-001 HTTP status thuoc 200
@@ -12,7 +12,7 @@ EventFlow API
   √  API-001 role = buyer, token_type = Bearer
 
 └ API-002 Dang nhap thanh cong tai khoan organizer
-  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.38kB, 34ms]
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.38kB, 117ms]
   √  API-002 Khong loi may chu 5xx
   √  API-002 Thoi gian phan hoi < 5 s
   √  API-002 HTTP status thuoc 200
@@ -20,7 +20,7 @@ EventFlow API
   √  API-002 role = organizer, token_type = Bearer
 
 └ API-003 Dang nhap thanh cong tai khoan moderator
-  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.38kB, 107ms]
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.38kB, 39ms]
   √  API-003 Khong loi may chu 5xx
   √  API-003 Thoi gian phan hoi < 5 s
   √  API-003 HTTP status thuoc 200
@@ -28,7 +28,7 @@ EventFlow API
   √  API-003 role = moderator, token_type = Bearer
 
 └ API-004 Dang nhap thanh cong tai khoan ops
-  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.35kB, 39ms]
+  POST http://localhost:8080/api/v1/auth/login [200 OK, 1.35kB, 38ms]
   √  API-004 Khong loi may chu 5xx
   √  API-004 Thoi gian phan hoi < 5 s
   √  API-004 HTTP status thuoc 200
@@ -36,7 +36,7 @@ EventFlow API
   √  API-004 role = ops, token_type = Bearer
 
 └ API-005 Dang nhap sai mat khau
-  POST http://localhost:8080/api/v1/auth/login [401 Unauthorized, 350B, 89ms]
+  POST http://localhost:8080/api/v1/auth/login [401 Unauthorized, 350B, 37ms]
   √  API-005 Khong loi may chu 5xx
   √  API-005 Thoi gian phan hoi < 5 s
   √  API-005 HTTP status thuoc 401
@@ -50,7 +50,7 @@ EventFlow API
   √  API-006 Body la problem+json (RFC 7807): type/title/status
 
 └ API-007 Dang nhap thieu mat khau (rong)
-  POST http://localhost:8080/api/v1/auth/login [400 Bad Request, 324B, 5ms]
+  POST http://localhost:8080/api/v1/auth/login [400 Bad Request, 324B, 6ms]
   √  API-007 Khong loi may chu 5xx
   √  API-007 Thoi gian phan hoi < 5 s
   √  API-007 HTTP status thuoc 400
@@ -64,7 +64,7 @@ EventFlow API
   √  API-008 Body la problem+json (RFC 7807): type/title/status
 
 └ API-009 Fingerprint 7 ky tu (duoi bien min 8)
-  POST http://localhost:8080/api/v1/auth/login [400 Bad Request, 345B, 35ms]
+  POST http://localhost:8080/api/v1/auth/login [400 Bad Request, 345B, 56ms]
   √  API-009 Khong loi may chu 5xx
   √  API-009 Thoi gian phan hoi < 5 s
   √  API-009 HTTP status thuoc 400
@@ -78,14 +78,14 @@ EventFlow API
   √  API-010 Body co cac truong: access_token
 
 └ API-011 Fingerprint 257 ky tu (tren bien max 256)
-  POST http://localhost:8080/api/v1/auth/login [400 Bad Request, 345B, 28ms]
+  POST http://localhost:8080/api/v1/auth/login [400 Bad Request, 345B, 29ms]
   √  API-011 Khong loi may chu 5xx
   √  API-011 Thoi gian phan hoi < 5 s
   √  API-011 HTTP status thuoc 400
   √  API-011 Body la problem+json (RFC 7807): type/title/status
 
 └ API-012 Xem thong tin ban than (me) voi token hop le
-  GET http://localhost:8080/api/v1/auth/me [200 OK, 264B, 4ms]
+  GET http://localhost:8080/api/v1/auth/me [200 OK, 264B, 6ms]
   √  API-012 Khong loi may chu 5xx
   √  API-012 Thoi gian phan hoi < 5 s
   √  API-012 HTTP status thuoc 200
@@ -93,21 +93,21 @@ EventFlow API
   √  API-012 role = buyer
 
 └ API-013 Xem me khi khong gui token
-  GET http://localhost:8080/api/v1/auth/me [401 Unauthorized, 347B, 5ms]
+  GET http://localhost:8080/api/v1/auth/me [401 Unauthorized, 347B, 4ms]
   √  API-013 Khong loi may chu 5xx
   √  API-013 Thoi gian phan hoi < 5 s
   √  API-013 HTTP status thuoc 401
   √  API-013 Body la problem+json (RFC 7807): type/title/status
 
 └ API-014 Xem me voi token gia mao
-  GET http://localhost:8080/api/v1/auth/me [401 Unauthorized, 340B, 5ms]
+  GET http://localhost:8080/api/v1/auth/me [401 Unauthorized, 340B, 4ms]
   √  API-014 Khong loi may chu 5xx
   √  API-014 Thoi gian phan hoi < 5 s
   √  API-014 HTTP status thuoc 401
   √  API-014 Body la problem+json (RFC 7807): type/title/status
 
 └ API-015 Lam moi access token bang refresh token
-  POST http://localhost:8080/api/v1/auth/refresh [200 OK, 1.36kB, 12ms]
+  POST http://localhost:8080/api/v1/auth/refresh [200 OK, 1.36kB, 15ms]
   √  API-015 Khong loi may chu 5xx
   √  API-015 Thoi gian phan hoi < 5 s
   √  API-015 HTTP status thuoc 200
@@ -115,7 +115,7 @@ EventFlow API
   √  API-015 Refresh token da duoc xoay vong
 
 └ API-016 Dung lai refresh token cu da xoay vong
-  POST http://localhost:8080/api/v1/auth/refresh [401 Unauthorized, 356B, 11ms]
+  POST http://localhost:8080/api/v1/auth/refresh [401 Unauthorized, 356B, 16ms]
   √  API-016 Khong loi may chu 5xx
   √  API-016 Thoi gian phan hoi < 5 s
   √  API-016 HTTP status thuoc 401
@@ -129,27 +129,27 @@ EventFlow API
   √  API-017 Body la problem+json (RFC 7807): type/title/status
 
 └ API-018 Xin OTP dang ky voi dinh danh sai dinh dang
-  POST http://localhost:8080/api/v1/auth/register/request-otp [400 Bad Request, 317B, 4ms]
+  POST http://localhost:8080/api/v1/auth/register/request-otp [400 Bad Request, 317B, 5ms]
   √  API-018 Khong loi may chu 5xx
   √  API-018 Thoi gian phan hoi < 5 s
   √  API-018 HTTP status thuoc 400
   √  API-018 Body la problem+json (RFC 7807): type/title/status
 
 └ API-019 Xin OTP dang ky voi email da ton tai
-  POST http://localhost:8080/api/v1/auth/register/request-otp [409 Conflict, 341B, 4ms]
+  POST http://localhost:8080/api/v1/auth/register/request-otp [409 Conflict, 341B, 6ms]
   √  API-019 Khong loi may chu 5xx
   √  API-019 Thoi gian phan hoi < 5 s
   √  API-019 HTTP status thuoc 409
   √  API-019 Body la problem+json (RFC 7807): type/title/status
 
 └ API-020 Xin OTP dang ky voi email moi
-  POST http://localhost:8080/api/v1/auth/register/request-otp [200 OK, 170B, 8ms]
+  POST http://localhost:8080/api/v1/auth/register/request-otp [200 OK, 170B, 7ms]
   √  API-020 Khong loi may chu 5xx
   √  API-020 Thoi gian phan hoi < 5 s
   √  API-020 HTTP status thuoc 200
 
 └ API-021 Xac minh OTP sai ma
-  POST http://localhost:8080/api/v1/auth/register/verify [400 Bad Request, 309B, 6ms]
+  POST http://localhost:8080/api/v1/auth/register/verify [400 Bad Request, 309B, 5ms]
   √  API-021 Khong loi may chu 5xx
   √  API-021 Thoi gian phan hoi < 5 s
   √  API-021 HTTP status thuoc 400
@@ -163,8 +163,8 @@ EventFlow API
   √  API-022 Body la problem+json (RFC 7807): type/title/status
 
 └ API-023 Xac minh OTP dung (lay tu Mailpit) voi mat khau 8 ky tu
-  GET http://localhost:8025/api/v1/search?limit=1&query=to%3A%22postman.1797446294889%40example.com%22 [200 OK, 940B, 16ms]
-  POST http://localhost:8080/api/v1/auth/register/verify [201 Created, 359B, 36ms]
+  GET http://localhost:8025/api/v1/search?limit=1&query=to%3A%22postman.1797473714209%40example.com%22 [200 OK, 944B, 14ms]
+  POST http://localhost:8080/api/v1/auth/register/verify [201 Created, 360B, 42ms]
   √  API-023 Khong loi may chu 5xx
   √  API-023 Thoi gian phan hoi < 5 s
   √  API-023 HTTP status thuoc 201
@@ -194,7 +194,7 @@ EventFlow API
   √  API-026 events la mang
 
 └ API-027 Xem chi tiet su kien seed theo id
-  GET http://localhost:8080/api/v1/events/11111111-1111-4111-8111-111111111111 [200 OK, 1.18kB, 6ms]
+  GET http://localhost:8080/api/v1/events/11111111-1111-4111-8111-111111111111 [200 OK, 1.18kB, 8ms]
   √  API-027 Khong loi may chu 5xx
   √  API-027 Thoi gian phan hoi < 5 s
   √  API-027 HTTP status thuoc 200
@@ -202,7 +202,7 @@ EventFlow API
   √  API-027 Dung su kien, dang ON_SALE
 
 └ API-028 Xem su kien voi id khong phai UUID
-  GET http://localhost:8080/api/v1/events/khong-phai-uuid [400 Bad Request, 308B, 4ms]
+  GET http://localhost:8080/api/v1/events/khong-phai-uuid [400 Bad Request, 308B, 3ms]
   √  API-028 Khong loi may chu 5xx
   √  API-028 Thoi gian phan hoi < 5 s
   √  API-028 HTTP status thuoc 400
@@ -216,7 +216,7 @@ EventFlow API
   √  API-029 Body la problem+json (RFC 7807): type/title/status
 
 └ API-030 Xem su kien theo slug
-  GET http://localhost:8080/api/v1/events/slug/demo-11111111 [200 OK, 1.18kB, 6ms]
+  GET http://localhost:8080/api/v1/events/slug/demo-11111111 [200 OK, 1.18kB, 7ms]
   √  API-030 Khong loi may chu 5xx
   √  API-030 Thoi gian phan hoi < 5 s
   √  API-030 HTTP status thuoc 200
@@ -230,7 +230,7 @@ EventFlow API
   √  API-031 Body la problem+json (RFC 7807): type/title/status
 
 └ API-032 Xem tinh trang con ve (availability)
-  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/availability [200 OK, 548B, 7ms]
+  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/availability [200 OK, 548B, 10ms]
   √  API-032 Khong loi may chu 5xx
   √  API-032 Thoi gian phan hoi < 5 s
   √  API-032 HTTP status thuoc 200
@@ -246,7 +246,7 @@ EventFlow API
 
 □ 03 Organizer & Moderation (event)
 └ API-034 Organizer tao su kien moi
-  POST http://localhost:8080/api/v1/events [201 Created, 691B, 10ms]
+  POST http://localhost:8080/api/v1/events [201 Created, 693B, 11ms]
   √  API-034 Khong loi may chu 5xx
   √  API-034 Thoi gian phan hoi < 5 s
   √  API-034 HTTP status thuoc 201
@@ -261,14 +261,14 @@ EventFlow API
   √  API-035 Body la problem+json (RFC 7807): type/title/status
 
 └ API-036 Tao su kien khi khong co token
-  POST http://localhost:8080/api/v1/events [401 Unauthorized, 342B, 2ms]
+  POST http://localhost:8080/api/v1/events [401 Unauthorized, 342B, 3ms]
   √  API-036 Khong loi may chu 5xx
   √  API-036 Thoi gian phan hoi < 5 s
   √  API-036 HTTP status thuoc 401
   √  API-036 Body la problem+json (RFC 7807): type/title/status
 
 └ API-037 Tao su kien tieu de rong
-  POST http://localhost:8080/api/v1/events [422 Unprocessable Entity, 336B, 3ms]
+  POST http://localhost:8080/api/v1/events [422 Unprocessable Entity, 336B, 4ms]
   √  API-037 Khong loi may chu 5xx
   √  API-037 Thoi gian phan hoi < 5 s
   √  API-037 HTTP status thuoc 422
@@ -289,48 +289,48 @@ EventFlow API
   √  API-039 Body la problem+json (RFC 7807): type/title/status
 
 └ API-040 Them hang ve gia 0, quota 1 (bien duoi)
-  POST http://localhost:8080/api/v1/events/fdf3d610-312b-4890-b5ae-8ea267696e9e/tiers [201 Created, 452B, 40ms]
+  POST http://localhost:8080/api/v1/events/e826e77b-2e22-45ac-a4db-723c37f301f4/tiers [201 Created, 452B, 42ms]
   √  API-040 Khong loi may chu 5xx
   √  API-040 Thoi gian phan hoi < 5 s
   √  API-040 HTTP status thuoc 201
   √  API-040 Body co cac truong: name
 
 └ API-041 Them hang ve quota 0
-  POST http://localhost:8080/api/v1/events/fdf3d610-312b-4890-b5ae-8ea267696e9e/tiers [422 Unprocessable Entity, 337B, 6ms]
+  POST http://localhost:8080/api/v1/events/e826e77b-2e22-45ac-a4db-723c37f301f4/tiers [422 Unprocessable Entity, 337B, 6ms]
   √  API-041 Khong loi may chu 5xx
   √  API-041 Thoi gian phan hoi < 5 s
   √  API-041 HTTP status thuoc 422
   √  API-041 Body la problem+json (RFC 7807): type/title/status
 
 └ API-042 Them hang ve gia am
-  POST http://localhost:8080/api/v1/events/fdf3d610-312b-4890-b5ae-8ea267696e9e/tiers [422 Unprocessable Entity, 349B, 8ms]
+  POST http://localhost:8080/api/v1/events/e826e77b-2e22-45ac-a4db-723c37f301f4/tiers [422 Unprocessable Entity, 349B, 7ms]
   √  API-042 Khong loi may chu 5xx
   √  API-042 Thoi gian phan hoi < 5 s
   √  API-042 HTTP status thuoc 422
   √  API-042 Body la problem+json (RFC 7807): type/title/status
 
 └ API-043 Them hang ve hop le de kiem tra trung ten
-  POST http://localhost:8080/api/v1/events/fdf3d610-312b-4890-b5ae-8ea267696e9e/tiers [201 Created, 454B, 45ms]
+  POST http://localhost:8080/api/v1/events/e826e77b-2e22-45ac-a4db-723c37f301f4/tiers [201 Created, 454B, 41ms]
   √  API-043 Khong loi may chu 5xx
   √  API-043 Thoi gian phan hoi < 5 s
   √  API-043 HTTP status thuoc 201
 
 └ API-044 Them hang ve trung ten
-  POST http://localhost:8080/api/v1/events/fdf3d610-312b-4890-b5ae-8ea267696e9e/tiers [422 Unprocessable Entity, 355B, 8ms]
+  POST http://localhost:8080/api/v1/events/e826e77b-2e22-45ac-a4db-723c37f301f4/tiers [422 Unprocessable Entity, 355B, 6ms]
   √  API-044 Khong loi may chu 5xx
   √  API-044 Thoi gian phan hoi < 5 s
   √  API-044 HTTP status thuoc 422
   √  API-044 Body la problem+json (RFC 7807): type/title/status
 
 └ API-045 Them hang ve cho su kien khong ton tai
-  POST http://localhost:8080/api/v1/events/9f1c2a4e-0000-4000-8000-00000000dead/tiers [404 Not Found, 301B, 6ms]
+  POST http://localhost:8080/api/v1/events/9f1c2a4e-0000-4000-8000-00000000dead/tiers [404 Not Found, 301B, 5ms]
   √  API-045 Khong loi may chu 5xx
   √  API-045 Thoi gian phan hoi < 5 s
   √  API-045 HTTP status thuoc 404/403
   √  API-045 Body la problem+json (RFC 7807): type/title/status
 
 └ API-046 Organizer xem bao cao doanh thu su kien cua minh
-  GET http://localhost:8080/v1/organizer/events/11111111-1111-4111-8111-111111111111/sales [200 OK, 835B, 13ms]
+  GET http://localhost:8080/v1/organizer/events/11111111-1111-4111-8111-111111111111/sales [200 OK, 835B, 22ms]
   √  API-046 Khong loi may chu 5xx
   √  API-046 Thoi gian phan hoi < 5 s
   √  API-046 HTTP status thuoc 200
@@ -345,7 +345,7 @@ EventFlow API
   √  API-047 Body la problem+json (RFC 7807): type/title/status
 
 └ API-048 Organizer xem doanh thu su kien khong thuoc minh / khong ton tai
-  GET http://localhost:8080/v1/organizer/events/9f1c2a4e-0000-4000-8000-00000000dead/sales [404 Not Found, 373B, 8ms]
+  GET http://localhost:8080/v1/organizer/events/9f1c2a4e-0000-4000-8000-00000000dead/sales [404 Not Found, 373B, 10ms]
   √  API-048 Khong loi may chu 5xx
   √  API-048 Thoi gian phan hoi < 5 s
   √  API-048 HTTP status thuoc 404
@@ -358,7 +358,7 @@ EventFlow API
   √  API-049 HTTP status thuoc 200
 
 └ API-050 Buyer xem hang doi kiem duyet
-  GET http://localhost:8080/api/v1/moderation/queue [403 Forbidden, 331B, 2ms]
+  GET http://localhost:8080/api/v1/moderation/queue [403 Forbidden, 331B, 3ms]
   √  API-050 Khong loi may chu 5xx
   √  API-050 Thoi gian phan hoi < 5 s
   √  API-050 HTTP status thuoc 403
@@ -366,7 +366,7 @@ EventFlow API
 
 □ 04 Waiting room (waitingroom)
 └ API-051 Join hang cho khi khong co token
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/join [401 Unauthorized, 342B, 3ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/join [401 Unauthorized, 342B, 4ms]
   √  API-051 Khong loi may chu 5xx
   √  API-051 Thoi gian phan hoi < 5 s
   √  API-051 HTTP status thuoc 401
@@ -380,7 +380,7 @@ EventFlow API
   √  API-052 Body la problem+json (RFC 7807): type/title/status
 
 └ API-053 Buyer join hang cho
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/join [200 OK, 660B, 9ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/join [200 OK, 660B, 11ms]
   √  API-053 Khong loi may chu 5xx
   √  API-053 Thoi gian phan hoi < 5 s
   √  API-053 HTTP status thuoc 200
@@ -388,7 +388,7 @@ EventFlow API
   √  API-053 state hop le va co queue_token
 
 └ API-054 Join lai lan 2 (idempotent theo nguoi)
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/join [200 OK, 661B, 8ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/join [200 OK, 661B, 6ms]
   √  API-054 Khong loi may chu 5xx
   √  API-054 Thoi gian phan hoi < 5 s
   √  API-054 HTTP status thuoc 200
@@ -402,14 +402,14 @@ EventFlow API
   √  API-055 Body la problem+json (RFC 7807): type/title/status
 
 └ API-056 Poll trang thai voi queue token gia
-  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [401 Unauthorized, 367B, 4ms]
+  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [401 Unauthorized, 367B, 5ms]
   √  API-056 Khong loi may chu 5xx
   √  API-056 Thoi gian phan hoi < 5 s
   √  API-056 HTTP status thuoc 401
   √  API-056 Body la problem+json (RFC 7807): type/title/status
 
 └ API-057 Poll trang thai cho toi khi ADMITTED
-  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [200 OK, 425B, 6ms]
+  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [200 OK, 425B, 5ms]
   √  API-057 Khong loi may chu 5xx
   √  API-057 Thoi gian phan hoi < 5 s
   √  API-057 HTTP status thuoc 200
@@ -418,7 +418,7 @@ EventFlow API
   √  API-057 Da duoc ADMITTED
 
 └ API-058 Poll lai voi If-None-Match (ETag khong doi)
-  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [304 Not Modified, 238B, 4ms]
+  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [304 Not Modified, 238B, 6ms]
   √  API-058 Khong loi may chu 5xx
   √  API-058 Thoi gian phan hoi < 5 s
   √  API-058 HTTP status thuoc 304
@@ -432,7 +432,7 @@ EventFlow API
   √  API-059 Body la problem+json (RFC 7807): type/title/status
 
 └ API-060 Gui heartbeat giu cho
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/heartbeat [200 OK, 301B, 4ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/heartbeat [200 OK, 301B, 5ms]
   √  API-060 Khong loi may chu 5xx
   √  API-060 Thoi gian phan hoi < 5 s
   √  API-060 HTTP status thuoc 200
@@ -440,7 +440,7 @@ EventFlow API
 
 □ 05 Tickets - Hold - Orders (ticketing)
 └ API-061 Xem han muc mua cua buyer
-  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/purchase-limit [200 OK, 377B, 7ms]
+  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/purchase-limit [200 OK, 377B, 12ms]
   √  API-061 Khong loi may chu 5xx
   √  API-061 Thoi gian phan hoi < 5 s
   √  API-061 HTTP status thuoc 200
@@ -454,7 +454,7 @@ EventFlow API
   √  API-062 Body la problem+json (RFC 7807): type/title/status
 
 └ API-063 Giu ghe thieu Idempotency-Key
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [400 Bad Request, 418B, 3ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [400 Bad Request, 418B, 5ms]
   √  API-063 Khong loi may chu 5xx
   √  API-063 Thoi gian phan hoi < 5 s
   √  API-063 HTTP status thuoc 400
@@ -468,7 +468,7 @@ EventFlow API
   √  API-064 Body la problem+json (RFC 7807): type/title/status
 
 └ API-065 Giu ghe khi khong co X-Queue-Token
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [403 Forbidden, 390B, 11ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [403 Forbidden, 390B, 15ms]
   √  API-065 Khong loi may chu 5xx
   √  API-065 Thoi gian phan hoi < 5 s
   √  API-065 HTTP status thuoc 403
@@ -482,42 +482,42 @@ EventFlow API
   √  API-066 Body la problem+json (RFC 7807): type/title/status
 
 └ API-067 Giu ghe so luong 0
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [422 Unprocessable Entity, 392B, 10ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [422 Unprocessable Entity, 392B, 11ms]
   √  API-067 Khong loi may chu 5xx
   √  API-067 Thoi gian phan hoi < 5 s
   √  API-067 HTTP status thuoc 422
   √  API-067 Body la problem+json (RFC 7807): type/title/status
 
 └ API-068 Giu ghe so luong am
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [422 Unprocessable Entity, 392B, 10ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [422 Unprocessable Entity, 392B, 9ms]
   √  API-068 Khong loi may chu 5xx
   √  API-068 Thoi gian phan hoi < 5 s
   √  API-068 HTTP status thuoc 422
   √  API-068 Body la problem+json (RFC 7807): type/title/status
 
 └ API-069 Giu ghe so luong 5 (vuot max_per_order 4)
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [422 Unprocessable Entity, 392B, 11ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [422 Unprocessable Entity, 392B, 12ms]
   √  API-069 Khong loi may chu 5xx
   √  API-069 Thoi gian phan hoi < 5 s
   √  API-069 HTTP status thuoc 422
   √  API-069 Body la problem+json (RFC 7807): type/title/status
 
 └ API-070 Giu ghe hang ve khong ton tai / khong dang ban
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [409 Conflict, 344B, 9ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [409 Conflict, 344B, 12ms]
   √  API-070 Khong loi may chu 5xx
   √  API-070 Thoi gian phan hoi < 5 s
   √  API-070 HTTP status thuoc 409
   √  API-070 Body la problem+json (RFC 7807): type/title/status
 
 └ API-071 Giu ghe body JSON sai
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [400 Bad Request, 339B, 9ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [400 Bad Request, 339B, 8ms]
   √  API-071 Khong loi may chu 5xx
   √  API-071 Thoi gian phan hoi < 5 s
   √  API-071 HTTP status thuoc 400
   √  API-071 Body la problem+json (RFC 7807): type/title/status
 
 └ API-072 Giu ghe 1 ve (bien duoi hop le)
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [200 OK, 397B, 22ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [200 OK, 398B, 31ms]
   √  API-072 Khong loi may chu 5xx
   √  API-072 Thoi gian phan hoi < 5 s
   √  API-072 HTTP status thuoc 200
@@ -525,7 +525,7 @@ EventFlow API
   √  API-072 expires_at trong tuong lai
 
 └ API-073 Gui lai cung Idempotency-Key, cung body
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [200 OK, 424B, 10ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [200 OK, 425B, 11ms]
   √  API-073 Khong loi may chu 5xx
   √  API-073 Thoi gian phan hoi < 5 s
   √  API-073 HTTP status thuoc 200
@@ -533,14 +533,14 @@ EventFlow API
   √  API-073 Header Idempotent-Replayed = true
 
 └ API-074 Dung lai Idempotency-Key voi body khac
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [422 Unprocessable Entity, 423B, 8ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/holds [422 Unprocessable Entity, 423B, 9ms]
   √  API-074 Khong loi may chu 5xx
   √  API-074 Thoi gian phan hoi < 5 s
   √  API-074 HTTP status thuoc 422
   √  API-074 Body la problem+json (RFC 7807): type/title/status
 
 └ API-075 Xem don hang vua giu
-  GET http://localhost:8080/v1/orders/e3679c3d-20e4-4d05-afee-2e828caa96c4 [200 OK, 888B, 9ms]
+  GET http://localhost:8080/v1/orders/e81cb3ec-433a-472e-b640-d3c2e0caa9a1 [200 OK, 888B, 13ms]
   √  API-075 Khong loi may chu 5xx
   √  API-075 Thoi gian phan hoi < 5 s
   √  API-075 HTTP status thuoc 200
@@ -548,35 +548,35 @@ EventFlow API
   √  API-075 quantity = 1, hold_id khop
 
 └ API-076 Xem don hang khong ton tai
-  GET http://localhost:8080/v1/orders/9f1c2a4e-0000-4000-8000-00000000dead [404 Not Found, 341B, 6ms]
+  GET http://localhost:8080/v1/orders/9f1c2a4e-0000-4000-8000-00000000dead [404 Not Found, 341B, 7ms]
   √  API-076 Khong loi may chu 5xx
   √  API-076 Thoi gian phan hoi < 5 s
   √  API-076 HTTP status thuoc 404
   √  API-076 Body la problem+json (RFC 7807): type/title/status
 
 └ API-077 Xem don hang cua nguoi khac
-  GET http://localhost:8080/v1/orders/e3679c3d-20e4-4d05-afee-2e828caa96c4 [404 Not Found, 341B, 5ms]
+  GET http://localhost:8080/v1/orders/e81cb3ec-433a-472e-b640-d3c2e0caa9a1 [404 Not Found, 341B, 8ms]
   √  API-077 Khong loi may chu 5xx
   √  API-077 Thoi gian phan hoi < 5 s
   √  API-077 HTTP status thuoc 404
   √  API-077 Body la problem+json (RFC 7807): type/title/status
 
 └ API-078 Xem don hang khi khong co token
-  GET http://localhost:8080/v1/orders/e3679c3d-20e4-4d05-afee-2e828caa96c4 [401 Unauthorized, 342B, 3ms]
+  GET http://localhost:8080/v1/orders/e81cb3ec-433a-472e-b640-d3c2e0caa9a1 [401 Unauthorized, 342B, 3ms]
   √  API-078 Khong loi may chu 5xx
   √  API-078 Thoi gian phan hoi < 5 s
   √  API-078 HTTP status thuoc 401
   √  API-078 Body la problem+json (RFC 7807): type/title/status
 
 └ API-079 Phat hanh ve khi don chua thanh toan
-  POST http://localhost:8080/v1/orders/e3679c3d-20e4-4d05-afee-2e828caa96c4/issue-tickets [422 Unprocessable Entity, 399B, 15ms]
+  POST http://localhost:8080/v1/orders/e81cb3ec-433a-472e-b640-d3c2e0caa9a1/issue-tickets [422 Unprocessable Entity, 399B, 13ms]
   √  API-079 Khong loi may chu 5xx
   √  API-079 Thoi gian phan hoi < 5 s
   √  API-079 HTTP status thuoc 422
   √  API-079 Body la problem+json (RFC 7807): type/title/status
 
 └ API-080 Huy hold khong ton tai
-  DELETE http://localhost:8080/v1/holds/9f1c2a4e-0000-4000-8000-00000000dead [404 Not Found, 344B, 12ms]
+  DELETE http://localhost:8080/v1/holds/9f1c2a4e-0000-4000-8000-00000000dead [404 Not Found, 344B, 11ms]
   √  API-080 Khong loi may chu 5xx
   √  API-080 Thoi gian phan hoi < 5 s
   √  API-080 HTTP status thuoc 404
@@ -592,7 +592,7 @@ EventFlow API
   √  API-081 Co phuong thuc sandbox
 
 └ API-082 Tao thanh toan thieu Idempotency-Key
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [400 Bad Request, 386B, 3ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [400 Bad Request, 386B, 4ms]
   √  API-082 Khong loi may chu 5xx
   √  API-082 Thoi gian phan hoi < 5 s
   √  API-082 HTTP status thuoc 400
@@ -606,28 +606,28 @@ EventFlow API
   √  API-083 Body la problem+json (RFC 7807): type/title/status
 
 └ API-084 Tao thanh toan so tien khong khop don
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [422 Unprocessable Entity, 410B, 9ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [422 Unprocessable Entity, 410B, 12ms]
   √  API-084 Khong loi may chu 5xx
   √  API-084 Thoi gian phan hoi < 5 s
   √  API-084 HTTP status thuoc 422
   √  API-084 Body la problem+json (RFC 7807): type/title/status
 
 └ API-085 Tao thanh toan phuong thuc khong ho tro
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [400 Bad Request, 345B, 10ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [400 Bad Request, 345B, 8ms]
   √  API-085 Khong loi may chu 5xx
   √  API-085 Thoi gian phan hoi < 5 s
   √  API-085 HTTP status thuoc 400
   √  API-085 Body la problem+json (RFC 7807): type/title/status
 
 └ API-086 Tao thanh toan cho don khong ton tai
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [404 Not Found, 316B, 9ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [404 Not Found, 316B, 10ms]
   √  API-086 Khong loi may chu 5xx
   √  API-086 Thoi gian phan hoi < 5 s
   √  API-086 HTTP status thuoc 404
   √  API-086 Body la problem+json (RFC 7807): type/title/status
 
 └ API-087 Tao thanh toan sandbox hop le
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [200 OK, 695B, 14ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [200 OK, 695B, 19ms]
   √  API-087 Khong loi may chu 5xx
   √  API-087 Thoi gian phan hoi < 5 s
   √  API-087 HTTP status thuoc 200
@@ -641,63 +641,63 @@ EventFlow API
   √  API-088 Cung payment_id
 
 └ API-089 Dung lai key thanh toan voi body khac
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [422 Unprocessable Entity, 391B, 6ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [422 Unprocessable Entity, 391B, 8ms]
   √  API-089 Khong loi may chu 5xx
   √  API-089 Thoi gian phan hoi < 5 s
   √  API-089 HTTP status thuoc 422
   √  API-089 Body la problem+json (RFC 7807): type/title/status
 
 └ API-090 Xem giao dich thanh toan
-  GET http://localhost:8080/v1/payments/a13d936c-6ac8-4952-9993-f3a66240bfa3 [200 OK, 509B, 4ms]
+  GET http://localhost:8080/v1/payments/1cfd09bf-d6e5-4222-a144-9ce862f49d15 [200 OK, 509B, 7ms]
   √  API-090 Khong loi may chu 5xx
   √  API-090 Thoi gian phan hoi < 5 s
   √  API-090 HTTP status thuoc 200
   √  API-090 Body co cac truong: payment_id, order_id, provider, amount_cents, currency, status
 
 └ API-091 Xem giao dich khong ton tai
-  GET http://localhost:8080/v1/payments/9f1c2a4e-0000-4000-8000-00000000dead [404 Not Found, 329B, 4ms]
+  GET http://localhost:8080/v1/payments/9f1c2a4e-0000-4000-8000-00000000dead [404 Not Found, 329B, 6ms]
   √  API-091 Khong loi may chu 5xx
   √  API-091 Thoi gian phan hoi < 5 s
   √  API-091 HTTP status thuoc 404
   √  API-091 Body la problem+json (RFC 7807): type/title/status
 
 └ API-092 Webhook sandbox bao thanh toan thanh cong
-  POST http://localhost:8080/v1/payments/webhook/sandbox?provider_txn_id=sbx_txn_a13d936c-6ac8-4952-9993-f3a66240bfa3_852949&order_id=e3679c3d-20e4-4d05-afee-2e828caa96c4&payment_id=a13d936c-6ac8-4952-9993-f3a66240bfa3&status=SUCCESS&amount=50000000 [200 OK, 430B, 14ms]
+  POST http://localhost:8080/v1/payments/webhook/sandbox?provider_txn_id=sbx_txn_1cfd09bf-d6e5-4222-a144-9ce862f49d15_495412&order_id=e81cb3ec-433a-472e-b640-d3c2e0caa9a1&payment_id=1cfd09bf-d6e5-4222-a144-9ce862f49d15&status=SUCCESS&amount=50000000 [200 OK, 430B, 25ms]
   √  API-092 Khong loi may chu 5xx
   √  API-092 Thoi gian phan hoi < 5 s
   √  API-092 HTTP status thuoc 200
   √  API-092 Body co cac truong: status, already_processed
 
 └ API-093 Webhook gui lai lan 2 (trung lap)
-  POST http://localhost:8080/v1/payments/webhook/sandbox?provider_txn_id=sbx_txn_a13d936c-6ac8-4952-9993-f3a66240bfa3_852949&order_id=e3679c3d-20e4-4d05-afee-2e828caa96c4&payment_id=a13d936c-6ac8-4952-9993-f3a66240bfa3&status=SUCCESS&amount=50000000 [200 OK, 440B, 6ms]
+  POST http://localhost:8080/v1/payments/webhook/sandbox?provider_txn_id=sbx_txn_1cfd09bf-d6e5-4222-a144-9ce862f49d15_495412&order_id=e81cb3ec-433a-472e-b640-d3c2e0caa9a1&payment_id=1cfd09bf-d6e5-4222-a144-9ce862f49d15&status=SUCCESS&amount=50000000 [200 OK, 440B, 8ms]
   √  API-093 Khong loi may chu 5xx
   √  API-093 Thoi gian phan hoi < 5 s
   √  API-093 HTTP status thuoc 200
   √  API-093 already_processed = true
 
 └ API-094 Webhook cong thanh toan khong ho tro
-  POST http://localhost:8080/v1/payments/webhook/paypal?provider_txn_id=sbx_txn_a13d936c-6ac8-4952-9993-f3a66240bfa3_852949&order_id=e3679c3d-20e4-4d05-afee-2e828caa96c4&payment_id=a13d936c-6ac8-4952-9993-f3a66240bfa3&status=SUCCESS&amount=50000000 [400 Bad Request, 336B, 3ms]
+  POST http://localhost:8080/v1/payments/webhook/paypal?provider_txn_id=sbx_txn_1cfd09bf-d6e5-4222-a144-9ce862f49d15_495412&order_id=e81cb3ec-433a-472e-b640-d3c2e0caa9a1&payment_id=1cfd09bf-d6e5-4222-a144-9ce862f49d15&status=SUCCESS&amount=50000000 [400 Bad Request, 336B, 4ms]
   √  API-094 Khong loi may chu 5xx
   √  API-094 Thoi gian phan hoi < 5 s
   √  API-094 HTTP status thuoc 400
   √  API-094 Body la problem+json (RFC 7807): type/title/status
 
 └ API-095 Webhook den truoc khi don ton tai -> luu payment_inbox (BR-O6)
-  POST http://localhost:8080/v1/payments/webhook/sandbox?provider_txn_id=sbx-khong-co&order_id=9f1c2a4e-0000-4000-8000-00000000dead&payment_id=9f1c2a4e-0000-4000-8000-00000000dead&status=SUCCESS&amount=1000 [200 OK, 439B, 8ms]
+  POST http://localhost:8080/v1/payments/webhook/sandbox?provider_txn_id=sbx-khong-co&order_id=9f1c2a4e-0000-4000-8000-00000000dead&payment_id=9f1c2a4e-0000-4000-8000-00000000dead&status=SUCCESS&amount=1000 [200 OK, 439B, 12ms]
   √  API-095 Khong loi may chu 5xx
   √  API-095 Thoi gian phan hoi < 5 s
   √  API-095 HTTP status 200 (chap nhan, luu inbox)
   √  API-095 Body co stored_in_inbox = true
 
 └ API-096 Don chuyen sang da thanh toan / da phat ve
-  GET http://localhost:8080/v1/orders/e3679c3d-20e4-4d05-afee-2e828caa96c4 [200 OK, 1.06kB, 18ms]
+  GET http://localhost:8080/v1/orders/e81cb3ec-433a-472e-b640-d3c2e0caa9a1 [200 OK, 1.06kB, 10ms]
   √  API-096 Khong loi may chu 5xx
   √  API-096 Thoi gian phan hoi < 5 s
   √  API-096 HTTP status thuoc 200
   √  API-096 order_status = PAID/ISSUED
 
 └ API-097 Tao thanh toan lan nua cho don da thanh toan
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [409 Conflict, 368B, 13ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/payments [409 Conflict, 368B, 11ms]
   √  API-097 Khong loi may chu 5xx
   √  API-097 Thoi gian phan hoi < 5 s
   √  API-097 HTTP status thuoc 409
@@ -705,7 +705,7 @@ EventFlow API
 
 □ 07 Check-in (ticketing)
 └ API-098 Phat hanh ve cho don da thanh toan
-  POST http://localhost:8080/v1/orders/e3679c3d-20e4-4d05-afee-2e828caa96c4/issue-tickets [200 OK, 1.21kB, 14ms]
+  POST http://localhost:8080/v1/orders/e81cb3ec-433a-472e-b640-d3c2e0caa9a1/issue-tickets [200 OK, 1.21kB, 14ms]
   √  API-098 Khong loi may chu 5xx
   √  API-098 Thoi gian phan hoi < 5 s
   √  API-098 HTTP status thuoc 200
@@ -713,28 +713,28 @@ EventFlow API
   √  API-098 Co it nhat 1 ve
 
 └ API-099 Liet ke ve cua don
-  GET http://localhost:8080/v1/orders/e3679c3d-20e4-4d05-afee-2e828caa96c4/tickets [200 OK, 668B, 6ms]
+  GET http://localhost:8080/v1/orders/e81cb3ec-433a-472e-b640-d3c2e0caa9a1/tickets [200 OK, 668B, 7ms]
   √  API-099 Khong loi may chu 5xx
   √  API-099 Thoi gian phan hoi < 5 s
   √  API-099 HTTP status thuoc 200
   √  API-099 count >= 1
 
 └ API-100 Ops kiem tra ve QR hop le
-  POST http://localhost:8080/v1/tickets/verify [200 OK, 936B, 5ms]
+  POST http://localhost:8080/v1/tickets/verify [200 OK, 936B, 6ms]
   √  API-100 Khong loi may chu 5xx
   √  API-100 Thoi gian phan hoi < 5 s
   √  API-100 HTTP status thuoc 200
   √  API-100 valid = true
 
 └ API-101 Kiem tra ve QR bi sua
-  POST http://localhost:8080/v1/tickets/verify [400 Bad Request, 371B, 4ms]
+  POST http://localhost:8080/v1/tickets/verify [400 Bad Request, 371B, 5ms]
   √  API-101 Khong loi may chu 5xx
   √  API-101 Thoi gian phan hoi < 5 s
   √  API-101 HTTP status thuoc 400
   √  API-101 Body la problem+json (RFC 7807): type/title/status
 
 └ API-102 Kiem tra ve body JSON sai
-  POST http://localhost:8080/v1/tickets/verify [400 Bad Request, 359B, 3ms]
+  POST http://localhost:8080/v1/tickets/verify [400 Bad Request, 359B, 5ms]
   √  API-102 Khong loi may chu 5xx
   √  API-102 Thoi gian phan hoi < 5 s
   √  API-102 HTTP status thuoc 400
@@ -748,7 +748,7 @@ EventFlow API
   √  API-103 Body la problem+json (RFC 7807): type/title/status
 
 └ API-104 Check-in khi khong co token
-  POST http://localhost:8080/v1/tickets/check-in [401 Unauthorized, 342B, 2ms]
+  POST http://localhost:8080/v1/tickets/check-in [401 Unauthorized, 342B, 3ms]
   √  API-104 Khong loi may chu 5xx
   √  API-104 Thoi gian phan hoi < 5 s
   √  API-104 HTTP status thuoc 401
@@ -769,7 +769,7 @@ EventFlow API
   √  API-106 Body la problem+json (RFC 7807): type/title/status
 
 └ API-107 Huy hold cua don da thanh toan
-  DELETE http://localhost:8080/v1/holds/b4280a57-6b26-eda4-56ee-cd1143682ec0 [409 Conflict, 396B, 12ms]
+  DELETE http://localhost:8080/v1/holds/d4f776fe-e2c5-2120-319d-a66e14bc5115 [409 Conflict, 396B, 15ms]
   √  API-107 Khong loi may chu 5xx
   √  API-107 Thoi gian phan hoi < 5 s
   √  API-107 HTTP status thuoc 409
@@ -777,42 +777,42 @@ EventFlow API
 
 □ 08 AI assistant (ai-worker)
 └ API-108 Hoi tro ly khi khong dang nhap
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [401 Unauthorized, 340B, 6ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [401 Unauthorized, 340B, 10ms]
   √  API-108 Khong loi may chu 5xx
   √  API-108 Thoi gian phan hoi < 5 s
   √  API-108 HTTP status thuoc 401
   √  API-108 Body la problem+json (RFC 7807): type/title/status
 
 └ API-109 Hoi tro ly body khong phai JSON
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [400 Bad Request, 316B, 4ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [400 Bad Request, 316B, 5ms]
   √  API-109 Khong loi may chu 5xx
   √  API-109 Thoi gian phan hoi < 5 s
   √  API-109 HTTP status thuoc 400
   √  API-109 Body la problem+json (RFC 7807): type/title/status
 
 └ API-110 Cau hoi rong
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [422 Unprocessable Entity, 360B, 5ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [422 Unprocessable Entity, 360B, 4ms]
   √  API-110 Khong loi may chu 5xx
   √  API-110 Thoi gian phan hoi < 5 s
   √  API-110 HTTP status thuoc 422
   √  API-110 Body la problem+json (RFC 7807): type/title/status
 
 └ API-111 Cau hoi chi co khoang trang
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [422 Unprocessable Entity, 360B, 6ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [422 Unprocessable Entity, 360B, 5ms]
   √  API-111 Khong loi may chu 5xx
   √  API-111 Thoi gian phan hoi < 5 s
   √  API-111 HTTP status thuoc 422
   √  API-111 Body la problem+json (RFC 7807): type/title/status
 
 └ API-112 Cau hoi 501 ky tu
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [422 Unprocessable Entity, 360B, 4ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [422 Unprocessable Entity, 360B, 5ms]
   √  API-112 Khong loi may chu 5xx
   √  API-112 Thoi gian phan hoi < 5 s
   √  API-112 HTTP status thuoc 422
   √  API-112 Body la problem+json (RFC 7807): type/title/status
 
 └ API-113 Cau hoi 1 ky tu
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [202 Accepted, 502B, 11ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [202 Accepted, 502B, 23ms]
   √  API-113 Khong loi may chu 5xx
   √  API-113 Thoi gian phan hoi < 5 s
   √  API-113 HTTP status thuoc 202
@@ -834,28 +834,28 @@ EventFlow API
   √  API-115 status = queued, quota.max = 10
 
 └ API-116 Poll cau tra loi cho toi khi xong
-  GET http://localhost:8080/v1/assistant/messages/1ff250cc-b366-4d0a-8419-f02603f1a783 [200 OK, 404B, 6ms]
+  GET http://localhost:8080/v1/assistant/messages/c7198721-1c5e-4da6-a9df-b447bad17e46 [200 OK, 404B, 7ms]
   √  API-116 Khong loi may chu 5xx
   √  API-116 Thoi gian phan hoi < 5 s
   √  API-116 HTTP status thuoc 200/202
   √  API-116 status = done
 
 └ API-117 Nguoi khac poll cau tra loi
-  GET http://localhost:8080/v1/assistant/messages/1ff250cc-b366-4d0a-8419-f02603f1a783 [404 Not Found, 303B, 5ms]
+  GET http://localhost:8080/v1/assistant/messages/c7198721-1c5e-4da6-a9df-b447bad17e46 [404 Not Found, 303B, 5ms]
   √  API-117 Khong loi may chu 5xx
   √  API-117 Thoi gian phan hoi < 5 s
   √  API-117 HTTP status thuoc 404
   √  API-117 Body la problem+json (RFC 7807): type/title/status
 
 └ API-118 Poll cau tra loi khi khong dang nhap
-  GET http://localhost:8080/v1/assistant/messages/1ff250cc-b366-4d0a-8419-f02603f1a783 [401 Unauthorized, 299B, 4ms]
+  GET http://localhost:8080/v1/assistant/messages/c7198721-1c5e-4da6-a9df-b447bad17e46 [401 Unauthorized, 299B, 5ms]
   √  API-118 Khong loi may chu 5xx
   √  API-118 Thoi gian phan hoi < 5 s
   √  API-118 HTTP status thuoc 401
   √  API-118 Body la problem+json (RFC 7807): type/title/status
 
 └ API-119 Nhan cau tra loi qua SSE
-  GET http://localhost:8080/v1/assistant/messages/1ff250cc-b366-4d0a-8419-f02603f1a783/stream [200 OK, 490B, 7ms]
+  GET http://localhost:8080/v1/assistant/messages/c7198721-1c5e-4da6-a9df-b447bad17e46/stream [200 OK, 490B, 9ms]
   √  API-119 Khong loi may chu 5xx
   √  API-119 Thoi gian phan hoi < 5 s
   √  API-119 HTTP status thuoc 200
@@ -863,7 +863,7 @@ EventFlow API
   √  API-119 Co su kien answer
 
 └ API-120 Poll job_id khong ton tai
-  GET http://localhost:8080/v1/assistant/messages/9f1c2a4e-0000-4000-8000-00000000dead [404 Not Found, 303B, 8ms]
+  GET http://localhost:8080/v1/assistant/messages/9f1c2a4e-0000-4000-8000-00000000dead [404 Not Found, 303B, 9ms]
   √  API-120 Khong loi may chu 5xx
   √  API-120 Thoi gian phan hoi < 5 s
   √  API-120 HTTP status thuoc 404
@@ -871,28 +871,28 @@ EventFlow API
 
 □ 09 Ops (waitingroom/ticketing/payment/ai)
 └ API-121 Ops xem trang thai phong cho
-  GET http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/queue [200 OK, 679B, 4ms]
+  GET http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/queue [200 OK, 679B, 5ms]
   √  API-121 Khong loi may chu 5xx
   √  API-121 Thoi gian phan hoi < 5 s
   √  API-121 HTTP status thuoc 200
   √  API-121 Body co cac truong: event_id, lobby, queued, admitted_active, admit_rate_per_sec, override, paused, sold_out
 
 └ API-122 Buyer xem trang thai phong cho Ops
-  GET http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/queue [403 Forbidden, 331B, 2ms]
+  GET http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/queue [403 Forbidden, 331B, 4ms]
   √  API-122 Khong loi may chu 5xx
   √  API-122 Thoi gian phan hoi < 5 s
   √  API-122 HTTP status thuoc 403
   √  API-122 Body la problem+json (RFC 7807): type/title/status
 
 └ API-123 Ops xem phong cho su kien khong ton tai
-  GET http://localhost:8080/v1/ops/events/9f1c2a4e-0000-4000-8000-00000000dead/queue [404 Not Found, 377B, 4ms]
+  GET http://localhost:8080/v1/ops/events/9f1c2a4e-0000-4000-8000-00000000dead/queue [404 Not Found, 377B, 5ms]
   √  API-123 Khong loi may chu 5xx
   √  API-123 Thoi gian phan hoi < 5 s
   √  API-123 HTTP status thuoc 404
   √  API-123 Body la problem+json (RFC 7807): type/title/status
 
 └ API-124 Ops xem ton kho theo hang ve
-  GET http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/inventory [200 OK, 654B, 9ms]
+  GET http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/inventory [200 OK, 654B, 12ms]
   √  API-124 Khong loi may chu 5xx
   √  API-124 Thoi gian phan hoi < 5 s
   √  API-124 HTTP status thuoc 200
@@ -900,14 +900,14 @@ EventFlow API
   √  API-124 Bat bien: available + held + paid <= quota
 
 └ API-125 Organizer xem ton kho Ops
-  GET http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/inventory [403 Forbidden, 331B, 3ms]
+  GET http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/inventory [403 Forbidden, 331B, 2ms]
   √  API-125 Khong loi may chu 5xx
   √  API-125 Thoi gian phan hoi < 5 s
   √  API-125 HTTP status thuoc 403
   √  API-125 Body la problem+json (RFC 7807): type/title/status
 
 └ API-126 Ops xem ton kho su kien khong ton tai
-  GET http://localhost:8080/v1/ops/events/9f1c2a4e-0000-4000-8000-00000000dead/inventory [404 Not Found, 373B, 8ms]
+  GET http://localhost:8080/v1/ops/events/9f1c2a4e-0000-4000-8000-00000000dead/inventory [404 Not Found, 373B, 7ms]
   √  API-126 Khong loi may chu 5xx
   √  API-126 Thoi gian phan hoi < 5 s
   √  API-126 HTTP status thuoc 404
@@ -942,7 +942,7 @@ EventFlow API
   √  API-130 Body la problem+json (RFC 7807): type/title/status
 
 └ API-131 Ghi de admit rate so thuc 1.5
-  PUT http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [400 Bad Request, 429B, 4ms]
+  PUT http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [400 Bad Request, 429B, 5ms]
   √  API-131 Khong loi may chu 5xx
   √  API-131 Thoi gian phan hoi < 5 s
   √  API-131 HTTP status thuoc 400
@@ -956,7 +956,7 @@ EventFlow API
   √  API-132 Body la problem+json (RFC 7807): type/title/status
 
 └ API-133 Ghi de voi ly do 2 ky tu
-  PUT http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [400 Bad Request, 416B, 4ms]
+  PUT http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [400 Bad Request, 416B, 5ms]
   √  API-133 Khong loi may chu 5xx
   √  API-133 Thoi gian phan hoi < 5 s
   √  API-133 HTTP status thuoc 400
@@ -977,7 +977,7 @@ EventFlow API
   √  API-135 Body la problem+json (RFC 7807): type/title/status
 
 └ API-136 Ghi de co truong la
-  PUT http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [400 Bad Request, 429B, 4ms]
+  PUT http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [400 Bad Request, 429B, 5ms]
   √  API-136 Khong loi may chu 5xx
   √  API-136 Thoi gian phan hoi < 5 s
   √  API-136 HTTP status thuoc 400
@@ -991,21 +991,21 @@ EventFlow API
   √  API-137 Body la problem+json (RFC 7807): type/title/status
 
 └ API-138 Go ghi de thieu reason
-  DELETE http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [400 Bad Request, 429B, 4ms]
+  DELETE http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [400 Bad Request, 429B, 3ms]
   √  API-138 Khong loi may chu 5xx
   √  API-138 Thoi gian phan hoi < 5 s
   √  API-138 HTTP status thuoc 400
   √  API-138 Body la problem+json (RFC 7807): type/title/status
 
 └ API-139 Go ghi de admit rate
-  DELETE http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [200 OK, 446B, 9ms]
+  DELETE http://localhost:8080/v1/ops/events/11111111-1111-4111-8111-111111111111/admit-override [200 OK, 446B, 10ms]
   √  API-139 Khong loi may chu 5xx
   √  API-139 Thoi gian phan hoi < 5 s
   √  API-139 HTTP status thuoc 200
   √  API-139 override.active = false
 
 └ API-140 Ops xem che do AI
-  GET http://localhost:8080/v1/ops/ai/mode [200 OK, 430B, 5ms]
+  GET http://localhost:8080/v1/ops/ai/mode [200 OK, 430B, 4ms]
   √  API-140 Khong loi may chu 5xx
   √  API-140 Thoi gian phan hoi < 5 s
   √  API-140 HTTP status thuoc 200
@@ -1019,7 +1019,7 @@ EventFlow API
   √  API-141 Body la problem+json (RFC 7807): type/title/status
 
 └ API-142 Ops xem inbox webhook bi treo
-  GET http://localhost:8080/v1/payments/inbox/stale [200 OK, 390B, 6ms]
+  GET http://localhost:8080/v1/payments/inbox/stale [200 OK, 390B, 7ms]
   √  API-142 Khong loi may chu 5xx
   √  API-142 Thoi gian phan hoi < 5 s
   √  API-142 HTTP status thuoc 200
@@ -1048,18 +1048,18 @@ EventFlow API
 □ 10 Rate limit & quota (chay cuoi)
 └ API-146 Dang nhap lien tuc vuot burst 10 req theo IP
   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login   POST http://localhost:8080/api/v1/auth/login [401 Unauthorized, 350B, 18ms]
-[401 Unauthorized, 350B, 15ms]
-[401 Unauthorized, 350B, 33ms]
-[401 Unauthorized, 350B, 35ms]
-[401 Unauthorized, 350B, 36ms]
-[401 Unauthorized, 350B, 39ms]
-[401 Unauthorized, 350B, 42ms]
-[429 Too Many Requests, 369B, 43ms]
-[429 Too Many Requests, 369B, 34ms]
-[401 Unauthorized, 350B, 53ms]
-[401 Unauthorized, 350B, 54ms]
-[401 Unauthorized, 350B, 56ms]
-  POST http://localhost:8080/api/v1/auth/login [429 Too Many Requests, 369B, 4ms]
+[401 Unauthorized, 350B, 12ms]
+[401 Unauthorized, 350B, 29ms]
+[401 Unauthorized, 350B, 30ms]
+[429 Too Many Requests, 369B, 32ms]
+[429 Too Many Requests, 369B, 22ms]
+[401 Unauthorized, 350B, 41ms]
+[401 Unauthorized, 350B, 43ms]
+[401 Unauthorized, 350B, 44ms]
+[401 Unauthorized, 350B, 46ms]
+[401 Unauthorized, 350B, 50ms]
+[401 Unauthorized, 350B, 49ms]
+  POST http://localhost:8080/api/v1/auth/login [429 Too Many Requests, 369B, 3ms]
   √  API-146 Khong loi may chu 5xx
   √  API-146 Thoi gian phan hoi < 5 s
   √  API-146 HTTP status thuoc 429
@@ -1068,27 +1068,27 @@ EventFlow API
 
 └ API-147 Poll trang thai hang cho lien tuc vuot burst 3
   GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status   GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status   GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status   GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [200 OK, 425B, 5ms]
-[429 Too Many Requests, 369B, 5ms]
+[429 Too Many Requests, 369B, 6ms]
 [200 OK, 425B, 9ms]
-[200 OK, 425B, 10ms]
-  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [429 Too Many Requests, 369B, 4ms]
+[200 OK, 425B, 9ms]
+  GET http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/queue/status [429 Too Many Requests, 369B, 3ms]
   √  API-147 Khong loi may chu 5xx
   √  API-147 Thoi gian phan hoi < 5 s
   √  API-147 HTTP status thuoc 429
   √  API-147 Body la problem+json (RFC 7807): type/title/status
 
 └ API-148 Hoi tro ly vuot han muc 10 cau / 15 phut
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [202 Accepted, 502B, 23ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages   POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [202 Accepted, 502B, 22ms]
+[202 Accepted, 502B, 23ms]
 [202 Accepted, 502B, 26ms]
-[202 Accepted, 502B, 28ms]
 [202 Accepted, 502B, 31ms]
-[202 Accepted, 502B, 37ms]
+[202 Accepted, 502B, 33ms]
+[202 Accepted, 502B, 39ms]
 [202 Accepted, 502B, 43ms]
-[202 Accepted, 502B, 45ms]
 [202 Accepted, 502B, 54ms]
-[202 Accepted, 502B, 65ms]
-[202 Accepted, 503B, 67ms]
-  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [200 OK, 2.58kB, 9ms]
+[202 Accepted, 503B, 60ms]
+[202 Accepted, 502B, 77ms]
+  POST http://localhost:8080/v1/events/11111111-1111-4111-8111-111111111111/assistant/messages [200 OK, 2.58kB, 14ms]
   √  API-148 Khong loi may chu 5xx
   √  API-148 Thoi gian phan hoi < 5 s
   √  API-148 HTTP status thuoc 200
@@ -1108,9 +1108,9 @@ EventFlow API
 ├─────────────────────────┼───────────────────┼──────────────────┤
 │              assertions │               612 │                0 │
 ├─────────────────────────┴───────────────────┴──────────────────┤
-│ total run duration: 1m 9.2s                                    │
+│ total run duration: 1m 17.6s                                   │
 ├────────────────────────────────────────────────────────────────┤
-│ total data received: 43.14kB (approx)                          │
+│ total data received: 43.15kB (approx)                          │
 ├────────────────────────────────────────────────────────────────┤
-│ average response time: 13ms [min: 2ms, max: 107ms, s.d.: 16ms] │
+│ average response time: 14ms [min: 2ms, max: 160ms, s.d.: 19ms] │
 └────────────────────────────────────────────────────────────────┘
