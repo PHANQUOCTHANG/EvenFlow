@@ -51,6 +51,11 @@ export const vi = {
   "waiting.deviceRequiredAction": "Đăng nhập lại",
   "waiting.signInRequired": "Bạn cần đăng nhập trước khi vào phòng chờ.",
   "waiting.signInAction": "Đăng nhập",
+  "waiting.waitlistJoining": "Đang đăng ký vào danh sách chờ...",
+  "waiting.waitlistJoined": "Bạn đã vào danh sách chờ. Chúng tôi sẽ thông báo nếu có vé mở lại.",
+  "waiting.waitlistAlreadyJoined": "Bạn đã có tên trong danh sách chờ của sự kiện này.",
+  "waiting.waitlistNotSoldOut": "Sự kiện vừa có vé trở lại. Vui lòng thử vào phòng chờ lại.",
+  "waiting.waitlistError": "Chưa thể đăng ký danh sách chờ lúc này. Vui lòng thử lại.",
 
   "checkout.tokenInvalidTitle": "Lượt vào mua vé không còn hiệu lực",
   "checkout.tokenInvalidBody": "Mã xếp hàng của bạn đã hết hạn hoặc không hợp lệ. Vui lòng quay lại phòng chờ để lấy lượt mới.",
@@ -139,6 +144,11 @@ export const en: Record<MessageKey, string> = {
   "waiting.deviceRequiredAction": "Sign in again",
   "waiting.signInRequired": "You need to sign in before joining the waiting room.",
   "waiting.signInAction": "Sign in",
+  "waiting.waitlistJoining": "Joining the waitlist...",
+  "waiting.waitlistJoined": "You are on the waitlist. We will notify you if more tickets become available.",
+  "waiting.waitlistAlreadyJoined": "You are already on the waitlist for this event.",
+  "waiting.waitlistNotSoldOut": "Tickets may be available again. Please try joining the waiting room again.",
+  "waiting.waitlistError": "Could not join the waitlist right now. Please try again.",
 
   "checkout.tokenInvalidTitle": "Your turn to buy is no longer valid",
   "checkout.tokenInvalidBody": "Your queue token has expired or is invalid. Please go back to the waiting room to get a new turn.",

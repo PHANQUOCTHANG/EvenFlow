@@ -217,6 +217,19 @@ func (q *Queue) MarkSoldOut(ctx context.Context, eventID string) error {
 	return q.rdb.HSet(ctx, k(eventID, "meta"), "sold_out", "1").Err()
 }
 
+// IsSoldOut kiem tra co meta.sold_out (het ve han, BR-Q6).
+// Chi tra true khi sold_out == "1" (khong dung stock_zero vi luc do van con hold co the tra lai kho).
+func (q *Queue) IsSoldOut(ctx context.Context, eventID string) (bool, error) {
+	v, err := q.rdb.HGet(ctx, k(eventID, "meta"), "sold_out").Result()
+	if errors.Is(err, redis.Nil) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("doc co sold_out: %w", err)
+	}
+	return v == "1", nil
+}
+
 // HeartbeatResult la ket qua cap nhat tin hieu giu cho (EVF-58).
 type HeartbeatResult struct {
 	State           domain.State
