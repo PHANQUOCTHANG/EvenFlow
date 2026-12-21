@@ -13,7 +13,7 @@ import { Badge, Button, Spinner } from "@/components/ui";
 import { useQueueStatus } from "@/hooks/use-queue-status";
 import { useServerTimeSync } from "@/hooks/use-server-time-sync";
 import { ApiError } from "@/lib/api-client";
-import { joinQueue, QueueError } from "@/lib/queue-client";
+import { joinQueue, joinWaitlist, QueueError } from "@/lib/queue-client";
 import { cn } from "@/lib/cn";
 import { clearQueueToken, readQueueToken, saveQueueToken } from "@/lib/queue-token";
 
@@ -26,6 +26,13 @@ export interface WaitingRoomProps {
 
 /** Loi join co the hanh dong duoc (AC-9): otp-required / device-required co huong dan rieng. */
 type JoinFailure = { kind: "otp" | "device" | "auth" | "generic"; message?: string };
+
+type WaitlistStatus =
+  | { kind: "idle" }
+  | { kind: "joining" }
+  | { kind: "joined" }
+  | { kind: "already_joined" }
+  | { kind: "error"; message: string };
 
 export function WaitingRoom({
   eventId,
@@ -43,10 +50,32 @@ export function WaitingRoom({
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
   // Het ve han luc join (EV-146): khong co token de poll, nen trang thai den thang tu ket qua join.
   const [soldOut, setSoldOut] = useState(false);
+  const [waitlistState, setWaitlistState] = useState<WaitlistStatus>({ kind: "idle" });
   // Moi lan tang = vao lai hang (token cu bi tu choi). Idempotent theo BR-Q3 nen khong mat cho.
   const [joinAttempt, setJoinAttempt] = useState(0);
   const redirectedRef = useRef(false);
   const rejoinedRef = useRef(false);
+
+  async function handleJoinWaitlist() {
+    if (waitlistState.kind === "joining") return;
+    setWaitlistState({ kind: "joining" });
+    try {
+      const res = await joinWaitlist(eventId);
+      setWaitlistState({ kind: res.already_joined ? "already_joined" : "joined" });
+    } catch (err) {
+      if (
+        (err instanceof ApiError && err.code === "AUTH_REQUIRED") ||
+        (err instanceof QueueError && err.status === 401)
+      ) {
+        setWaitlistState({ kind: "idle" });
+        setJoinError({ kind: "auth" });
+      } else if (err instanceof QueueError && err.code === "NOT_SOLD_OUT") {
+        setWaitlistState({ kind: "error", message: t("waiting.waitlistNotSoldOut") });
+      } else {
+        setWaitlistState({ kind: "error", message: t("waiting.waitlistError") });
+      }
+    }
+  }
 
   // 1. Quản lý khôi phục hoặc cấp mới queue token từ sessionStorage
   useEffect(() => {
@@ -299,8 +328,47 @@ export function WaitingRoom({
       {/* Hiển thị vị trí & tiến trình (AC-5) */}
       <section aria-label="Thông tin vị trí hàng đợi">
         {state === "SOLD_OUT" ? (
-          // BR-Q6: hết vé hẳn thì không còn vị trí để hiển thị; dùng nội dung chuẩn của panel trạng thái.
-          <QueueStatusPanel state="SOLD_OUT" connectionState={connection} offsetMs={offsetMs} />
+          // BR-Q6: hết vé hẳn thì không còn vị trí để hiển thị; dùng nội dung chuẩn và mời vào waitlist.
+          <div className="flex flex-col items-center gap-md">
+            <QueueStatusPanel
+              state="SOLD_OUT"
+              connectionState={connection}
+              offsetMs={offsetMs}
+              className="w-full"
+              onJoinWaitlist={
+                waitlistState.kind === "joined" ||
+                waitlistState.kind === "already_joined" ||
+                waitlistState.kind === "joining"
+                  ? undefined
+                  : () => {
+                      void handleJoinWaitlist();
+                    }
+              }
+            />
+            {waitlistState.kind === "joining" ? (
+              <p role="status" className="text-body-sm text-fg-muted">
+                {t("waiting.waitlistJoining")}
+              </p>
+            ) : null}
+            {waitlistState.kind === "joined" || waitlistState.kind === "already_joined" ? (
+              <div
+                role="status"
+                className="w-full rounded-card border border-border bg-surface-subtle p-md text-center text-body-md text-fg"
+              >
+                {waitlistState.kind === "already_joined"
+                  ? t("waiting.waitlistAlreadyJoined")
+                  : t("waiting.waitlistJoined")}
+              </div>
+            ) : null}
+            {waitlistState.kind === "error" ? (
+              <p
+                role="alert"
+                className="w-full rounded-card border border-danger bg-danger-soft p-md text-center text-body-md text-danger"
+              >
+                {waitlistState.message}
+              </p>
+            ) : null}
+          </div>
         ) : state === "EXPIRED" || state === "DROPPED" || state === "UNKNOWN" || state === "RECONNECTING" ? (
           // Các trạng thái không còn vị trí để hiển thị: dùng thông điệp chuẩn, không giả "đang cập nhật".
           <div className="flex flex-col items-center gap-md">

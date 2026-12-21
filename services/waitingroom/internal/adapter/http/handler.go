@@ -49,11 +49,17 @@ type BotGuard interface {
 	Check(ctx context.Context, eventID, identityID string, signals map[string]any) (allow bool, challenge bool, err error)
 }
 
+// WaitlistJoiner dang ky khach vao waitlist sau khi su kien SOLD_OUT (EVF-59, BR-Q6).
+type WaitlistJoiner interface {
+	Join(ctx context.Context, eventID, identityID string) (domain.WaitlistEntry, error)
+}
+
 type Handler struct {
-	store QueueStore
-	hb    Heartbeater
-	bots  BotGuard
-	log   *slog.Logger
+	store    QueueStore
+	hb       Heartbeater
+	bots     BotGuard
+	waitlist WaitlistJoiner
+	log      *slog.Logger
 
 	secret        []byte // ky / xac minh queue token (EV-137); rong -> tu choi moi yeu cau co token
 	requireDevice bool
@@ -81,11 +87,70 @@ func (h *Handler) WithHeartbeater(hb Heartbeater) *Handler {
 	return h
 }
 
+// WithWaitlist bat endpoint POST /queue/waitlist khi su kien het ve han (EVF-59, BR-Q6).
+func (h *Handler) WithWaitlist(wl WaitlistJoiner) *Handler {
+	h.waitlist = wl
+	return h
+}
+
 func (h *Handler) Routes(mux *http.ServeMux) {
 	mux.HandleFunc("POST /v1/events/{eventID}/queue/join", h.join)
 	mux.HandleFunc("GET /v1/events/{eventID}/queue/status", h.status)
 	mux.HandleFunc("GET /v1/events/{eventID}/queue/stream", h.stream)
 	mux.HandleFunc("POST /v1/events/{eventID}/queue/heartbeat", h.heartbeat)
+	mux.HandleFunc("POST /v1/events/{eventID}/queue/waitlist", h.waitlistJoin)
+}
+
+type waitlistResponse struct {
+	EventID       string `json:"event_id"`
+	Status        string `json:"status"`
+	AlreadyJoined bool   `json:"already_joined"`
+	JoinedAt      string `json:"joined_at"`
+}
+
+func (h *Handler) waitlistJoin(w http.ResponseWriter, r *http.Request) {
+	eventID := r.PathValue("eventID")
+	p, ok := authx.PrincipalFromHeaders(r.Header)
+	if !ok {
+		httpx.WriteProblem(w, http.StatusUnauthorized, "can dang nhap truoc khi vao danh sach cho")
+		return
+	}
+	// BR-Q3: chi tai khoan da xac thuc OTP moi duoc dang ky danh sach cho.
+	if !p.Verified {
+		httpx.WriteProblemType(w, http.StatusForbidden, ProblemOTPRequired, "can xac thuc OTP truoc khi vao danh sach cho")
+		return
+	}
+	if !eventUUID.MatchString(eventID) {
+		httpx.WriteProblem(w, http.StatusBadRequest, "ma su kien khong hop le")
+		return
+	}
+	if h.waitlist == nil {
+		httpx.WriteProblemType(w, http.StatusServiceUnavailable, ProblemWaitlistUnavailable, "danh sach cho chua duoc cau hinh")
+		return
+	}
+	entry, err := h.waitlist.Join(r.Context(), eventID, p.ID)
+	switch {
+	case errors.Is(err, domain.ErrWaitlistNotSoldOut):
+		httpx.WriteProblemType(w, http.StatusConflict, ProblemNotSoldOut, "su kien chua het ve, chua the vao danh sach cho")
+		return
+	case errors.Is(err, domain.ErrWaitlistUnavailable):
+		httpx.WriteProblemType(w, http.StatusServiceUnavailable, ProblemWaitlistUnavailable, "danh sach cho chua duoc cau hinh")
+		return
+	case err != nil:
+		h.log.Error("dang ky waitlist that bai", "event", eventID, "err", err)
+		httpx.WriteProblem(w, http.StatusServiceUnavailable, "khong the dang ky danh sach cho luc nay")
+		return
+	}
+	status := http.StatusCreated
+	if entry.AlreadyJoined {
+		status = http.StatusOK
+	}
+	httpx.WriteJSON(w, status, waitlistResponse{
+		EventID:       entry.EventID,
+		Status:        domain.WaitlistStatusJoined,
+		AlreadyJoined: entry.AlreadyJoined,
+		JoinedAt:      entry.JoinedAt.UTC().Format(time.RFC3339),
+	})
 }
 
 func (h *Handler) heartbeat(w http.ResponseWriter, r *http.Request) {
@@ -333,6 +398,12 @@ func newToken() string {
 
 // ProblemOTPRequired la "type" RFC 7807 client dung de chuyen khach sang man xac thuc OTP.
 const ProblemOTPRequired = "/problems/otp-required"
+
+// Loai loi waitlist (EVF-59, BR-Q6).
+const (
+	ProblemNotSoldOut          = "/problems/not-sold-out"
+	ProblemWaitlistUnavailable = "/problems/waitlist-unavailable"
+)
 
 // Loai loi queue token / thiet bi (EV-137): client dua vao "type" de quyet dinh join lai hay dang nhap lai.
 const (

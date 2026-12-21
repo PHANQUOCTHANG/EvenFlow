@@ -69,8 +69,47 @@ export async function joinQueue(
   return res.json();
 }
 
+export interface WaitlistResponse {
+  event_id: string;
+  status: "WAITLISTED";
+  already_joined: boolean;
+  joined_at: string;
+}
+
+const PROBLEM_NOT_SOLD_OUT = "/problems/not-sold-out";
+const PROBLEM_WAITLIST_UNAVAILABLE = "/problems/waitlist-unavailable";
+
+/** Dang ky vao danh sach cho khi su kien het ve han (EVF-59, BR-Q6). Idempotent theo (event_id, identity_id). */
+export async function joinWaitlist(
+  eventId: string,
+  opts: { signal?: AbortSignal; idempotencyKey?: string } = {},
+): Promise<WaitlistResponse> {
+  const key = opts.idempotencyKey ?? `waitlist-${eventId}-${Date.now()}`;
+  const res = await apiFetch(`/v1/events/${encodeURIComponent(eventId)}/queue/waitlist`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": key,
+    },
+    body: JSON.stringify({}),
+    signal: opts.signal,
+  });
+
+  if (!res.ok) {
+    throw await queueErrorFrom(res);
+  }
+  return res.json();
+}
+
 /** Ma loi cua QueueError. 403 otp-required / device-required duoc tach rieng de UI huong dan nguoi dung (AC-9). */
-export type QueueErrorCode = "OTP_REQUIRED" | "DEVICE_REQUIRED" | "FORBIDDEN" | "UNAUTHORIZED" | string;
+export type QueueErrorCode =
+  | "OTP_REQUIRED"
+  | "DEVICE_REQUIRED"
+  | "NOT_SOLD_OUT"
+  | "WAITLIST_UNAVAILABLE"
+  | "FORBIDDEN"
+  | "UNAUTHORIZED"
+  | string;
 
 const PROBLEM_OTP_REQUIRED = "/problems/otp-required";
 const PROBLEM_DEVICE_REQUIRED = "/problems/device-required";
@@ -84,6 +123,10 @@ export async function queueErrorFrom(res: Response): Promise<QueueError> {
     if (p.type === PROBLEM_OTP_REQUIRED) code = "OTP_REQUIRED";
     else if (p.type === PROBLEM_DEVICE_REQUIRED) code = "DEVICE_REQUIRED";
     else code = "FORBIDDEN";
+  } else if (res.status === 409 && p.type === PROBLEM_NOT_SOLD_OUT) {
+    code = "NOT_SOLD_OUT";
+  } else if (res.status === 503 && p.type === PROBLEM_WAITLIST_UNAVAILABLE) {
+    code = "WAITLIST_UNAVAILABLE";
   } else if (res.status === 401 && !p.type) {
     code = "UNAUTHORIZED";
   }

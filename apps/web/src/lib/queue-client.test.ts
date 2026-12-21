@@ -13,6 +13,8 @@ import {
   QueueError,
   jitterDelay,
   joinQueue,
+  joinWaitlist,
+  queueErrorFrom,
 } from "./queue-client";
 
 const EVENT = "evt-1";
@@ -109,5 +111,49 @@ describe("joinQueue", () => {
     const e = new QueueError(429, "qua nhieu");
     expect(e).toBeInstanceOf(Error);
     expect(e.status).toBe(429);
+  });
+});
+
+describe("joinWaitlist (EVF-59)", () => {
+  it("goi POST /queue/waitlist kem Idempotency-Key va tra ve WaitlistResponse", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      jsonResponse(
+        {
+          event_id: EVENT,
+          status: "WAITLISTED",
+          already_joined: false,
+          joined_at: "2026-12-21T09:00:00Z",
+        },
+        { status: 201 },
+      ),
+    );
+
+    const res = await joinWaitlist(EVENT, { idempotencyKey: "idem-wl-1" });
+
+    expect(res).toEqual({
+      event_id: EVENT,
+      status: "WAITLISTED",
+      already_joined: false,
+      joined_at: "2026-12-21T09:00:00Z",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain(`/v1/events/${EVENT}/queue/waitlist`);
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("Idempotency-Key")).toBe("idem-wl-1");
+  });
+
+  it("anh xa loi 409 not-sold-out va 503 waitlist-unavailable", async () => {
+    const err409 = await queueErrorFrom(
+      jsonResponse({ type: "/problems/not-sold-out", detail: "chua het ve" }, { status: 409 }),
+    );
+    expect(err409.status).toBe(409);
+    expect(err409.code).toBe("NOT_SOLD_OUT");
+
+    const err503 = await queueErrorFrom(
+      jsonResponse({ type: "/problems/waitlist-unavailable", detail: "tam tat" }, { status: 503 }),
+    );
+    expect(err503.status).toBe(503);
+    expect(err503.code).toBe("WAITLIST_UNAVAILABLE");
   });
 });
