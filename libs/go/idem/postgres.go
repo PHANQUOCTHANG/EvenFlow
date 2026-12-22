@@ -71,12 +71,32 @@ type stored struct {
 	Body        []byte `json:"body"`
 }
 
-func (s *PostgresStore) Begin(ctx context.Context, req Request, ttl, lease time.Duration) (Outcome, error) {
+func identityParam(identity string) string {
 	// identity_id la UUID; gia tri khac dang (vd "guest-user") van nam trong hash, chi cot la NULL.
-	identityID := ""
-	if uuidRE.MatchString(req.Identity) {
-		identityID = req.Identity
+	if uuidRE.MatchString(identity) {
+		return identity
 	}
+	return ""
+}
+
+func encodeStored(res Response) ([]byte, error) {
+	raw, err := json.Marshal(stored{ContentType: res.ContentType, Body: res.Body})
+	if err != nil {
+		return nil, fmt.Errorf("ma hoa response: %w", err)
+	}
+	return raw, nil
+}
+
+func decodeStored(status int, raw []byte) (Response, error) {
+	var st stored
+	if err := json.Unmarshal(raw, &st); err != nil {
+		return Response{}, fmt.Errorf("giai ma response da luu: %w", err)
+	}
+	return Response{Status: status, ContentType: st.ContentType, Body: st.Body}, nil
+}
+
+func (s *PostgresStore) Begin(ctx context.Context, req Request, ttl, lease time.Duration) (Outcome, error) {
+	identityID := identityParam(req.Identity)
 
 	for range maxBeginAttempts {
 		var token string
@@ -108,19 +128,19 @@ func (s *PostgresStore) Begin(ctx context.Context, req Request, ttl, lease time.
 		case status == nil:
 			return Outcome{State: InProgress}, nil
 		}
-		var st stored
-		if err := json.Unmarshal(raw, &st); err != nil {
-			return Outcome{}, fmt.Errorf("giai ma response da luu: %w", err)
+		res, err := decodeStored(*status, raw)
+		if err != nil {
+			return Outcome{}, err
 		}
-		return Outcome{State: Replay, Response: Response{Status: *status, ContentType: st.ContentType, Body: st.Body}}, nil
+		return Outcome{State: Replay, Response: res}, nil
 	}
 	return Outcome{}, errors.New("khong giu duoc khoa sau nhieu lan thu")
 }
 
 func (s *PostgresStore) Complete(ctx context.Context, req Request, token string, res Response) error {
-	raw, err := json.Marshal(stored{ContentType: res.ContentType, Body: res.Body})
+	raw, err := encodeStored(res)
 	if err != nil {
-		return fmt.Errorf("ma hoa response: %w", err)
+		return err
 	}
 	tag, err := s.db.Exec(ctx, completeSQL, req.Key, req.Endpoint, res.Status, raw, token)
 	if err != nil {
