@@ -67,7 +67,7 @@ func TestSaleReportEndpointsAndRBAC(t *testing.T) {
 		app.NewManageTiersUseCase(repo),
 		app.NewTransitionStateUseCase(repo),
 		app.NewGetEventUseCase(repo),
-	).WithReport(reportUC).WithAudit(audit)
+	).WithReport(reportUC).WithAudit(audit).WithIdempotency(newMemIdemStore(), nil)
 	router = adapterHTTP.NewRouter(h)
 
 	t.Run("internal endpoints tinh metrics va luu sale_reports", func(t *testing.T) {
@@ -117,7 +117,7 @@ func TestSaleReportEndpointsAndRBAC(t *testing.T) {
 
 	t.Run("POST close chi cho ops va ghi outbox job report", func(t *testing.T) {
 		path := "/api/v1/events/" + evt.ID.String() + "/close"
-		reqOrg := httptest.NewRequest(http.MethodPost, path, nil)
+		reqOrg := withIdemKey(httptest.NewRequest(http.MethodPost, path, nil), "k-close-org-1")
 		as(reqOrg, owner, "organizer")
 		recOrg := httptest.NewRecorder()
 		router.ServeHTTP(recOrg, reqOrg)
@@ -125,7 +125,7 @@ func TestSaleReportEndpointsAndRBAC(t *testing.T) {
 			t.Fatalf("organizer close got %d, want 403", recOrg.Code)
 		}
 
-		reqOps := httptest.NewRequest(http.MethodPost, path, nil)
+		reqOps := withIdemKey(httptest.NewRequest(http.MethodPost, path, nil), "k-close-ops-1")
 		as(reqOps, opsID, "ops")
 		recOps := httptest.NewRecorder()
 		router.ServeHTTP(recOps, reqOps)
@@ -142,7 +142,7 @@ func TestSaleReportEndpointsAndRBAC(t *testing.T) {
 
 	t.Run("POST report tra 202 cho owner/ops va 403 cho intruder", func(t *testing.T) {
 		path := "/api/v1/events/" + evt.ID.String() + "/report"
-		reqBad := httptest.NewRequest(http.MethodPost, path, nil)
+		reqBad := withIdemKey(httptest.NewRequest(http.MethodPost, path, nil), "k-report-bad-1")
 		as(reqBad, intruder, "organizer")
 		recBad := httptest.NewRecorder()
 		router.ServeHTTP(recBad, reqBad)
@@ -150,7 +150,7 @@ func TestSaleReportEndpointsAndRBAC(t *testing.T) {
 			t.Fatalf("intruder POST report got %d, want 403", recBad.Code)
 		}
 
-		reqOK := httptest.NewRequest(http.MethodPost, path, nil)
+		reqOK := withIdemKey(httptest.NewRequest(http.MethodPost, path, nil), "k-report-ok-1")
 		as(reqOK, owner, "organizer")
 		recOK := httptest.NewRecorder()
 		router.ServeHTTP(recOK, reqOK)
