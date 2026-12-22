@@ -13,6 +13,12 @@ import { Badge, Button, Spinner } from "@/components/ui";
 import { useQueueStatus } from "@/hooks/use-queue-status";
 import { useServerTimeSync } from "@/hooks/use-server-time-sync";
 import { ApiError } from "@/lib/api-client";
+import {
+  consumePendingJoinSignals,
+  createSignalTracker,
+  mergeSignals,
+  type SignalTracker,
+} from "@/lib/fingerprint";
 import { joinQueue, joinWaitlist, QueueError } from "@/lib/queue-client";
 import { cn } from "@/lib/cn";
 import { clearQueueToken, readQueueToken, saveQueueToken } from "@/lib/queue-token";
@@ -55,6 +61,17 @@ export function WaitingRoom({
   const [joinAttempt, setJoinAttempt] = useState(0);
   const redirectedRef = useRef(false);
   const rejoinedRef = useRef(false);
+  const trackerRef = useRef<SignalTracker | null>(null);
+
+  useEffect(() => {
+    const tracker = createSignalTracker();
+    tracker.start();
+    trackerRef.current = tracker;
+    return () => {
+      tracker.stop();
+      trackerRef.current = null;
+    };
+  }, []);
 
   async function handleJoinWaitlist() {
     if (waitlistState.kind === "joining") return;
@@ -93,7 +110,10 @@ export function WaitingRoom({
         setIsJoining(true);
         setJoinError(null);
 
-        const res = await joinQueue(eventId, {}, { jitter: false });
+        const liveSignals = trackerRef.current?.snapshot() ?? createSignalTracker().snapshot();
+        const pendingSignals = consumePendingJoinSignals(eventId);
+        const signals = pendingSignals ? mergeSignals(pendingSignals, liveSignals) : liveSignals;
+        const res = await joinQueue(eventId, signals, { jitter: false });
         if (!cancelled) {
           if (res.state === "SOLD_OUT" || !res.queue_token) {
             setSoldOut(true);
