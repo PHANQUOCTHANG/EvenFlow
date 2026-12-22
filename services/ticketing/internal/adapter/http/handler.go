@@ -25,9 +25,15 @@ type PurchaseLimitReader interface {
 	Execute(ctx context.Context, eventID, identityID string) (port.PurchaseLimit, error)
 }
 
+// BotGuard evaluates behavioral and device signals before creating a hold (EV-173 / E8).
+type BotGuard interface {
+	Check(ctx context.Context, eventID, identityID string, signals map[string]any) (allow bool, challenge bool, err error)
+}
+
 type Handler struct {
 	holds          HoldCreator
 	limits         PurchaseLimitReader
+	bots           BotGuard
 	ticketIssuer   TicketIssuer
 	ticketVerifier TicketVerifier
 	ticketChecker  TicketChecker
@@ -46,11 +52,19 @@ func (h *Handler) WithQueueTokens(secret []byte) *Handler {
 	return h
 }
 
+// WithBotGuard attaches an optional fail-open anti-bot evaluator for POST /holds (EV-173).
+func (h *Handler) WithBotGuard(bots BotGuard) *Handler {
+	h.bots = bots
+	return h
+}
+
 // Loai loi queue token. Tat ca 403: khach chua duoc vao mua ve theo nghia nay.
 const (
 	ProblemQueueTokenInvalid  = "/problems/queue-token-invalid"
 	ProblemQueueTokenExpired  = "/problems/queue-token-expired"
 	ProblemQueueTokenMismatch = "/problems/queue-token-mismatch"
+	ProblemBotChallenge       = "/problems/bot-challenge"
+	ProblemBotBlocked         = "/problems/bot-blocked"
 )
 
 func New(holds HoldCreator, log *slog.Logger) *Handler {
@@ -159,8 +173,10 @@ func (h *Handler) admittedJTI(w http.ResponseWriter, r *http.Request, eventID st
 }
 
 type createHoldRequest struct {
-	TicketTypeID string `json:"ticket_type_id"`
-	Quantity     int    `json:"quantity"`
+	TicketTypeID   string         `json:"ticket_type_id"`
+	Quantity       int            `json:"quantity"`
+	TurnstileToken string         `json:"turnstile_token,omitempty"`
+	Signals        map[string]any `json:"signals,omitempty"`
 }
 
 func (h *Handler) createHold(w http.ResponseWriter, r *http.Request) {
@@ -180,6 +196,37 @@ func (h *Handler) createHold(w http.ResponseWriter, r *http.Request) {
 	if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
 		httpx.WriteProblem(w, http.StatusBadRequest, "body khong hop le")
 		return
+	}
+
+	if h.bots != nil {
+		sig := make(map[string]any, len(req.Signals)+4)
+		for k, v := range req.Signals {
+			sig[k] = v
+		}
+		sig["_ip"] = r.RemoteAddr
+		if xff := r.Header.Get("X-Forwarded-For"); xff != "" {
+			sig["_ip"] = xff
+		}
+		sig["_ua"] = r.UserAgent()
+		sig["_device_fp"] = p.DeviceID
+		if tok := req.TurnstileToken; tok != "" {
+			sig["_turnstile_token"] = tok
+		} else if tok := r.Header.Get("X-Turnstile-Token"); tok != "" {
+			sig["_turnstile_token"] = tok
+		}
+
+		allow, challenge, err := h.bots.Check(r.Context(), eventID, p.ID, sig)
+		switch {
+		case err != nil:
+			// Fail-open when anti-bot is degraded so legitimate buyers are not blocked.
+			h.log.Error("antibot loi khi giu ve, tam thoi cho qua", "err", err)
+		case challenge:
+			httpx.WriteProblemType(w, http.StatusForbidden, ProblemBotChallenge, "can xac minh them truoc khi giu ve")
+			return
+		case !allow:
+			httpx.WriteProblemType(w, http.StatusForbidden, ProblemBotBlocked, "yeu cau giu ve bi tu choi")
+			return
+		}
 	}
 
 	out, err := h.holds.Execute(r.Context(), app.CreateHoldInput{

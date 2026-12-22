@@ -21,6 +21,7 @@ import (
 	"github.com/eventflow/eventflow/libs/go/idem"
 	"github.com/eventflow/eventflow/libs/go/loadsignal"
 	"github.com/eventflow/eventflow/libs/go/otelx"
+	antibotadapter "github.com/eventflow/eventflow/services/ticketing/internal/adapter/antibot"
 	httpadapter "github.com/eventflow/eventflow/services/ticketing/internal/adapter/http"
 	metricsadapter "github.com/eventflow/eventflow/services/ticketing/internal/adapter/metrics"
 	postgresadapter "github.com/eventflow/eventflow/services/ticketing/internal/adapter/postgres"
@@ -137,6 +138,10 @@ func run(log *slog.Logger) error {
 		WithOrders(app.NewGetOrder(repo, repo), app.NewCancelHold(repo, gate, log),
 			app.NewGetAvailability(availabilitySource{tiers: repo, stock: gate})).
 		WithOps(app.NewGetOpsInventory(repo), app.NewGetOrganizerSales(repo))
+	if abURL := env("ANTIBOT_URL", ""); abURL != "" {
+		h.WithBotGuard(antibotadapter.NewClient(abURL, 100*time.Millisecond))
+		log.Info("antibot da bat cho ticketing", "url", abURL)
+	}
 
 	// BR-O5. Dinh danh lay tu X-Identity-Id cho toi khi gateway cap JWT (giai doan 3); no nam
 	// trong hash cua request nen nguoi khac dung trung key khong nhan duoc response cua nhau.
