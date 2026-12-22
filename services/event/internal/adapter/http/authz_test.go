@@ -58,6 +58,9 @@ func TestAuthz_MaTranQuyenTheoRole(t *testing.T) {
 				if role != "" {
 					as(req, owner, role) // organizer o day CHINH LA chu su kien
 				}
+				if rt.method == http.MethodPost || rt.method == http.MethodPut {
+					withIdemKey(req, "k-authz-"+uuid.NewString())
+				}
 				rec := httptest.NewRecorder()
 				router.ServeHTTP(rec, req)
 
@@ -98,7 +101,7 @@ func TestAuthz_OrganizerKhacKhongDungDuocSuKienNguoiKhac(t *testing.T) {
 		evt := seedDraft(t, repo, owner)
 
 		rec := httptest.NewRecorder()
-		router.ServeHTTP(rec, as(httptest.NewRequest(c.method, pathFor(c.path, evt.ID), bytes.NewBufferString(c.body)), intruder, "organizer"))
+		router.ServeHTTP(rec, withIdemKey(as(httptest.NewRequest(c.method, pathFor(c.path, evt.ID), bytes.NewBufferString(c.body)), intruder, "organizer"), "k-cross-"+uuid.NewString()))
 		if rec.Code != http.StatusForbidden {
 			t.Fatalf("%s %s boi organizer khac: %d, muon 403", c.method, c.path, rec.Code)
 		}
@@ -121,7 +124,7 @@ func TestAuthz_GiaDanhQuaBodyBiChan(t *testing.T) {
 		"starts_at": time.Now().Add(48 * time.Hour), "sale_start_at": time.Now().Add(24 * time.Hour),
 	})
 	rec := httptest.NewRecorder()
-	router.ServeHTTP(rec, as(httptest.NewRequest("POST", "/api/v1/events", bytes.NewReader(body)), owner, "organizer"))
+	router.ServeHTTP(rec, withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events", bytes.NewReader(body)), owner, "organizer"), "k-fake-1"))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("tao su kien danh nghia nguoi khac: %d, muon 403", rec.Code)
 	}
@@ -137,7 +140,7 @@ func TestAuthz_GiaDanhQuaBodyBiChan(t *testing.T) {
 		"title": "Mine", "starts_at": time.Now().Add(48 * time.Hour), "sale_start_at": time.Now().Add(24 * time.Hour),
 	})
 	rec = httptest.NewRecorder()
-	router.ServeHTTP(rec, as(httptest.NewRequest("POST", "/api/v1/events", bytes.NewReader(body)), owner, "organizer"))
+	router.ServeHTTP(rec, withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events", bytes.NewReader(body)), owner, "organizer"), "k-mine-1"))
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("tao su kien: %d %s", rec.Code, rec.Body)
 	}
@@ -151,8 +154,8 @@ func TestAuthz_GiaDanhQuaBodyBiChan(t *testing.T) {
 	evt := seedPending(t, repo, owner)
 	modID := uuid.New()
 	rec = httptest.NewRecorder()
-	router.ServeHTTP(rec, as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/reject",
-		bytes.NewBufferString(`{"moderator_id":"`+uuid.NewString()+`","reason":"x"}`)), modID, "moderator"))
+	router.ServeHTTP(rec, withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/reject",
+		bytes.NewBufferString(`{"moderator_id":"`+uuid.NewString()+`","reason":"x"}`)), modID, "moderator"), "k-mod-fake-1"))
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("moderator_id lech token: %d, muon 403", rec.Code)
 	}
@@ -167,7 +170,7 @@ func TestAuthz_DuyetGhiModeratorTuToken(t *testing.T) {
 
 	modID := uuid.New()
 	rec := httptest.NewRecorder()
-	router.ServeHTTP(rec, as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/approve", nil), modID, "moderator"))
+	router.ServeHTTP(rec, withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/approve", nil), modID, "moderator"), "k-approve-token-1"))
 	if rec.Code != http.StatusOK {
 		t.Fatalf("duyet: %d %s", rec.Code, rec.Body)
 	}
