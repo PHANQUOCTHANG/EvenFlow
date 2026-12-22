@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 import { useServerCountdown } from "@/hooks/use-server-countdown";
+import type { ClientSignals } from "@/lib/fingerprint";
 import {
   cancelHold,
   clearActiveHold,
@@ -29,7 +30,11 @@ export interface UseHoldTimerReturn {
   expired: boolean;
   ready: boolean;
   error: HoldClientError | null;
-  createHold: (ticketTypeId: string, quantity: number) => Promise<boolean>;
+  createHold: (
+    ticketTypeId: string,
+    quantity: number,
+    signals?: ClientSignals,
+  ) => Promise<boolean>;
   resetHold: () => void;
   /** AC-11: huy hold dang active (DELETE /v1/holds/{id}). Chi goi sau khi nguoi mua xac nhan. */
   cancelActiveHold: () => Promise<CancelHoldOutcome>;
@@ -103,7 +108,11 @@ export function useHoldTimer({
   }, [hold, countdown.ready, countdown.expired, holdState, eventId]);
 
   const createHold = useCallback(
-    async (ticketTypeId: string, quantity: number): Promise<boolean> => {
+    async (
+      ticketTypeId: string,
+      quantity: number,
+      signals?: ClientSignals,
+    ): Promise<boolean> => {
       // Chặn duplicate click khi đang tạo (BR-O5)
       if (holdState === "creating" || isCreatingRef.current) {
         return false;
@@ -130,6 +139,7 @@ export function useHoldTimer({
           ticketTypeId,
           quantity,
           queueToken: effectiveToken,
+          ...(signals ? { signals } : {}),
         });
 
         setHold(result);

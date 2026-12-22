@@ -1,12 +1,17 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useLocale, useT } from "@/components/i18n/locale-provider";
 import { Button, ServerExpiryCountdown, Spinner } from "@/components/ui";
 import { useServerCountdown } from "@/hooks/use-server-countdown";
 import { useServerTimeSync } from "@/hooks/use-server-time-sync";
+import {
+  createSignalTracker,
+  stashPendingJoinSignals,
+  type SignalTracker,
+} from "@/lib/fingerprint";
 import type { EventStatus } from "@/lib/types/event";
 import {
   type JitterOptions,
@@ -45,12 +50,29 @@ export function EventActionPanel({
 
   const [isJittering, setIsJittering] = useState(false);
   const [jitterProgress, setJitterProgress] = useState<JitterProgress | null>(null);
+  const trackerRef = useRef<SignalTracker | null>(null);
+
+  useEffect(() => {
+    const tracker = createSignalTracker();
+    tracker.start();
+    trackerRef.current = tracker;
+    return () => {
+      tracker.stop();
+      trackerRef.current = null;
+    };
+  }, []);
 
   // Da mo ban khi backend danh dau ON_SALE hoac su kien SCHEDULED da vuot qua moc saleStartAt tren server
   const isTimeForSale = state === "ON_SALE" || (state === "SCHEDULED" && ready && expired);
 
   const handleAction = async () => {
     if (!isTimeForSale || isJittering) return;
+
+    // Capture signals BEFORE jitter delay so render_to_click_ms reflects real reaction time (EV-173).
+    const tracker = trackerRef.current;
+    if (tracker) {
+      stashPendingJoinSignals(eventId, tracker.snapshot({ clicked: true }));
+    }
 
     setIsJittering(true);
 

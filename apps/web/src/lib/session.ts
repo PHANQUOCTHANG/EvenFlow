@@ -299,7 +299,15 @@ export function getStoredRefreshToken(): string | null {
 }
 
 /** Tien to khoa sessionStorage cua luong mua ve; xoa khi dang xuat de nguoi dung sau khong doc duoc (F-17). */
-const BUY_FLOW_PREFIXES = ["ef:queue:token:", "evenflow_hold_", "evenflow_order_", "ef:issue:", "ef:pay:", "ef:hold:"];
+const BUY_FLOW_PREFIXES = [
+  "ef:queue:token:",
+  "evenflow_hold_",
+  "evenflow_order_",
+  "ef:issue:",
+  "ef:pay:",
+  "ef:hold:",
+  "ef:signals:",
+];
 
 export function clearBuyFlowStorage(): void {
   try {

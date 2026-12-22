@@ -14,6 +14,7 @@ import { useHoldTimer } from "@/hooks/use-hold-timer";
 import { useServerTimeSync } from "@/hooks/use-server-time-sync";
 import { useT } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/cn";
+import { createSignalTracker, type SignalTracker } from "@/lib/fingerprint";
 import type { HoldClientError } from "@/lib/hold-client";
 import { clearQueueToken } from "@/lib/queue-token";
 import type { EventDetailSnapshot } from "@/lib/event-service";
@@ -87,6 +88,17 @@ export function CheckoutView({
     hold?.ticketTypeId ?? event.tiers[0]?.id ?? null,
   );
   const [quantity, setQuantity] = useState<number>(hold?.quantity ?? 1);
+  const trackerRef = useRef<SignalTracker | null>(null);
+
+  useEffect(() => {
+    const tracker = createSignalTracker();
+    tracker.start();
+    trackerRef.current = tracker;
+    return () => {
+      tracker.stop();
+      trackerRef.current = null;
+    };
+  }, []);
 
   // Dong bo tier dang chon voi active hold neu co
   const activeTierId = hold?.ticketTypeId ?? selectedTierId;
@@ -109,7 +121,11 @@ export function CheckoutView({
   const handlePrimaryAction = async () => {
     if (holdState === "idle") {
       if (!activeTierId || activeQuantity <= 0) return;
-      await createHold(activeTierId, activeQuantity);
+      const signals = trackerRef.current?.snapshot({
+        clicked: true,
+        includeSeatSequence: true,
+      });
+      await createHold(activeTierId, activeQuantity, signals);
     } else if (holdState === "active" && hold) {
       if (onProceedToPayment) {
         onProceedToPayment(hold.orderId, hold.holdId);
@@ -287,6 +303,7 @@ export function CheckoutView({
                   hasActiveHoldElsewhere={hasActiveHoldElsewhere}
                   onQuantityChange={(nextQty) => {
                     if (holdState === "active") return; // Khoa sua so luong khi da active hold
+                    trackerRef.current?.recordAction(`${tier.id}:${nextQty}`);
                     setSelectedTierId(tier.id);
                     setQuantity(nextQty);
                   }}

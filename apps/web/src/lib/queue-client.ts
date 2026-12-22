@@ -19,6 +19,7 @@
  */
 
 import { apiFetch, readProblem } from "@/lib/api-client";
+import type { ClientSignals } from "@/lib/fingerprint";
 
 export type QueueState = "LOBBY" | "QUEUED" | "ADMITTED" | "EXPIRED" | "SOLD_OUT" | "UNKNOWN";
 
@@ -48,7 +49,7 @@ export function jitterDelay(maxMs = MAX_JITTER_MS): number {
  */
 export async function joinQueue(
   eventId: string,
-  signals: Record<string, unknown>,
+  signals: ClientSignals | Record<string, unknown>,
   opts: { jitter?: boolean; signal?: AbortSignal } = {},
 ): Promise<JoinResponse> {
   if (opts.jitter !== false) {
