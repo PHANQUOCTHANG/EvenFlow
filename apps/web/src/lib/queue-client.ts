@@ -50,17 +50,25 @@ export function jitterDelay(maxMs = MAX_JITTER_MS): number {
 export async function joinQueue(
   eventId: string,
   signals: ClientSignals | Record<string, unknown>,
-  opts: { jitter?: boolean; signal?: AbortSignal } = {},
+  opts: { jitter?: boolean; signal?: AbortSignal; turnstileToken?: string } = {},
 ): Promise<JoinResponse> {
   if (opts.jitter !== false) {
     await sleep(jitterDelay());
+  }
+
+  const trimmedToken = opts.turnstileToken?.trim();
+  const payload: { signals: ClientSignals | Record<string, unknown>; turnstile_token?: string } = {
+    signals,
+  };
+  if (trimmedToken) {
+    payload.turnstile_token = trimmedToken;
   }
 
   // Di qua apiFetch: Bearer tu phien dang nhap (AC-3, AC-9); khong cookie.
   const res = await apiFetch(`/v1/events/${encodeURIComponent(eventId)}/queue/join`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ signals }),
+    body: JSON.stringify(payload),
     signal: opts.signal,
   });
 
@@ -102,10 +110,12 @@ export async function joinWaitlist(
   return res.json();
 }
 
-/** Ma loi cua QueueError. 403 otp-required / device-required duoc tach rieng de UI huong dan nguoi dung (AC-9). */
+/** Ma loi cua QueueError. 403 otp-required / device-required / bot-challenge / bot-blocked duoc tach rieng (AC-9, EV-176). */
 export type QueueErrorCode =
   | "OTP_REQUIRED"
   | "DEVICE_REQUIRED"
+  | "BOT_CHALLENGE"
+  | "BOT_BLOCKED"
   | "NOT_SOLD_OUT"
   | "WAITLIST_UNAVAILABLE"
   | "FORBIDDEN"
@@ -114,6 +124,8 @@ export type QueueErrorCode =
 
 const PROBLEM_OTP_REQUIRED = "/problems/otp-required";
 const PROBLEM_DEVICE_REQUIRED = "/problems/device-required";
+const PROBLEM_BOT_CHALLENGE = "/problems/bot-challenge";
+const PROBLEM_BOT_BLOCKED = "/problems/bot-blocked";
 
 /** Doi Response loi thanh QueueError (status + detail + code theo `type` cua RFC 7807). */
 export async function queueErrorFrom(res: Response): Promise<QueueError> {
@@ -123,6 +135,8 @@ export async function queueErrorFrom(res: Response): Promise<QueueError> {
   if (res.status === 403) {
     if (p.type === PROBLEM_OTP_REQUIRED) code = "OTP_REQUIRED";
     else if (p.type === PROBLEM_DEVICE_REQUIRED) code = "DEVICE_REQUIRED";
+    else if (p.type === PROBLEM_BOT_CHALLENGE) code = "BOT_CHALLENGE";
+    else if (p.type === PROBLEM_BOT_BLOCKED) code = "BOT_BLOCKED";
     else code = "FORBIDDEN";
   } else if (res.status === 409 && p.type === PROBLEM_NOT_SOLD_OUT) {
     code = "NOT_SOLD_OUT";

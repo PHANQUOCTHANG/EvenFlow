@@ -307,6 +307,7 @@ const BUY_FLOW_PREFIXES = [
   "ef:pay:",
   "ef:hold:",
   "ef:signals:",
+  "ef:turnstile:",
 ];
 
 export function clearBuyFlowStorage(): void {

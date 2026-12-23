@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { AdmitBanner } from "@/components/queue/admit-banner";
 import { QueuePosition } from "@/components/queue/queue-position";
 import { QueueStatusPanel } from "@/components/queue/queue-status-panel";
+import { TurnstileWidget } from "@/components/queue/turnstile-widget";
 import { ChatPanel } from "@/components/assistant/chat-panel";
 import { useT } from "@/components/i18n/locale-provider";
 import { Badge, Button, Spinner } from "@/components/ui";
@@ -22,16 +23,21 @@ import {
 import { joinQueue, joinWaitlist, QueueError } from "@/lib/queue-client";
 import { cn } from "@/lib/cn";
 import { clearQueueToken, readQueueToken, saveQueueToken } from "@/lib/queue-token";
+import { consumePendingTurnstileToken } from "@/lib/turnstile";
 
 export interface WaitingRoomProps {
   eventId: string;
   eventTitle?: string;
   autoRedirect?: boolean;
+  turnstileSiteKey?: string | null;
   className?: string;
 }
 
-/** Loi join co the hanh dong duoc (AC-9): otp-required / device-required co huong dan rieng. */
-type JoinFailure = { kind: "otp" | "device" | "auth" | "generic"; message?: string };
+/** Loi join co the hanh dong duoc (AC-9, EV-176): otp/device/challenge/blocked co huong dan rieng. */
+type JoinFailure = {
+  kind: "otp" | "device" | "auth" | "challenge" | "blocked" | "generic";
+  message?: string;
+};
 
 type WaitlistStatus =
   | { kind: "idle" }
@@ -44,6 +50,7 @@ export function WaitingRoom({
   eventId,
   eventTitle,
   autoRedirect = true,
+  turnstileSiteKey,
   className,
 }: WaitingRoomProps) {
   const router = useRouter();
@@ -57,11 +64,14 @@ export function WaitingRoom({
   // Het ve han luc join (EV-146): khong co token de poll, nen trang thai den thang tu ket qua join.
   const [soldOut, setSoldOut] = useState(false);
   const [waitlistState, setWaitlistState] = useState<WaitlistStatus>({ kind: "idle" });
-  // Moi lan tang = vao lai hang (token cu bi tu choi). Idempotent theo BR-Q3 nen khong mat cho.
+  // Moi lan tang = vao lai hang (token cu bi tu choi hoac vuot challenge Turnstile). Idempotent theo BR-Q3.
   const [joinAttempt, setJoinAttempt] = useState(0);
+  const [challengeAttempt, setChallengeAttempt] = useState(0);
+  const [challengeNotice, setChallengeNotice] = useState<string | null>(null);
   const redirectedRef = useRef(false);
   const rejoinedRef = useRef(false);
   const trackerRef = useRef<SignalTracker | null>(null);
+  const challengeTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     const tracker = createSignalTracker();
@@ -99,6 +109,7 @@ export function WaitingRoom({
     let cancelled = false;
 
     async function initQueueToken() {
+      let submittedTurnstileToken: string | undefined;
       try {
         const savedToken = readQueueToken(eventId);
         if (savedToken) {
@@ -110,11 +121,22 @@ export function WaitingRoom({
         setIsJoining(true);
         setJoinError(null);
 
+        if (challengeTokenRef.current) {
+          submittedTurnstileToken = challengeTokenRef.current;
+          challengeTokenRef.current = null;
+        } else {
+          submittedTurnstileToken = consumePendingTurnstileToken(eventId) ?? undefined;
+        }
+
         const liveSignals = trackerRef.current?.snapshot() ?? createSignalTracker().snapshot();
         const pendingSignals = consumePendingJoinSignals(eventId);
         const signals = pendingSignals ? mergeSignals(pendingSignals, liveSignals) : liveSignals;
-        const res = await joinQueue(eventId, signals, { jitter: false });
+        const res = await joinQueue(eventId, signals, {
+          jitter: false,
+          turnstileToken: submittedTurnstileToken,
+        });
         if (!cancelled) {
+          setChallengeNotice(null);
           if (res.state === "SOLD_OUT" || !res.queue_token) {
             setSoldOut(true);
             return;
@@ -131,6 +153,14 @@ export function WaitingRoom({
               setJoinError({ kind: "otp" });
             } else if (err.code === "DEVICE_REQUIRED") {
               setJoinError({ kind: "device" });
+            } else if (err.code === "BOT_CHALLENGE") {
+              if (submittedTurnstileToken) {
+                setChallengeAttempt((n) => n + 1);
+                setChallengeNotice(t("waiting.challengeError"));
+              }
+              setJoinError({ kind: "challenge", message: err.message });
+            } else if (err.code === "BOT_BLOCKED") {
+              setJoinError({ kind: "blocked", message: err.message });
             } else if (err.status === 401) {
               // DEF-UI-001 (EV-202): 401 khi join = chua dang nhap -> man moi dang nhap co lien ket /auth/sign-in.
               setJoinError({ kind: "auth" });
@@ -158,7 +188,7 @@ export function WaitingRoom({
     return () => {
       cancelled = true;
     };
-  }, [eventId, joinAttempt]);
+  }, [eventId, joinAttempt, t]);
 
   // 2. Theo dõi trạng thái xếp hàng thông qua hook tối ưu
   const { snapshot, initialRank, connection, error } = useQueueStatus({
@@ -213,6 +243,66 @@ export function WaitingRoom({
           className="ef-focus-ring inline-flex items-center justify-center rounded-control border border-transparent bg-primary px-md py-sm text-label-md text-primary-fg hover:bg-primary-hover"
         >
           {t("checkout.signInAction")}
+        </Link>
+      </div>
+    );
+  }
+
+  // Thử thách Turnstile khi backend trả 403 /problems/bot-challenge (EV-176)
+  if (joinError?.kind === "challenge") {
+    return (
+      <div
+        role="region"
+        aria-label={t("waiting.challengeTitle")}
+        className={cn(
+          "flex flex-col items-center justify-center p-xl gap-md rounded-panel border border-border bg-surface text-center max-w-lg mx-auto",
+          className
+        )}
+      >
+        <span className="text-headline-md font-bold text-fg">{t("waiting.challengeTitle")}</span>
+        <p className="text-body-md text-fg-muted">{t("waiting.challengeBody")}</p>
+        {challengeNotice ? (
+          <p
+            role="alert"
+            className="w-full rounded-card border border-danger bg-danger-soft px-md py-sm text-body-sm text-danger"
+          >
+            {challengeNotice}
+          </p>
+        ) : null}
+        <TurnstileWidget
+          key={challengeAttempt}
+          siteKey={turnstileSiteKey}
+          action="queue-challenge"
+          appearance="always"
+          allowMockFallback={true}
+          onVerify={(tok) => {
+            challengeTokenRef.current = tok;
+            setChallengeNotice(null);
+            setJoinError(null);
+            setJoinAttempt((n) => n + 1);
+          }}
+        />
+      </div>
+    );
+  }
+
+  // Bị chặn hẳn khi backend trả 403 /problems/bot-blocked (EV-176)
+  if (joinError?.kind === "blocked") {
+    return (
+      <div
+        role="alert"
+        className={cn(
+          "flex flex-col items-center justify-center p-xl gap-md rounded-panel border border-danger bg-danger-soft text-center max-w-lg mx-auto",
+          className
+        )}
+      >
+        <span className="text-headline-md font-bold text-danger">{t("waiting.blockedTitle")}</span>
+        <p className="text-body-md text-fg">{t("waiting.blockedBody")}</p>
+        <Link
+          href="/events"
+          className="ef-focus-ring inline-flex items-center justify-center rounded-control border border-transparent bg-primary px-md py-sm text-label-md text-primary-fg hover:bg-primary-hover"
+        >
+          {t("waiting.backToEvents")}
         </Link>
       </div>
     );

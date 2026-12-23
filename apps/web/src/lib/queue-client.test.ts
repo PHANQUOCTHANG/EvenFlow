@@ -112,6 +112,48 @@ describe("joinQueue", () => {
     expect(e).toBeInstanceOf(Error);
     expect(e.status).toBe(429);
   });
+
+  it("EV-176: gui turnstile_token khi co va bo qua khi rong", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        jsonResponse({ state: "QUEUED", queue_token: "t1", rank: 1, is_new: true, poll_after_ms: 3000 }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ state: "QUEUED", queue_token: "t2", rank: 2, is_new: true, poll_after_ms: 3000 }),
+      );
+
+    await joinQueue(EVENT, { mouse_moves: 1 }, { jitter: false, turnstileToken: "  ts-tok  " });
+    await joinQueue(EVENT, { mouse_moves: 1 }, { jitter: false, turnstileToken: "   " });
+
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      signals: { mouse_moves: 1 },
+      turnstile_token: "ts-tok",
+    });
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({
+      signals: { mouse_moves: 1 },
+    });
+  });
+
+  it("EV-176: anh xa 403 bot-challenge va bot-blocked, giu 403 chung la FORBIDDEN", async () => {
+    const challengeErr = await queueErrorFrom(
+      jsonResponse({ type: "/problems/bot-challenge", detail: "can xac minh" }, { status: 403 }),
+    );
+    expect(challengeErr.status).toBe(403);
+    expect(challengeErr.code).toBe("BOT_CHALLENGE");
+
+    const blockedErr = await queueErrorFrom(
+      jsonResponse({ type: "/problems/bot-blocked", detail: "bi chan" }, { status: 403 }),
+    );
+    expect(blockedErr.status).toBe(403);
+    expect(blockedErr.code).toBe("BOT_BLOCKED");
+
+    const genericErr = await queueErrorFrom(
+      jsonResponse({ type: "/problems/forbidden", detail: "khong cho phep" }, { status: 403 }),
+    );
+    expect(genericErr.status).toBe(403);
+    expect(genericErr.code).toBe("FORBIDDEN");
+  });
 });
 
 describe("joinWaitlist (EVF-59)", () => {
