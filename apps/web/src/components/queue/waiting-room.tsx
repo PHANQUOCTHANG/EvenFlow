@@ -519,6 +519,7 @@ export function WaitingRoom({
       <ChatPanel
         eventId={eventId}
         eventTitle={eventTitle}
+        queueToken={token}
         isOpen={isAssistantOpen}
         onClose={() => setIsAssistantOpen(false)}
       />
