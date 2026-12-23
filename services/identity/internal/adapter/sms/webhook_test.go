@@ -7,6 +7,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 
@@ -16,6 +17,7 @@ import (
 func TestWebhookNotifier_SendOTP_SuccessAndNormalization(t *testing.T) {
 	ctx := context.Background()
 	var (
+		mu             sync.Mutex
 		gotMethod      string
 		gotContentType string
 		gotAuth        string
@@ -23,12 +25,16 @@ func TestWebhookNotifier_SendOTP_SuccessAndNormalization(t *testing.T) {
 	)
 
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var payload smsPayload
+		if err := json.NewDecoder(r.Body).Decode(&payload); err != nil {
+			t.Errorf("decode payload: %v", err)
+		}
+		mu.Lock()
 		gotMethod = r.Method
 		gotContentType = r.Header.Get("Content-Type")
 		gotAuth = r.Header.Get("Authorization")
-		if err := json.NewDecoder(r.Body).Decode(&gotPayload); err != nil {
-			t.Errorf("decode payload: %v", err)
-		}
+		gotPayload = payload
+		mu.Unlock()
 		w.WriteHeader(http.StatusAccepted)
 	}))
 	defer ts.Close()
@@ -38,20 +44,23 @@ func TestWebhookNotifier_SendOTP_SuccessAndNormalization(t *testing.T) {
 		if err := n.SendOTP(ctx, rawPhone, "654321"); err != nil {
 			t.Fatalf("unexpected error for %q: %v", rawPhone, err)
 		}
-		if gotMethod != http.MethodPost {
-			t.Fatalf("method = %q, want POST", gotMethod)
+		mu.Lock()
+		method, contentType, auth, payload := gotMethod, gotContentType, gotAuth, gotPayload
+		mu.Unlock()
+		if method != http.MethodPost {
+			t.Fatalf("method = %q, want POST", method)
 		}
-		if gotContentType != "application/json" {
-			t.Fatalf("content-type = %q, want application/json", gotContentType)
+		if contentType != "application/json" {
+			t.Fatalf("content-type = %q, want application/json", contentType)
 		}
-		if gotAuth != "Bearer secret-key" {
-			t.Fatalf("authorization = %q, want Bearer secret-key", gotAuth)
+		if auth != "Bearer secret-key" {
+			t.Fatalf("authorization = %q, want Bearer secret-key", auth)
 		}
-		if gotPayload.To != "84987654321" {
-			t.Fatalf("payload.to = %q, want 84987654321", gotPayload.To)
+		if payload.To != "84987654321" {
+			t.Fatalf("payload.to = %q, want 84987654321", payload.To)
 		}
-		if !strings.Contains(gotPayload.Message, "654321") {
-			t.Fatalf("payload.message missing OTP: %q", gotPayload.Message)
+		if !strings.Contains(payload.Message, "654321") {
+			t.Fatalf("payload.message missing OTP: %q", payload.Message)
 		}
 	}
 }
@@ -120,9 +129,14 @@ func TestWebhookNotifier_ForPurpose_MessagesAndSharedBreaker(t *testing.T) {
 }
 
 func TestWebhookNotifier_NoAuthHeaderWhenAPIKeyEmpty(t *testing.T) {
-	var authHeader string
+	var (
+		mu         sync.Mutex
+		authHeader string
+	)
 	ts := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
 		authHeader = r.Header.Get("Authorization")
+		mu.Unlock()
 		w.WriteHeader(http.StatusOK)
 	}))
 	defer ts.Close()
@@ -131,8 +145,11 @@ func TestWebhookNotifier_NoAuthHeaderWhenAPIKeyEmpty(t *testing.T) {
 	if err := n.SendOTP(context.Background(), "0912345678", "123456"); err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if authHeader != "" {
-		t.Fatalf("expected empty Authorization header, got %q", authHeader)
+	mu.Lock()
+	gotAuth := authHeader
+	mu.Unlock()
+	if gotAuth != "" {
+		t.Fatalf("expected empty Authorization header, got %q", gotAuth)
 	}
 }
 

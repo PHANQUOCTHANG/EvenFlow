@@ -197,7 +197,18 @@ func TestRequestOTP_SMSLogCheSoVaKhongLoOTP(t *testing.T) {
 		t.Fatal(err)
 	}
 	waitCalled(t, smsN)
-	out := logs.String()
+	deadline := time.Now().Add(2 * time.Second)
+	var out string
+	for {
+		out = logs.String()
+		if strings.Contains(out, "khong gui duoc SMS OTP") {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("het thoi gian cho log loi gui SMS OTP: %s", out)
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
 	otp := rc.otpStore["0912345678"]
 	for _, forbidden := range []string{"0912345678", "84912345678", otp} {
 		if strings.Contains(out, forbidden) {
