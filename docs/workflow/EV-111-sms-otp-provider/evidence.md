@@ -67,3 +67,43 @@ COMPOSE_EXIT=0
 ## 5. Integration / High-load / E2E
 
 - Không áp dụng cho unit scope này (`services/identity` SMS webhook adapter dùng `httptest.NewServer`; không đổi DB schema, Redis Lua hay RabbitMQ topology).
+
+## 6. Sửa lỗi CI `-race` (`fix/EV-111-sms-otp-log-race`)
+
+- **Nguyên nhân:** `captureLogs(t)` trong `services/identity/internal/app/pii_test.go` dùng `bytes.Buffer` không đồng bộ; goroutine nền ghi `slog.Error` khi SMS lỗi trong `TestRequestOTP_SMSLogCheSoVaKhongLoOTP` tranh chấp với `logs.String()`.
+- **Cách sửa:** Bọc `bytes.Buffer` bằng `lockedBuffer` (`sync.Mutex`) trong `pii_test.go`; chờ log lỗi `"khong gui duoc SMS OTP"` có deadline trong `otp_delivery_test.go`; bổ sung `sync.Mutex` cho biến chia sẻ trong `httptest.NewServer` ở `webhook_test.go`.
+
+### Xác minh thật với `-race` (`golang:1.26`)
+```text
+$ docker run --rm -v c:/Users/ADMIN/OneDrive/Documents/GitHub/EvenFlow-:/src -v eventflow-gomod:/go/pkg/mod -v eventflow-gocache:/root/.cache/go-build -w /src/services/identity golang:1.26 sh -c "go vet ./... && go test ./... -race -count=1 && go test ./internal/app/... ./internal/adapter/sms/... -race -count=10 && go build ./... && go test -covermode=atomic -coverprofile=/tmp/cover.out ./internal/domain/... ./internal/app/... && go tool cover -func=/tmp/cover.out | tail -1"
+?   	github.com/eventflow/eventflow/services/identity/cmd/server	[no test files]
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/http	1.171s
+?   	github.com/eventflow/eventflow/services/identity/internal/adapter/postgres	[no test files]
+?   	github.com/eventflow/eventflow/services/identity/internal/adapter/redis	[no test files]
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/sms	1.210s
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/smtp	1.161s
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/telegram	1.175s
+ok  	github.com/eventflow/eventflow/services/identity/internal/app	1.306s
+ok  	github.com/eventflow/eventflow/services/identity/internal/config	1.038s
+ok  	github.com/eventflow/eventflow/services/identity/internal/domain	1.414s
+ok  	github.com/eventflow/eventflow/services/identity/internal/app	3.201s
+ok  	github.com/eventflow/eventflow/services/identity/internal/adapter/sms	1.477s
+ok  	github.com/eventflow/eventflow/services/identity/internal/domain	0.904s	coverage: 96.2% of statements
+ok  	github.com/eventflow/eventflow/services/identity/internal/app	0.208s	coverage: 89.8% of statements
+total:											(statements)			90.8%
+```
+
+### `golangci-lint` & `archlint`
+```text
+$ golangci-lint run --no-config --enable=errcheck,govet,staticcheck,unused,ineffassign,gocritic ./internal/app/... ./internal/adapter/sms/...
+internal/app/vneid_callback_test.go:50:18: Error return value of `conn.Close` is not checked (errcheck)
+	defer conn.Close()
+	                ^
+1 issues:
+* errcheck: 1
+```
+(0 lỗi trên các file đã sửa; 1 cảnh báo cũ tại `vneid_callback_test.go:50` ngoài phạm vi.)
+```text
+$ go run ./cmd/archlint -root ..
+archlint: OK
+```

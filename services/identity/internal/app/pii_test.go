@@ -5,20 +5,39 @@ import (
 	"context"
 	"log/slog"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/eventflow/eventflow/libs/go/pii"
 	"github.com/eventflow/eventflow/services/identity/internal/app"
 )
 
+// lockedBuffer bao ve bytes.Buffer khi goroutine nen ghi log song song voi test doc log.
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
 // captureLogs chuyen slog mac dinh vao buffer (qua bo loc PII nhu main) trong mot test.
-func captureLogs(t *testing.T) *bytes.Buffer {
+func captureLogs(t *testing.T) *lockedBuffer {
 	t.Helper()
-	var buf bytes.Buffer
+	buf := &lockedBuffer{}
 	prev := slog.Default()
-	slog.SetDefault(slog.New(pii.NewRedactingHandler(slog.NewJSONHandler(&buf, nil))))
+	slog.SetDefault(slog.New(pii.NewRedactingHandler(slog.NewJSONHandler(buf, nil))))
 	t.Cleanup(func() { slog.SetDefault(prev) })
-	return &buf
+	return buf
 }
 
 // EV-115: OTP khong bao gio vao log; khong co kenh gui that thi chi kenh dev nhan.
