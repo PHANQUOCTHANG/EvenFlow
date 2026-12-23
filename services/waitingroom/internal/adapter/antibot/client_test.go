@@ -47,12 +47,12 @@ func TestCheck_MapsPayloadAndReadsDecision(t *testing.T) {
 		"_ip": "203.0.113.5", "_ua": "Mozilla/5.0", "_device_fp": "fp-9", "_turnstile_token": "tok",
 		"mouse_moves": 3,
 	}
-	allow, challenge, err := cl.Check(context.Background(), "ev-1", "id-1", signals)
+	allow, challenge, slowLane, err := cl.Check(context.Background(), "ev-1", "id-1", signals)
 	if err != nil {
 		t.Fatalf("Check: %v", err)
 	}
-	if allow || !challenge {
-		t.Errorf("allow=%v challenge=%v, mong false/true theo phan hoi antibot", allow, challenge)
+	if allow || !challenge || slowLane {
+		t.Errorf("allow=%v challenge=%v slowLane=%v, mong false/true/false theo phan hoi antibot", allow, challenge, slowLane)
 	}
 	if c.method != http.MethodPost || c.path != "/internal/v1/antibot/evaluate" || !strings.HasPrefix(c.ctype, "application/json") {
 		t.Errorf("request sai: %s %s %s", c.method, c.path, c.ctype)
@@ -71,12 +71,37 @@ func TestCheck_MapsPayloadAndReadsDecision(t *testing.T) {
 	}
 }
 
+// EV-176: doc dung co slow_lane tu antibot-svc (shadow slow lane 0.60..0.85) va block (allow=false).
+func TestCheck_ReadsSlowLane(t *testing.T) {
+	t.Run("slow_lane true", func(t *testing.T) {
+		srv, _ := serve(t, http.StatusOK, `{"allow":true,"challenge":false,"slow_lane":true}`)
+		allow, challenge, slowLane, err := antibotadapter.NewClient(srv.URL, time.Second).Check(context.Background(), "ev-1", "id-1", nil)
+		if err != nil {
+			t.Fatalf("Check: %v", err)
+		}
+		if !allow || challenge || !slowLane {
+			t.Fatalf("allow=%v challenge=%v slowLane=%v, mong true/false/true", allow, challenge, slowLane)
+		}
+	})
+
+	t.Run("block khong slow_lane", func(t *testing.T) {
+		srv, _ := serve(t, http.StatusOK, `{"allow":false,"challenge":false,"slow_lane":false}`)
+		allow, challenge, slowLane, err := antibotadapter.NewClient(srv.URL, time.Second).Check(context.Background(), "ev-1", "id-1", nil)
+		if err != nil {
+			t.Fatalf("Check: %v", err)
+		}
+		if allow || challenge || slowLane {
+			t.Fatalf("allow=%v challenge=%v slowLane=%v, mong false/false/false", allow, challenge, slowLane)
+		}
+	})
+}
+
 // Khong co _ip/_ua/... thi payload khong chua cac truong do.
 func TestCheck_OmitsOptionalFields(t *testing.T) {
 	srv, c := serve(t, http.StatusOK, `{"allow":true,"challenge":false}`)
-	allow, challenge, err := antibotadapter.NewClient(srv.URL, time.Second).Check(context.Background(), "ev", "id", map[string]any{"x": 1})
-	if err != nil || !allow || challenge {
-		t.Fatalf("allow=%v challenge=%v err=%v", allow, challenge, err)
+	allow, challenge, slowLane, err := antibotadapter.NewClient(srv.URL, time.Second).Check(context.Background(), "ev", "id", map[string]any{"x": 1})
+	if err != nil || !allow || challenge || slowLane {
+		t.Fatalf("allow=%v challenge=%v slowLane=%v err=%v", allow, challenge, slowLane, err)
 	}
 	for _, k := range []string{"ip", "user_agent", "device_fp", "turnstile_token"} {
 		if _, ok := c.body[k]; ok {
@@ -107,12 +132,12 @@ func TestCheck_FailOpen(t *testing.T) {
 	}
 	for name, mk := range cases {
 		t.Run(name, func(t *testing.T) {
-			allow, challenge, err := antibotadapter.NewClient(mk(t), time.Second).Check(context.Background(), "ev", "id", nil)
+			allow, challenge, slowLane, err := antibotadapter.NewClient(mk(t), time.Second).Check(context.Background(), "ev", "id", nil)
 			if err == nil {
 				t.Error("mong tra loi de caller ghi nhan")
 			}
-			if !allow || challenge {
-				t.Errorf("fail-open: allow=%v challenge=%v, mong true/false", allow, challenge)
+			if !allow || challenge || slowLane {
+				t.Errorf("fail-open: allow=%v challenge=%v slowLane=%v, mong true/false/false", allow, challenge, slowLane)
 			}
 		})
 	}
@@ -131,9 +156,9 @@ func TestCheck_TimeoutIsFailOpen(t *testing.T) {
 	defer close(release)
 
 	start := time.Now()
-	allow, challenge, err := antibotadapter.NewClient(srv.URL, 50*time.Millisecond).Check(context.Background(), "ev", "id", nil)
-	if err == nil || !allow || challenge {
-		t.Fatalf("allow=%v challenge=%v err=%v, mong fail-open kem loi", allow, challenge, err)
+	allow, challenge, slowLane, err := antibotadapter.NewClient(srv.URL, 50*time.Millisecond).Check(context.Background(), "ev", "id", nil)
+	if err == nil || !allow || challenge || slowLane {
+		t.Fatalf("allow=%v challenge=%v slowLane=%v err=%v, mong fail-open kem loi", allow, challenge, slowLane, err)
 	}
 	if d := time.Since(start); d > 2*time.Second {
 		t.Errorf("Check treo %v, timeout khong co tac dung", d)
@@ -153,9 +178,9 @@ func TestNewClient_NonPositiveTimeout_DefaultsToShort(t *testing.T) {
 	defer close(release)
 
 	start := time.Now()
-	allow, _, err := antibotadapter.NewClient(srv.URL, 0).Check(context.Background(), "ev", "id", nil)
-	if err == nil || !allow {
-		t.Fatalf("allow=%v err=%v, mong fail-open kem loi", allow, err)
+	allow, _, slowLane, err := antibotadapter.NewClient(srv.URL, 0).Check(context.Background(), "ev", "id", nil)
+	if err == nil || !allow || slowLane {
+		t.Fatalf("allow=%v slowLane=%v err=%v, mong fail-open kem loi", allow, slowLane, err)
 	}
 	if d := time.Since(start); d > 2*time.Second {
 		t.Errorf("timeout mac dinh khong ap dung, treo %v", d)
@@ -167,19 +192,19 @@ func TestCheck_CancelledContext(t *testing.T) {
 	srv, _ := serve(t, http.StatusOK, `{"allow":false}`)
 	ctx, cancel := context.WithCancel(context.Background())
 	cancel()
-	allow, _, err := antibotadapter.NewClient(srv.URL, time.Second).Check(ctx, "ev", "id", nil)
-	if err == nil || !allow {
-		t.Fatalf("allow=%v err=%v", allow, err)
+	allow, _, slowLane, err := antibotadapter.NewClient(srv.URL, time.Second).Check(ctx, "ev", "id", nil)
+	if err == nil || !allow || slowLane {
+		t.Fatalf("allow=%v slowLane=%v err=%v", allow, slowLane, err)
 	}
 }
 
 // signals khong ma hoa JSON duoc => fail-open voi loi, khong goi mang.
 func TestCheck_UnmarshalableSignals(t *testing.T) {
 	srv, c := serve(t, http.StatusOK, `{"allow":false}`)
-	allow, challenge, err := antibotadapter.NewClient(srv.URL, time.Second).Check(context.Background(), "ev", "id",
+	allow, challenge, slowLane, err := antibotadapter.NewClient(srv.URL, time.Second).Check(context.Background(), "ev", "id",
 		map[string]any{"bad": make(chan int)})
-	if err == nil || !allow || challenge {
-		t.Fatalf("allow=%v challenge=%v err=%v", allow, challenge, err)
+	if err == nil || !allow || challenge || slowLane {
+		t.Fatalf("allow=%v challenge=%v slowLane=%v err=%v", allow, challenge, slowLane, err)
 	}
 	if c.method != "" {
 		t.Error("khong duoc goi antibot khi khong ma hoa duoc payload")

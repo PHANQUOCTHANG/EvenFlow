@@ -44,9 +44,14 @@ type Heartbeater interface {
 	Heartbeat(ctx context.Context, eventID, token string) (HeartbeatResult, error)
 }
 
-// BotGuard cham diem rui ro truoc khi cho ghi danh (E8).
+// SlowLaneQueueStore la tuy chon ho tro ghi danh vao lan cham (shadow slow_lane, EV-176).
+type SlowLaneQueueStore interface {
+	JoinWithLane(ctx context.Context, eventID, identityID, newToken string, slowLane bool) (JoinResult, error)
+}
+
+// BotGuard cham diem rui ro truoc khi cho ghi danh (E8, EV-176).
 type BotGuard interface {
-	Check(ctx context.Context, eventID, identityID string, signals map[string]any) (allow bool, challenge bool, err error)
+	Check(ctx context.Context, eventID, identityID string, signals map[string]any) (allow bool, challenge bool, slowLane bool, err error)
 }
 
 // WaitlistJoiner dang ky khach vao waitlist sau khi su kien SOLD_OUT (EVF-59, BR-Q6).
@@ -204,6 +209,7 @@ func (h *Handler) join(w http.ResponseWriter, r *http.Request) {
 	var req joinRequest
 	_ = json.NewDecoder(r.Body).Decode(&req)
 
+	slowLane := false
 	if h.bots != nil {
 		sig := make(map[string]any, len(req.Signals)+4)
 		for k, v := range req.Signals {
@@ -221,7 +227,7 @@ func (h *Handler) join(w http.ResponseWriter, r *http.Request) {
 			sig["_turnstile_token"] = tok
 		}
 
-		allow, challenge, err := h.bots.Check(r.Context(), eventID, identityID, sig)
+		allow, challenge, sl, err := h.bots.Check(r.Context(), eventID, identityID, sig)
 		switch {
 		case err != nil:
 			// Anti-bot hong thi KHONG chan khach that. Fail-open o day la lua chon
@@ -229,15 +235,31 @@ func (h *Handler) join(w http.ResponseWriter, r *http.Request) {
 			// de lot vai bot trong vai phut.
 			h.log.Error("antibot loi, tam thoi cho qua", "err", err)
 		case challenge:
-			httpx.WriteProblem(w, http.StatusForbidden, "can xac minh them truoc khi vao hang cho")
+			httpx.WriteProblemType(w, http.StatusForbidden, ProblemBotChallenge, "can xac minh Turnstile truoc khi vao hang cho")
 			return
 		case !allow:
-			httpx.WriteProblem(w, http.StatusForbidden, "yeu cau bi tu choi")
+			httpx.WriteProblemType(w, http.StatusForbidden, ProblemBotBlocked, "yeu cau bi chan boi he thong chong bot")
 			return
+		case sl:
+			slowLane = true
 		}
 	}
 
-	res, err := h.store.Join(r.Context(), eventID, identityID, newToken())
+	var (
+		res JoinResult
+		err error
+	)
+	if slowLane {
+		// Khong log PII (EVF-15) va khong lo co slow_lane ra HTTP response (shadow mode).
+		h.log.Info("xep hang lan cham", "event", eventID, "slow_lane", true)
+		if slStore, ok := h.store.(SlowLaneQueueStore); ok {
+			res, err = slStore.JoinWithLane(r.Context(), eventID, identityID, newToken(), true)
+		} else {
+			res, err = h.store.Join(r.Context(), eventID, identityID, newToken())
+		}
+	} else {
+		res, err = h.store.Join(r.Context(), eventID, identityID, newToken())
+	}
 	if err != nil {
 		h.log.Error("join that bai", "event", eventID, "err", err)
 		httpx.WriteProblem(w, http.StatusServiceUnavailable, "phong cho dang qua tai, vui long thu lai")
@@ -411,4 +433,10 @@ const (
 	ProblemQueueTokenInvalid  = "/problems/queue-token-invalid"
 	ProblemQueueTokenExpired  = "/problems/queue-token-expired"
 	ProblemQueueTokenMismatch = "/problems/queue-token-mismatch"
+)
+
+// Loai loi anti-bot (EV-176 / EVF-103): tach biet challenge (bat Turnstile) va block (tu choi han).
+const (
+	ProblemBotChallenge = "/problems/bot-challenge"
+	ProblemBotBlocked   = "/problems/bot-blocked"
 )
