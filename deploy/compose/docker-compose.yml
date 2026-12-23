@@ -274,6 +274,9 @@ services:
       JWT_SECRET: "${JWT_SECRET:-dev-jwt-secret-change-me-0123456789}"
       SMTP_HOST: "mailpit"
       SMTP_PORT: "1025"
+      SMS_PROVIDER: "${SMS_PROVIDER:-}"
+      SMS_WEBHOOK_URL: "${SMS_WEBHOOK_URL:-}"
+      SMS_API_KEY: "${SMS_API_KEY:-}"
     depends_on:
       redis: {condition: service_healthy}
       migrate: {condition: service_completed_successfully}
