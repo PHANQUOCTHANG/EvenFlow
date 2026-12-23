@@ -19,6 +19,7 @@ import (
 	identityHttp "github.com/eventflow/eventflow/services/identity/internal/adapter/http"
 	"github.com/eventflow/eventflow/services/identity/internal/adapter/postgres"
 	"github.com/eventflow/eventflow/services/identity/internal/adapter/redis"
+	"github.com/eventflow/eventflow/services/identity/internal/adapter/sms"
 	"github.com/eventflow/eventflow/services/identity/internal/adapter/smtp"
 	"github.com/eventflow/eventflow/services/identity/internal/adapter/telegram"
 	"github.com/eventflow/eventflow/services/identity/internal/app"
@@ -106,10 +107,18 @@ func main() {
 	}
 
 	// - App (Use cases)
-	// OTP không có kênh gửi thật (SĐT, email chưa cấu hình SMTP): chỉ dev mới in ra stderr,
-	// che định danh, và không đi qua log (EV-115). Production: SĐT nhận OTP qua Telegram bot.
+	// OTP không có kênh gửi thật (SĐT, email chưa cấu hình SMTP/SMS): chỉ dev mới in ra stderr,
+	// che định danh, và không đi qua log (EV-115). Production: SĐT dùng SMS webhook hoặc Telegram bot.
 	var registerOpts []app.RegisterOption
 	var resetOpts []app.ForgotPasswordOption
+	if cfg.SMSWebhookEnabled() {
+		log.Info("SMS provider duoc cau hinh, se gui SMS OTP that.", "provider", cfg.SMSProvider)
+		smsClient := sms.NewWebhookNotifier(cfg.SMSWebhookURL, cfg.SMSAPIKey)
+		registerOpts = append(registerOpts, app.WithSMSNotifier(smsClient.ForPurpose(sms.PurposeRegister)))
+		resetOpts = append(resetOpts, app.WithResetSMSNotifier(smsClient.ForPurpose(sms.PurposeResetPassword)))
+	} else {
+		log.Warn("SMS provider chua duoc cau hinh, SDT se dung Telegram bot hoac kenh dev.")
+	}
 	if !strings.EqualFold(cfg.AppEnv, "production") {
 		sink := func(identifier, otp string) {
 			fmt.Fprintf(os.Stderr, "[DEV ONLY] OTP %s cho %s\n", otp, pii.Mask(identifier))

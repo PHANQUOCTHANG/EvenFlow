@@ -41,3 +41,85 @@ func TestLoad_ProductionBatBuocKhoa(t *testing.T) {
 		})
 	}
 }
+
+func TestLoad_SMSDefaultDisabled(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://x")
+	t.Setenv("APP_ENV", "")
+	t.Setenv("SMS_PROVIDER", "")
+	t.Setenv("SMS_WEBHOOK_URL", "")
+	t.Setenv("SMS_API_KEY", "")
+
+	c := config.Load()
+	if c.SMSWebhookEnabled() {
+		t.Fatalf("expected SMS webhook disabled by default, got provider=%q url=%q", c.SMSProvider, c.SMSWebhookURL)
+	}
+}
+
+func TestLoad_SMSExplicitNoneAndMock(t *testing.T) {
+	for _, provider := range []string{"none", "mock", " MOCK "} {
+		t.Run(provider, func(t *testing.T) {
+			t.Setenv("DATABASE_URL", "postgres://x")
+			t.Setenv("APP_ENV", "")
+			t.Setenv("SMS_PROVIDER", provider)
+			t.Setenv("SMS_WEBHOOK_URL", "https://sms.example.com/send")
+
+			c := config.Load()
+			if c.SMSWebhookEnabled() {
+				t.Fatalf("expected SMS webhook disabled for provider %q", provider)
+			}
+		})
+	}
+}
+
+func TestLoad_SMSWebhookConfigured(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://x")
+	t.Setenv("APP_ENV", "")
+	t.Setenv("SMS_PROVIDER", "webhook")
+	t.Setenv("SMS_WEBHOOK_URL", "https://sms.example.com/send")
+	t.Setenv("SMS_API_KEY", "secret-token")
+
+	c := config.Load()
+	if !c.SMSWebhookEnabled() {
+		t.Fatal("expected SMS webhook enabled")
+	}
+	if c.SMSProvider != "webhook" || c.SMSWebhookURL != "https://sms.example.com/send" || c.SMSAPIKey != "secret-token" {
+		t.Fatalf("unexpected SMS config: provider=%q url=%q apiKeySet=%v", c.SMSProvider, c.SMSWebhookURL, c.SMSAPIKey != "")
+	}
+}
+
+func TestLoad_SMSAutoEnablesWebhookWhenURLSet(t *testing.T) {
+	t.Setenv("DATABASE_URL", "postgres://x")
+	t.Setenv("APP_ENV", "")
+	t.Setenv("SMS_PROVIDER", "")
+	t.Setenv("SMS_WEBHOOK_URL", "http://sms.local/send")
+	t.Setenv("SMS_API_KEY", "")
+
+	c := config.Load()
+	if c.SMSProvider != "webhook" || !c.SMSWebhookEnabled() {
+		t.Fatalf("expected SMS auto-enabled as webhook, got provider=%q enabled=%v", c.SMSProvider, c.SMSWebhookEnabled())
+	}
+}
+
+func TestLoad_SMSInvalidConfigPanics(t *testing.T) {
+	cases := map[string]map[string]string{
+		"webhook missing url":   {"SMS_PROVIDER": "webhook", "SMS_WEBHOOK_URL": ""},
+		"webhook non-http url":  {"SMS_PROVIDER": "webhook", "SMS_WEBHOOK_URL": "ftp://bad.example.com/send"},
+		"webhook malformed url": {"SMS_PROVIDER": "webhook", "SMS_WEBHOOK_URL": "not-a-url"},
+		"unsupported provider":  {"SMS_PROVIDER": "twilio", "SMS_WEBHOOK_URL": "https://sms.example.com/send"},
+	}
+	for name, env := range cases {
+		t.Run(name, func(t *testing.T) {
+			t.Setenv("DATABASE_URL", "postgres://x")
+			t.Setenv("APP_ENV", "")
+			for k, v := range env {
+				t.Setenv(k, v)
+			}
+			defer func() {
+				if recover() == nil {
+					t.Fatalf("expected panic for %s", name)
+				}
+			}()
+			config.Load()
+		})
+	}
+}
