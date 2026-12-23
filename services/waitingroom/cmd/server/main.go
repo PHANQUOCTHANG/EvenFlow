@@ -134,6 +134,14 @@ func (s store) Join(ctx context.Context, eventID, identityID, token string) (htt
 	return httpadapter.JoinResult{State: r.State, Token: r.Token, Rank: r.Rank, IsNew: r.IsNew}, nil
 }
 
+func (s store) JoinWithLane(ctx context.Context, eventID, identityID, token string, slowLane bool) (httpadapter.JoinResult, error) {
+	r, err := s.q.JoinWithLane(ctx, eventID, identityID, token, slowLane)
+	if err != nil {
+		return httpadapter.JoinResult{}, err
+	}
+	return httpadapter.JoinResult{State: r.State, Token: r.Token, Rank: r.Rank, IsNew: r.IsNew}, nil
+}
+
 func (s store) Status(ctx context.Context, eventID, token string) (domain.Position, error) {
 	return s.q.Status(ctx, eventID, token)
 }
