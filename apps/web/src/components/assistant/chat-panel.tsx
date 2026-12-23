@@ -15,6 +15,7 @@ import { cn } from "@/lib/cn";
 export interface ChatPanelProps {
   eventId: string;
   eventTitle?: string;
+  queueToken?: string | null;
   isOpen: boolean;
   onClose: () => void;
   initialMode?: DegradationMode;
@@ -24,6 +25,7 @@ export interface ChatPanelProps {
 export function ChatPanel({
   eventId,
   eventTitle,
+  queueToken,
   isOpen,
   onClose,
   initialMode = "NORMAL",
@@ -38,7 +40,7 @@ export function ChatPanel({
     sendMessage,
     askFaq,
     setMode,
-  } = useAssistant({ eventId, initialMode });
+  } = useAssistant({ eventId, queueToken, initialMode });
 
   const [inputVal, setInputVal] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);
@@ -119,7 +121,7 @@ export function ChatPanel({
               className="text-label-sm text-fg-muted bg-surface-subtle px-xs py-xxs rounded-full border border-border"
               title="Hạn mức 10 câu hỏi trong 15 phút"
             >
-              Lượt: {quota.max - quota.used}/{quota.max}
+              Lượt: {Math.max(0, quota.max - quota.used)}/{quota.max}
             </span>
           )}
 
