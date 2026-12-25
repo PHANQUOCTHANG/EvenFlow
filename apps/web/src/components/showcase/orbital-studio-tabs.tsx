@@ -56,10 +56,10 @@ const STUDIO_TABS: StudioTabDef[] = [
 ];
 
 const DEMO_STAGE_TIERS: TicketTierSnapshot[] = [
-  { id: "studio-tier-vip", name: "Orbit VIP (Mẫu)", price: 2_500_000, availability: "FEW_LEFT" },
-  { id: "studio-tier-fanzone", name: "Fanzone A (Mẫu)", price: 1_450_000, availability: "AVAILABLE" },
-  { id: "studio-tier-ga", name: "Vé Tiêu Chuẩn GA (Mẫu)", price: 750_000, availability: "AVAILABLE" },
-  { id: "studio-tier-early", name: "Early Bird (Mẫu)", price: 490_000, availability: "SOLD_OUT" },
+  { id: "studio-tier-vip", name: "Orbit VIP (Mẫu)", price: 2_500_000, currency: "VND", availability: "FEW_LEFT" },
+  { id: "studio-tier-fanzone", name: "Fanzone A (Mẫu)", price: 1_450_000, currency: "VND", availability: "AVAILABLE" },
+  { id: "studio-tier-ga", name: "Vé Tiêu Chuẩn GA (Mẫu)", price: 750_000, currency: "VND", availability: "AVAILABLE" },
+  { id: "studio-tier-early", name: "Early Bird (Mẫu)", price: 490_000, currency: "VND", availability: "SOLD_OUT" },
 ];
 
 const DEMO_FUNNEL_STEPS: FunnelBarStep[] = [

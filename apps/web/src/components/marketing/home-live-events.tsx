@@ -13,7 +13,11 @@ const STATUS_PRIORITY: Record<EventStatus, number> = {
   SCHEDULED: 1,
   SOLD_OUT: 2,
   CLOSED: 3,
-  CANCELLED: 4,
+  COMPLETED: 4,
+  CANCELLED: 5,
+  DRAFT: 6,
+  PENDING_REVIEW: 7,
+  REJECTED: 8,
 };
 
 /** Tai toi da 3 su kien that sau khi mount tren trinh duyet (khong chan SSR/ISR). */
