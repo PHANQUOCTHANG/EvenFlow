@@ -24,11 +24,22 @@
   /* --- be mat & chu --- */
   --ef-bg: #f5f7fa;
   --ef-surface: #ffffff;
+  --ef-surface-raised: #ffffff;
   --ef-surface-subtle: #eeedff;
   --ef-fg: #182230;
   --ef-fg-muted: #526071;
   --ef-border: #dce2ea;
   --ef-border-strong: #d0d5dd;
+
+  /* --- vu tru quy dao toi gian (3D waiting room & auth stage) --- */
+  --ef-cosmos-bg: #070c18;
+  --ef-cosmos-surface: rgba(14, 23, 42, 0.74);
+  --ef-cosmos-border: rgba(148, 163, 184, 0.22);
+  --ef-cosmos-fg: #f1f5f9;
+  --ef-cosmos-fg-muted: #a3b1c4;
+  --ef-cosmos-ring: #7c76ff;
+  --ef-cosmos-amber: #f0b355;
+  --ef-cosmos-emerald: #45c78a;
 
   /* --- thuong hieu --- */
   --ef-brand: #18243a;
@@ -84,11 +95,21 @@
 
     --ef-bg: #0b1220;
     --ef-surface: #121c2e;
+    --ef-surface-raised: #17243c;
     --ef-surface-subtle: #221f4a;
     --ef-fg: #e8edf5;
     --ef-fg-muted: #a3b1c4;
     --ef-border: #27354a;
     --ef-border-strong: #3a4b66;
+
+    --ef-cosmos-bg: #050914;
+    --ef-cosmos-surface: rgba(11, 18, 32, 0.78);
+    --ef-cosmos-border: rgba(148, 163, 184, 0.24);
+    --ef-cosmos-fg: #f1f5f9;
+    --ef-cosmos-fg-muted: #a3b1c4;
+    --ef-cosmos-ring: #8b87f5;
+    --ef-cosmos-amber: #f0b355;
+    --ef-cosmos-emerald: #45c78a;
 
     --ef-brand: #121c2e;
     --ef-brand-soft: #27354a;
@@ -129,11 +150,21 @@
 
   --ef-bg: #0b1220;
   --ef-surface: #121c2e;
+  --ef-surface-raised: #17243c;
   --ef-surface-subtle: #221f4a;
   --ef-fg: #e8edf5;
   --ef-fg-muted: #a3b1c4;
   --ef-border: #27354a;
   --ef-border-strong: #3a4b66;
+
+  --ef-cosmos-bg: #050914;
+  --ef-cosmos-surface: rgba(11, 18, 32, 0.78);
+  --ef-cosmos-border: rgba(148, 163, 184, 0.24);
+  --ef-cosmos-fg: #f1f5f9;
+  --ef-cosmos-fg-muted: #a3b1c4;
+  --ef-cosmos-ring: #8b87f5;
+  --ef-cosmos-amber: #f0b355;
+  --ef-cosmos-emerald: #45c78a;
 
   --ef-brand: #121c2e;
   --ef-brand-soft: #27354a;
@@ -170,11 +201,16 @@
 @theme inline {
   --color-bg: var(--ef-bg);
   --color-surface: var(--ef-surface);
+  --color-surface-raised: var(--ef-surface-raised);
   --color-surface-subtle: var(--ef-surface-subtle);
   --color-fg: var(--ef-fg);
   --color-fg-muted: var(--ef-fg-muted);
   --color-border: var(--ef-border);
   --color-border-strong: var(--ef-border-strong);
+
+  --color-cosmos-bg: var(--ef-cosmos-bg);
+  --color-cosmos-fg: var(--ef-cosmos-fg);
+  --color-cosmos-fg-muted: var(--ef-cosmos-fg-muted);
 
   --color-brand: var(--ef-brand);
   --color-brand-soft: var(--ef-brand-soft);
@@ -255,11 +291,25 @@
   --radius-card: 16px;
   --radius-panel: 20px;
 
+  /* Khoi phuc thang max-w-xs..2xl chuan cua Tailwind v4: `max-w-*` tra cuu
+   * theo thu tu `--max-width` -> `--spacing` -> `--container`. Vi ben duoi khai bao
+   * `--spacing-xs..2xl` (0.25rem..3rem), neu thieu `--max-width-*` thi `max-w-2xl`
+   * bi ep thanh 3rem (48px) thay vi 42rem (672px). */
+  --max-width-xs: 20rem;
+  --max-width-sm: 24rem;
+  --max-width-md: 28rem;
+  --max-width-lg: 32rem;
+  --max-width-xl: 36rem;
+  --max-width-2xl: 42rem;
+  --max-width-content: 75rem;
+
+  --spacing-xxs: 0.125rem;
   --spacing-xs: 0.25rem;
   --spacing-sm: 0.5rem;
   --spacing-md: 1rem;
   --spacing-lg: 1.5rem;
   --spacing-xl: 2rem;
+  --spacing-2xl: 3rem;
   --spacing-gutter: 1rem;
   --spacing-margin: 1.5rem;
 

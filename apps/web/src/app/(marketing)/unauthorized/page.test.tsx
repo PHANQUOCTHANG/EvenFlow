@@ -52,4 +52,33 @@ describe("UnauthorizedPage — lang (EV-188 M1)", () => {
     fireEvent.click(screen.getByRole("button", { name: "Đổi tài khoản khác" }));
     expect(mockLogout).toHaveBeenCalledTimes(1);
   });
+
+  it("hien nut quay ve workspace phu hop theo vai tro dang nhap", () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: "u-org", role: "organizer", identifier: "org@example.com", otpVerified: true },
+      logout: mockLogout,
+    });
+
+    render(<UnauthorizedPage />);
+
+    expect(screen.getByRole("link", { name: "Khám phá sự kiện" })).toHaveAttribute("href", "/events");
+    expect(screen.getByRole("link", { name: "Về không gian Organizer" })).toHaveAttribute(
+      "href",
+      "/organizer/events",
+    );
+  });
+
+  it("hien loi tat ve trung tam Ops khi dang nhap voi vai tro ops", () => {
+    mockUseAuth.mockReturnValue({
+      user: { id: "u-ops", role: "ops", identifier: "ops@example.com", otpVerified: true },
+      logout: mockLogout,
+    });
+
+    render(<UnauthorizedPage />);
+
+    expect(screen.getByRole("link", { name: "Về trung tâm Ops" })).toHaveAttribute(
+      "href",
+      "/ops/events",
+    );
+  });
 });

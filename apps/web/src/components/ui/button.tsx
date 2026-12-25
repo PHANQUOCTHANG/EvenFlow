@@ -18,9 +18,9 @@ const VARIANT: Record<ButtonVariant, string> = {
 
 /** Chieu cao theo DESIGN.md muc Components.1: 48px tren di dong, 44px tren desktop. */
 const SIZE: Record<ButtonSize, string> = {
-  sm: "h-9 px-sm text-label-md",
-  md: "h-12 px-md text-label-lg md:h-11",
-  lg: "h-14 px-lg text-body-lg md:h-12",
+  sm: "min-h-9 px-sm py-xs text-label-md",
+  md: "min-h-12 px-md py-xs text-label-lg md:min-h-11",
+  lg: "min-h-14 px-lg py-sm text-body-lg md:min-h-12",
 };
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
@@ -64,7 +64,7 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       onClick={handleClick}
       className={cn(
         "ef-focus-ring relative inline-flex items-center justify-center gap-sm rounded-control",
-        "transition-colors disabled:cursor-not-allowed disabled:opacity-60",
+        "transition-all duration-150 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100 motion-reduce:active:scale-100",
         VARIANT[variant],
         SIZE[size],
         className,
@@ -82,7 +82,14 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(function Button
       ) : null}
       {/* opacity-0 chu khong phai `invisible`/`hidden`: giu noi dung trong cay a11y
         * va giu nguyen be rong nut nen khong bi layout shift khi loading (AC-3). */}
-      <span className={loading ? "opacity-0" : undefined}>{children}</span>
+      <span
+        className={cn(
+          "inline-flex items-center justify-center gap-xs",
+          loading && "opacity-0",
+        )}
+      >
+        {children}
+      </span>
     </button>
   );
 });

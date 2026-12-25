@@ -4,16 +4,27 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 
-import { AdmitBanner } from "@/components/queue/admit-banner";
-import { QueuePosition } from "@/components/queue/queue-position";
-import { QueueStatusPanel } from "@/components/queue/queue-status-panel";
-import { TurnstileWidget } from "@/components/queue/turnstile-widget";
 import { ChatPanel } from "@/components/assistant/chat-panel";
 import { useT } from "@/components/i18n/locale-provider";
+import { useVisualPreferences } from "@/components/motion/visual-preferences-provider";
+import { AdmitBanner } from "@/components/queue/admit-banner";
+import { OrbitalCosmosStage } from "@/components/queue/cosmos/orbital-cosmos-stage";
+import { QueuePosition } from "@/components/queue/queue-position";
+import { QueueStatusPanel, type QueueState } from "@/components/queue/queue-status-panel";
+import { TurnstileWidget } from "@/components/queue/turnstile-widget";
 import { Badge, Button, Spinner } from "@/components/ui";
+import {
+  LayersIcon,
+  MessageSquareIcon,
+  OrbitIcon,
+  Volume2Icon,
+  VolumeXIcon,
+} from "@/components/ui/icons";
 import { useQueueStatus } from "@/hooks/use-queue-status";
 import { useServerTimeSync } from "@/hooks/use-server-time-sync";
 import { ApiError } from "@/lib/api-client";
+import { playAdmittedCue, playShuffleCue } from "@/lib/audio-cues";
+import { cn } from "@/lib/cn";
 import {
   consumePendingJoinSignals,
   createSignalTracker,
@@ -21,7 +32,6 @@ import {
   type SignalTracker,
 } from "@/lib/fingerprint";
 import { joinQueue, joinWaitlist, QueueError } from "@/lib/queue-client";
-import { cn } from "@/lib/cn";
 import { clearQueueToken, readQueueToken, saveQueueToken } from "@/lib/queue-token";
 import { consumePendingTurnstileToken } from "@/lib/turnstile";
 
@@ -56,11 +66,19 @@ export function WaitingRoom({
   const router = useRouter();
   const t = useT();
   const { offsetMs } = useServerTimeSync();
+  const {
+    effectiveVisualMode,
+    reducedMotion,
+    soundEnabled,
+    toggleVisualMode,
+    toggleSound,
+  } = useVisualPreferences();
 
   const [token, setToken] = useState<string | null>(null);
   const [isJoining, setIsJoining] = useState(false);
   const [joinError, setJoinError] = useState<JoinFailure | null>(null);
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+  const [isShuffling, setIsShuffling] = useState(false);
   // Het ve han luc join (EV-146): khong co token de poll, nen trang thai den thang tu ket qua join.
   const [soldOut, setSoldOut] = useState(false);
   const [waitlistState, setWaitlistState] = useState<WaitlistStatus>({ kind: "idle" });
@@ -70,6 +88,8 @@ export function WaitingRoom({
   const [challengeNotice, setChallengeNotice] = useState<string | null>(null);
   const redirectedRef = useRef(false);
   const rejoinedRef = useRef(false);
+  const prevStateRef = useRef<QueueState | null>(null);
+  const shuffleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const trackerRef = useRef<SignalTracker | null>(null);
   const challengeTokenRef = useRef<string | null>(null);
 
@@ -165,7 +185,10 @@ export function WaitingRoom({
               // DEF-UI-001 (EV-202): 401 khi join = chua dang nhap -> man moi dang nhap co lien ket /auth/sign-in.
               setJoinError({ kind: "auth" });
             } else if (err.status === 403) {
-              setJoinError({ kind: "generic", message: "Yêu cầu cần xác minh thêm trước khi vào phòng chờ." });
+              setJoinError({
+                kind: "generic",
+                message: "Yêu cầu cần xác minh thêm trước khi vào phòng chờ.",
+              });
             } else {
               setJoinError({
                 kind: "generic",
@@ -173,7 +196,10 @@ export function WaitingRoom({
               });
             }
           } else {
-            setJoinError({ kind: "generic", message: "Đã xảy ra lỗi mạng khi tham gia phòng chờ. Vui lòng thử lại." });
+            setJoinError({
+              kind: "generic",
+              message: "Đã xảy ra lỗi mạng khi tham gia phòng chờ. Vui lòng thử lại.",
+            });
           }
         }
       } finally {
@@ -191,7 +217,7 @@ export function WaitingRoom({
   }, [eventId, joinAttempt, t]);
 
   // 2. Theo dõi trạng thái xếp hàng thông qua hook tối ưu
-  const { snapshot, initialRank, connection, error } = useQueueStatus({
+  const { snapshot, initialRank, connection, transport, error } = useQueueStatus({
     eventId,
     token,
   });
@@ -207,7 +233,50 @@ export function WaitingRoom({
     }
   }, [error, eventId]);
 
-  const state = soldOut ? "SOLD_OUT" : (snapshot?.state ?? "LOBBY");
+  const state: QueueState = soldOut ? "SOLD_OUT" : (snapshot?.state ?? "LOBBY");
+
+  // 2.1 Theo doi chuyen canh LOBBY -> QUEUED (xao tron T0) & ADMITTED de kich hoat hieu ung + am thanh opt-in
+  useEffect(() => {
+    const prev = prevStateRef.current;
+    if (prev === "LOBBY" && state === "QUEUED") {
+      setIsShuffling(true);
+      if (shuffleTimerRef.current) clearTimeout(shuffleTimerRef.current);
+      shuffleTimerRef.current = setTimeout(() => {
+        setIsShuffling(false);
+      }, 1800);
+      if (soundEnabled) playShuffleCue();
+    } else if (prev !== "ADMITTED" && state === "ADMITTED") {
+      if (soundEnabled) playAdmittedCue();
+    }
+    prevStateRef.current = state;
+  }, [state, soundEnabled]);
+
+  useEffect(() => {
+    return () => {
+      if (shuffleTimerRef.current) clearTimeout(shuffleTimerRef.current);
+    };
+  }, []);
+
+  // 2.2 Dong bo tieu de tab trinh duyet de khach lam viec khac khong lo luot mua
+  useEffect(() => {
+    if (typeof document === "undefined") return;
+    const baseName = eventTitle || "EventFlow";
+    const previousTitle = document.title;
+
+    if (state === "ADMITTED") {
+      document.title = `Đến lượt bạn! | ${baseName}`;
+    } else if (state === "QUEUED" && typeof snapshot?.rank === "number") {
+      document.title = `(#${snapshot.rank.toLocaleString("vi-VN")}) ${baseName}`;
+    } else if (state === "LOBBY") {
+      document.title = `Phòng chờ | ${baseName}`;
+    } else if (state === "SOLD_OUT") {
+      document.title = `Hết vé | ${baseName}`;
+    }
+
+    return () => {
+      document.title = previousTitle;
+    };
+  }, [state, snapshot?.rank, eventTitle]);
 
   // 3. Tự động điều hướng sang bước chọn vé khi đã tới lượt (AC-6)
   useEffect(() => {
@@ -234,7 +303,7 @@ export function WaitingRoom({
         role="alert"
         className={cn(
           "flex flex-col items-center justify-center p-xl gap-md rounded-panel border border-danger bg-danger-soft text-center",
-          className
+          className,
         )}
       >
         <p className="text-body-md text-fg">{t("waiting.signInRequired")}</p>
@@ -315,7 +384,7 @@ export function WaitingRoom({
         role="alert"
         className={cn(
           "flex flex-col items-center justify-center p-xl gap-md rounded-panel border border-danger bg-danger-soft text-center",
-          className
+          className,
         )}
       >
         <span className="text-headline-md font-bold text-danger">
@@ -360,7 +429,7 @@ export function WaitingRoom({
         role="alert"
         className={cn(
           "flex flex-col items-center justify-center p-xl gap-md rounded-panel border border-danger bg-danger-soft text-center",
-          className
+          className,
         )}
       >
         <span className="text-headline-md font-bold text-danger">Phiên xếp hàng không hợp lệ</span>
@@ -381,9 +450,15 @@ export function WaitingRoom({
   }
 
   return (
-    <div className={cn("flex flex-col gap-xl w-full max-w-3xl mx-auto py-xl", className)}>
-      {/* Tiêu đề & kết nối */}
-      <header className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-md border-b border-border pb-md">
+    <div
+      className={cn(
+        "mx-auto flex w-full max-w-3xl flex-col gap-md py-sm transition-[padding] duration-200 motion-reduce:transition-none sm:gap-lg sm:py-lg",
+        isAssistantOpen ? "xl:max-w-5xl xl:pr-[436px]" : null,
+        className,
+      )}
+    >
+      {/* Tiêu đề & điều khiển trải nghiệm */}
+      <header className="flex flex-col items-start justify-between gap-sm border-b border-border pb-md sm:flex-row sm:items-center sm:gap-md">
         <div>
           <span className="text-label-md text-fg-muted block">Phòng chờ trực tuyến</span>
           <h1 className="text-headline-lg text-fg">
@@ -391,7 +466,39 @@ export function WaitingRoom({
           </h1>
         </div>
 
-        <div className="flex items-center gap-sm">
+        <div className="flex flex-wrap items-center gap-xs">
+          {!reducedMotion ? (
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={toggleVisualMode}
+              aria-pressed={effectiveVisualMode === "3d"}
+              aria-label={
+                effectiveVisualMode === "3d"
+                  ? "Chuyển sang chế độ tiết kiệm pin 2D"
+                  : "Bật không gian 3D Vũ trụ quỹ đạo"
+              }
+              className="flex items-center gap-xs"
+            >
+              {effectiveVisualMode === "3d" ? <OrbitIcon size={15} /> : <LayersIcon size={15} />}
+              <span>{effectiveVisualMode === "3d" ? "3D" : "Tiết kiệm pin"}</span>
+            </Button>
+          ) : null}
+
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={toggleSound}
+            aria-pressed={soundEnabled}
+            aria-label={soundEnabled ? "Tắt chuông báo tới lượt" : "Bật chuông báo tới lượt"}
+            className="flex items-center gap-xs"
+          >
+            {soundEnabled ? <Volume2Icon size={15} /> : <VolumeXIcon size={15} />}
+            <span className="sr-only sm:not-sr-only">
+              {soundEnabled ? "Chuông: Bật" : "Chuông: Tắt"}
+            </span>
+          </Button>
+
           <Button
             variant="secondary"
             size="sm"
@@ -399,7 +506,7 @@ export function WaitingRoom({
             className="flex items-center gap-xs"
             aria-label="Mở trợ lý ảo AI"
           >
-            <span aria-hidden="true">💬</span>
+            <MessageSquareIcon size={15} />
             <span>Hỏi trợ lý AI</span>
           </Button>
 
@@ -415,11 +522,21 @@ export function WaitingRoom({
         </div>
       </header>
 
+      {/* Sảnh chờ 3D Vũ trụ quỹ đạo tối giản (tự pause khi ẩn tab, fallback 2D khi tắt WebGL) */}
+      <OrbitalCosmosStage
+        state={state}
+        rank={snapshot?.rank ?? null}
+        initialRank={initialRank}
+        transport={transport}
+        connection={connection}
+        isShuffling={isShuffling}
+      />
+
       {/* Thông báo đang kết nối lại (BR-Q7: mất kết nối không mất chỗ) */}
       {connection === "reconnecting" && (
         <div
           role="status"
-          className="p-md rounded-card border border-warning bg-warning-soft text-body-md text-warning-fg"
+          className="p-md rounded-card border border-accent bg-warning-soft text-body-md text-warning-fg"
         >
           Hệ thống đang kết nối lại. Bạn chưa bị mất chỗ trong hàng đợi, vui lòng giữ nguyên tab này.
         </div>
@@ -501,6 +618,10 @@ export function WaitingRoom({
             rank={snapshot?.rank ?? null}
             etaSeconds={snapshot?.etaSeconds ?? null}
             initialRank={initialRank}
+            transport={transport}
+            pollAfterMs={snapshot?.pollAfterMs}
+            connection={connection}
+            isShuffling={isShuffling}
           />
         )}
       </section>

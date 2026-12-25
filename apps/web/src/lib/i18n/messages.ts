@@ -14,9 +14,19 @@ export const vi = {
 
   "header.menuToggle": "Mở menu điều hướng",
   "header.navLabel": "Điều hướng chính",
+  "header.signIn": "Đăng nhập",
+  "header.account": "Tài khoản",
+  "header.organizerWorkspace": "Quản lý sự kiện",
+  "header.opsWorkspace": "Trung tâm Ops",
+  "header.signOut": "Đăng xuất",
 
   "footer.tagline": "EventFlow — nền tảng bán vé sự kiện chịu tải đột biến.",
   "footer.disclaimer": "Dự án học tập. Mọi số liệu trong giao diện là dữ liệu mẫu.",
+  "footer.explore": "Khám phá",
+  "footer.fairQueue": "Quy chế & Công nghệ",
+  "footer.showcase": "Trình diễn Orbital 3D",
+  "footer.privacy": "Hàng chờ công bằng (T0)",
+  "footer.status": "Hệ thống vận hành ổn định",
 
   "nav.home": "Trang chủ",
   "nav.events": "Sự kiện",
@@ -118,9 +128,19 @@ export const en: Record<MessageKey, string> = {
 
   "header.menuToggle": "Open navigation menu",
   "header.navLabel": "Main navigation",
+  "header.signIn": "Sign in",
+  "header.account": "Account",
+  "header.organizerWorkspace": "Organizer studio",
+  "header.opsWorkspace": "Ops center",
+  "header.signOut": "Sign out",
 
   "footer.tagline": "EventFlow — a ticketing platform built for sudden traffic surges.",
   "footer.disclaimer": "A student project. All figures in the interface are sample data.",
+  "footer.explore": "Explore",
+  "footer.fairQueue": "Fair Queue & Tech",
+  "footer.showcase": "Orbital 3D Showcase",
+  "footer.privacy": "Fair Queue Shuffle (T0)",
+  "footer.status": "All systems operational",
 
   "nav.home": "Home",
   "nav.events": "Events",

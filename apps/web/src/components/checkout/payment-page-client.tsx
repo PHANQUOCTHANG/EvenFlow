@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 
 import { useT } from "@/components/i18n/locale-provider";
+import { CheckoutStepper } from "@/components/checkout/checkout-stepper";
 import { PaymentHandoffView } from "@/components/checkout/payment-handoff-view";
 import { EventLoader } from "@/components/event/event-loader";
 import { Alert } from "@/components/ui";
@@ -49,17 +50,20 @@ export function PaymentPageClient({ eventId, orderId, holdId, tierId, quantity }
           );
         }
         return (
-          <PaymentHandoffView
-            eventId={event.id}
-            eventTitle={event.title}
-            venue={event.venue}
-            orderId={orderId}
-            holdId={holdId}
-            tierName={tier.name}
-            quantity={parsedQuantity > 0 ? parsedQuantity : 1}
-            unitPrice={tier.price}
-            expiresAt={expiresAt}
-          />
+          <div className="space-y-lg">
+            <CheckoutStepper currentStep="payment" className="mx-auto max-w-content pt-md" />
+            <PaymentHandoffView
+              eventId={event.id}
+              eventTitle={event.title}
+              venue={event.venue}
+              orderId={orderId}
+              holdId={holdId}
+              tierName={tier.name}
+              quantity={parsedQuantity > 0 ? parsedQuantity : 1}
+              unitPrice={tier.price}
+              expiresAt={expiresAt}
+            />
+          </div>
         );
       }}
     </EventLoader>

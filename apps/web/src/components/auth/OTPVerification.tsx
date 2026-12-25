@@ -2,7 +2,15 @@
 
 import { useState, useRef, useEffect, KeyboardEvent } from "react";
 import Image from "next/image";
-import { Button, Alert, useToast } from "@/components/ui";
+import { Button, useToast } from "@/components/ui";
+
+function getErrorDetail(err: unknown): string | undefined {
+  if (err && typeof err === "object" && "detail" in err) {
+    const detail = (err as { detail?: unknown }).detail;
+    return typeof detail === "string" ? detail : undefined;
+  }
+  return undefined;
+}
 
 interface OTPVerificationProps {
   identifier: string;
@@ -87,11 +95,11 @@ export default function OTPVerification({ identifier, onVerify, onResend, onCanc
     setLoading(true);
     try {
       await onVerify(otpValue);
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         variant: "error",
         title: "Lỗi xác thực",
-        description: err?.detail || "Mã OTP không chính xác hoặc đã hết hạn."
+        description: getErrorDetail(err) || "Mã OTP không chính xác hoặc đã hết hạn."
       });
       // Clear inputs on error
       setOtp(Array(6).fill(""));
@@ -108,11 +116,11 @@ export default function OTPVerification({ identifier, onVerify, onResend, onCanc
       setCountdown(60);
       setOtp(Array(6).fill(""));
       inputRefs.current[0]?.focus();
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         variant: "error",
         title: "Không thể gửi lại",
-        description: err?.detail || "Không thể gửi lại mã OTP lúc này."
+        description: getErrorDetail(err) || "Không thể gửi lại mã OTP lúc này."
       });
     }
   };

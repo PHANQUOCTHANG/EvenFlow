@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useForm } from "react-hook-form";
@@ -8,6 +8,15 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { requestResetPasswordOTP, resetPassword } from "@/lib/api/auth";
 import { Button, useToast } from "@/components/ui";
+import { PasswordStrengthBar } from "./password-strength-bar";
+
+function getErrorDetail(err: unknown): string | undefined {
+  if (err && typeof err === "object" && "detail" in err) {
+    const detail = (err as { detail?: unknown }).detail;
+    return typeof detail === "string" ? detail : undefined;
+  }
+  return undefined;
+}
 
 // --- Validation Schema ---
 const requestSchema = z.object({
@@ -105,7 +114,7 @@ export default function ForgotPasswordForm() {
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
 
-  const { register: registerRes, handleSubmit: handleSubmitRes, formState: { errors: errorsRes, isSubmitting: isSubmittingRes } } = useForm<ResetFormValues>({
+  const { register: registerRes, handleSubmit: handleSubmitRes, formState: { errors: errorsRes, isSubmitting: isSubmittingRes }, watch: watchRes } = useForm<ResetFormValues>({
     resolver: zodResolver(resetSchema),
     defaultValues: { password: "", confirmPassword: "" }
   });
@@ -122,11 +131,11 @@ export default function ForgotPasswordForm() {
           : `Mã OTP đã được gửi tới ${data.identifier}`,
       });
       setStep("RESET");
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         variant: "error",
         title: "Lỗi yêu cầu",
-        description: err?.detail || "Hệ thống đang bận. Vui lòng thử lại sau.",
+        description: getErrorDetail(err) || "Hệ thống đang bận. Vui lòng thử lại sau.",
       });
     }
   };
@@ -206,11 +215,11 @@ export default function ForgotPasswordForm() {
     try {
       await resetPassword(identifier, otpValue, data.password);
       setStep("SUCCESS");
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast({
         variant: "error",
         title: "Đổi mật khẩu thất bại",
-        description: err?.detail || "OTP không hợp lệ hoặc đã hết hạn",
+        description: getErrorDetail(err) || "OTP không hợp lệ hoặc đã hết hạn",
       });
     }
   };
@@ -256,9 +265,12 @@ export default function ForgotPasswordForm() {
                   Hệ thống đã chuẩn bị mã OTP cho số <b>{identifier}</b>.
                 </p>
                 <div className="p-3 bg-white border border-border-subtle rounded-xl shadow-sm">
-                  <img 
-                    src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/EventFlowAuth_bot" 
-                    alt="Telegram Bot QR Code" 
+                  <Image
+                    src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/EventFlowAuth_bot"
+                    alt="Telegram Bot QR Code"
+                    width={120}
+                    height={120}
+                    unoptimized
                     className="w-[120px] h-[120px]"
                   />
                 </div>
@@ -346,6 +358,7 @@ export default function ForgotPasswordForm() {
                 </button>
               </div>
               {errorsRes.password && <span className="text-danger text-[12.5px]">{errorsRes.password.message}</span>}
+              <PasswordStrengthBar password={watchRes("password") ?? ""} className="mt-1" />
             </div>
 
             {/* Field: Confirm Password */}
@@ -404,10 +417,10 @@ export default function ForgotPasswordForm() {
       <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-5 relative overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500 opacity-20" />
 
-        <div className="flex items-center justify-between mb-2 w-full">
+        <div className="flex items-center justify-between gap-sm mb-2 w-full">
           <Image src="/logo.png" alt="EventFlow Logo" width={100} height={28} className="h-7 w-auto" priority />
           <h1 className="text-xl font-extrabold text-fg tracking-tight px-2">Quên mật khẩu</h1>
-          <div className="w-[100px]" />
+          <div className="hidden sm:block sm:w-[100px]" />
         </div>
 
         <p className="text-[13.5px] text-fg-muted text-center px-4 leading-relaxed">

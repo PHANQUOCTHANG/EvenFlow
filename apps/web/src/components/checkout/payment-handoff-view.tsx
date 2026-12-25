@@ -3,8 +3,9 @@
 import Link from "next/link";
 import { useEffect } from "react";
 
-import { Alert, Button, Card, Input, RadioGroup, ServerExpiryCountdown } from "@/components/ui";
+import { Alert, Button, Card, Input, ServerExpiryCountdown } from "@/components/ui";
 import { useT } from "@/components/i18n/locale-provider";
+import { CheckIcon, CreditCardIcon, ShieldCheckIcon, ZapIcon } from "@/components/ui/icons";
 import { usePaymentMethods } from "@/hooks/use-payment-methods";
 import { usePaymentSession, type PaymentFormData } from "@/hooks/use-payment-session";
 import { cn } from "@/lib/cn";
@@ -83,6 +84,10 @@ export function PaymentHandoffView({
   }, [methodsStatus, methods, setFormData]);
 
   const methodsReady = methodsState.status === "ready" && methodsState.methods.length > 0;
+  const recipientReady =
+    formData.buyerName.trim().length > 0 &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(formData.buyerEmail.trim()) &&
+    /^[0-9+() -]{9,15}$/.test(formData.buyerPhone.trim());
 
   const handleInputChange = (field: keyof PaymentFormData, value: string) => {
     setFormData((prev) => ({ ...prev, [field]: value }));
@@ -101,11 +106,22 @@ export function PaymentHandoffView({
   return (
     <div className={cn("mx-auto max-w-content space-y-lg py-md", className)}>
       <header className="space-y-xs">
-        <h1 className="text-display-sm text-fg">Thanh toán đơn hàng</h1>
+        <h1 className="text-headline-xl font-bold text-fg">Thanh toán đơn hàng</h1>
         <p className="text-body-md text-fg-muted">
           {eventTitle} &bull; {venue}
         </p>
       </header>
+
+      {/* Mobile: ghim dong ho giu ve ngay duoi sticky header */}
+      {expiresAt ? (
+        <div className="sticky top-[68px] z-20 rounded-card border border-border bg-surface/95 p-sm shadow-card backdrop-blur-md lg:hidden">
+          <ServerExpiryCountdown
+            expiresAt={expiresAt}
+            offsetMs={offsetMs}
+            variant="hold"
+          />
+        </div>
+      ) : null}
 
       {/* Cảnh báo khi hold hết hạn (BR-O2) */}
       {holdExpired ? (
@@ -159,7 +175,15 @@ export function PaymentHandoffView({
         <div className="space-y-lg lg:col-span-2">
           {/* Thông tin người nhận vé */}
           <Card className="space-y-md p-lg">
-            <h2 className="text-headline-sm text-fg">Thông tin người nhận vé</h2>
+            <div className="flex flex-wrap items-center justify-between gap-sm">
+              <h2 className="text-headline-sm text-fg">Thông tin người nhận vé</h2>
+              {recipientReady ? (
+                <span className="inline-flex items-center gap-xs rounded-full bg-success-soft px-sm py-xxs text-label-sm text-success">
+                  <CheckIcon size={13} />
+                  <span>Đủ thông tin</span>
+                </span>
+              ) : null}
+            </div>
             <form onSubmit={handleSubmit} id="payment-form" className="space-y-md">
               <Input
                 label="Họ và tên người nhận"
@@ -222,27 +246,97 @@ export function PaymentHandoffView({
             ) : null}
 
             {methodsReady ? (
-              <RadioGroup
-                name="payment-method"
-                legend="Chọn cổng thanh toán"
-                value={formData.method}
-                onValueChange={handleMethodChange}
-                options={methodsState.methods.map((m) => ({
-                  value: m.code,
-                  label: m.description ? `${m.name} — ${m.description}` : m.name,
-                  disabled: submitting || paymentClosed,
-                }))}
-              />
+              <fieldset className="space-y-sm">
+                <legend className="mb-xs text-label-md text-fg">Chọn cổng thanh toán</legend>
+                <div className="grid grid-cols-1 gap-sm">
+                  {methodsState.methods.map((m) => {
+                    const selected = formData.method === m.code;
+                    const disabled = submitting || paymentClosed;
+                    const MethodIcon =
+                      m.code === "sandbox"
+                        ? ZapIcon
+                        : m.code === "stripe"
+                          ? CreditCardIcon
+                          : ShieldCheckIcon;
+
+                    return (
+                      <label
+                        key={m.code}
+                        className={cn(
+                          "ef-focus-ring flex items-center justify-between gap-md rounded-card border p-md transition-all",
+                          disabled ? "cursor-not-allowed opacity-60" : "cursor-pointer",
+                          selected
+                            ? "border-primary bg-info-soft/45 shadow-card"
+                            : "border-border bg-surface hover:border-primary/40 hover:bg-surface-subtle/40",
+                        )}
+                      >
+                        <input
+                          type="radio"
+                          name="payment-method"
+                          value={m.code}
+                          checked={selected}
+                          onChange={() => handleMethodChange(m.code)}
+                          disabled={disabled}
+                          className="sr-only"
+                        />
+                        <span className="flex min-w-0 items-center gap-sm">
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "flex h-10 w-10 shrink-0 items-center justify-center rounded-control border transition-colors",
+                              selected
+                                ? "border-primary bg-primary text-primary-fg"
+                                : "border-border bg-surface-subtle text-fg-muted",
+                            )}
+                          >
+                            <MethodIcon size={18} />
+                          </span>
+                          <span className="flex min-w-0 flex-col gap-xxs">
+                            <span className="flex flex-wrap items-center gap-xs text-label-lg text-fg">
+                              <span>{m.name}</span>
+                              <span
+                                className={cn(
+                                  "rounded-full px-xs py-0.5 text-label-sm",
+                                  m.code === "sandbox"
+                                    ? "bg-warning-soft text-warning-fg"
+                                    : "bg-neutral-soft text-fg-muted",
+                                )}
+                              >
+                                {m.code === "sandbox" ? "Thử nghiệm" : "Trực tuyến"}
+                              </span>
+                            </span>
+                            {m.description ? (
+                              <span className="text-body-sm text-fg-muted">{m.description}</span>
+                            ) : null}
+                          </span>
+                        </span>
+
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "flex h-5 w-5 shrink-0 items-center justify-center rounded-full border transition-colors",
+                            selected
+                              ? "border-primary bg-primary text-primary-fg"
+                              : "border-border-strong bg-surface",
+                          )}
+                        >
+                          {selected ? <CheckIcon size={12} /> : null}
+                        </span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </fieldset>
             ) : null}
           </Card>
         </div>
 
         {/* Cột phải: Tóm tắt đơn hàng & Đồng hồ giữ vé */}
-        <aside className="space-y-md lg:col-span-1">
-          <Card className="space-y-md p-lg">
-            {/* Đồng hồ giữ vé 10:00 (BR-O2) */}
+        <aside className="space-y-md lg:sticky lg:top-20 lg:col-span-1 lg:self-start">
+          <Card className="sticky bottom-2 z-20 space-y-md bg-surface/95 p-md shadow-float backdrop-blur-md sm:p-lg lg:static lg:shadow-card">
+            {/* Đồng hồ giữ vé 10:00 (BR-O2) - mobile da co thanh ghim phia tren */}
             {expiresAt ? (
-              <div className="border-b border-border pb-md">
+              <div className="hidden border-b border-border pb-md lg:block">
                 <ServerExpiryCountdown
                   expiresAt={expiresAt}
                   offsetMs={offsetMs}
@@ -293,8 +387,12 @@ export function PaymentHandoffView({
               </Button>
             </div>
 
-            <p className="text-caption text-fg-subtle">
-              Bằng việc bấm thanh toán, bạn đồng ý với Điều khoản mua vé của EvenFlow. Giao dịch được bảo vệ và mã hóa SSL 256-bit.
+            <p className="flex items-start gap-xs text-body-sm text-fg-muted">
+              <ShieldCheckIcon size={15} className="mt-0.5 shrink-0 text-success" />
+              <span>
+                Bằng việc bấm thanh toán, bạn đồng ý với Điều khoản mua vé của EvenFlow. Giao dịch
+                được bảo vệ và mã hóa SSL 256-bit.
+              </span>
             </p>
           </Card>
         </aside>

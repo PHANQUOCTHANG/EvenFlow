@@ -92,26 +92,50 @@ export function ServerExpiryCountdown({
       ? EXPIRED_LABEL[variant]
       : `${LABEL[variant]} ${spellDuration(remainingMs)}`;
 
+  const referenceWindowMs =
+    variant === "hold" ? 10 * 60_000 : variant === "admission" ? 15 * 60_000 : null;
+  const showStrip = ready && !expired && referenceWindowMs !== null;
+  const stripPercent = showStrip
+    ? Math.min(100, Math.max(0, Math.round((remainingMs / referenceWindowMs) * 100)))
+    : 0;
+
   return (
     <div
       data-state={visualState}
       className={cn(
-        "inline-flex items-center gap-sm rounded-control border px-md py-sm",
+        "inline-flex flex-col gap-xs rounded-control border px-md py-sm",
         STATE_STYLE[visualState],
         className,
       )}
     >
-      {/* Ca phan nhin thay deu aria-hidden va duoc thay bang DUNG MOT cau o duoi. Neu khong,
-        * screen reader doc nhan 2-3 lan ("Suat mua cua ban con. Suat mua cua ban con 9 phut"). */}
-      <span aria-hidden="true">{STATE_ICON[visualState]}</span>
-      <span aria-hidden="true" className="flex flex-col">
-        <span className="text-label-md">{visibleLabel}</span>
-        {expired ? null : (
-          <span className="text-numeric-timer tabular-nums">
-            {ready ? formatClock(remainingMs) : "--:--"}
-          </span>
-        )}
-      </span>
+      <div className="inline-flex items-center gap-sm">
+        {/* Ca phan nhin thay deu aria-hidden va duoc thay bang DUNG MOT cau o duoi. Neu khong,
+          * screen reader doc nhan 2-3 lan ("Suat mua cua ban con. Suat mua cua ban con 9 phut"). */}
+        <span aria-hidden="true">{STATE_ICON[visualState]}</span>
+        <span aria-hidden="true" className="flex flex-col">
+          <span className="text-label-md">{visibleLabel}</span>
+          {expired ? null : (
+            <span className="text-numeric-timer tabular-nums">
+              {ready ? formatClock(remainingMs) : "--:--"}
+            </span>
+          )}
+        </span>
+      </div>
+
+      {showStrip ? (
+        <div
+          aria-hidden="true"
+          className="h-1 w-full overflow-hidden rounded-full bg-neutral-soft"
+        >
+          <div
+            className={cn(
+              "h-full rounded-full transition-[width] duration-500 motion-reduce:transition-none",
+              warning ? "bg-accent" : "bg-primary",
+            )}
+            style={{ width: `${stripPercent}%` }}
+          />
+        </div>
+      ) : null}
 
       <span className="sr-only">{srSentence}</span>
 

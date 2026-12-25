@@ -46,11 +46,83 @@
     animation: ef-pulse 1.6s ease-in-out infinite;
   }
 
-  /* DESIGN.md: ton trong reduced motion cho moi chi bao dang tai. */
+  .ef-fade-slide-up {
+    animation: ef-fade-slide-up 0.42s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ef-scale-pop {
+    animation: ef-scale-pop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+  }
+
+  .ef-drawer-enter {
+    animation: ef-drawer-enter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ef-orbit-slow {
+    animation: ef-spin 32s linear infinite;
+  }
+
+  .ef-orbit-reverse {
+    animation: ef-spin 46s linear infinite reverse;
+  }
+
+  .ef-heartbeat-ping {
+    animation: ef-heartbeat-ping 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+  }
+
+  .ef-rank-wheel {
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+    will-change: transform;
+  }
+
+  .ef-tab-enter {
+    animation: ef-fade-slide-up 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+
+  .ef-stage-beam {
+    animation: ef-beam-breathe 4.4s ease-in-out infinite;
+  }
+
+  .ef-stagger-1 {
+    animation-delay: 50ms;
+  }
+
+  .ef-stagger-2 {
+    animation-delay: 110ms;
+  }
+
+  .ef-stagger-3 {
+    animation-delay: 170ms;
+  }
+
+  .ef-stagger-4 {
+    animation-delay: 230ms;
+  }
+
+  /* DESIGN.md: ton trong reduced motion cho moi chi bao dang tai va hoat anh. */
   @media (prefers-reduced-motion: reduce) {
     .ef-spin,
-    .ef-pulse {
+    .ef-pulse,
+    .ef-fade-slide-up,
+    .ef-scale-pop,
+    .ef-drawer-enter,
+    .ef-orbit-slow,
+    .ef-orbit-reverse,
+    .ef-heartbeat-ping,
+    .ef-tab-enter,
+    .ef-stage-beam {
       animation: none;
+    }
+
+    .ef-stagger-1,
+    .ef-stagger-2,
+    .ef-stagger-3,
+    .ef-stagger-4 {
+      animation-delay: 0ms;
+    }
+
+    .ef-rank-wheel {
+      transition: none;
     }
   }
 }
@@ -78,8 +150,77 @@
   }
 }
 
+@keyframes ef-fade-slide-up {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes ef-scale-pop {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes ef-drawer-enter {
+  from {
+    transform: translateX(24px);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+@keyframes ef-heartbeat-ping {
+  75%,
+  100% {
+    transform: scale(2);
+    opacity: 0;
+  }
+}
+
+@keyframes ef-beam-breathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scaleX(0.96);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scaleX(1.04);
+  }
+}
+
 @layer utilities {
   .ef-toast-enter {
     animation: ef-toast-slide-in 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+}
+
+@media print {
+  .ef-ticket-pass {
+    transform: none !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+
+  .ef-ticket-sheen {
+    display: none !important;
+  }
+
+  .ef-no-print {
+    display: none !important;
   }
 }

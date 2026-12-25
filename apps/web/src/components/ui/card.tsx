@@ -16,7 +16,10 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   return (
     <div
       ref={ref}
-      className={cn("rounded-card border border-border bg-surface shadow-card", className)}
+      className={cn(
+        "rounded-card border border-border bg-surface shadow-card transition-[border-color,box-shadow] duration-200",
+        className,
+      )}
       {...rest}
     >
       {header ? (
