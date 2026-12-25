@@ -57,6 +57,13 @@ var (
 
 	// ErrAlreadyRefunded tra ve khi don hang da duoc hoan tien truoc do.
 	ErrAlreadyRefunded = errors.New("đơn hàng đã được hoàn tiền trước đó")
+
+	// ErrEventCancelled tra ve khi khoi tao thanh toan cho don thuoc su kien da huy (EV-154).
+	ErrEventCancelled = errors.New("sự kiện đã bị hủy, không nhận thanh toán")
+
+	// ErrRefundInProgress tra ve khi tien trinh khac dang giu quyen hoan tien don nay (lease chua het):
+	// khong duoc goi cong thanh toan lan hai cho cung mot don (EV-154).
+	ErrRefundInProgress = errors.New("đơn hàng đang được tiến trình khác hoàn tiền")
 )
 
 // ValidationError mo ta chi tiet loi xac thuc tham so.

@@ -12,21 +12,32 @@ góc nhìn kiểm thử.
 
 ## 1. Phạm vi hiện tại
 
-Kiểm thử đang tập trung vào **frontend `apps/web`**. Backend Go và Python chưa có nhiều để kiểm:
-6/8 service Go vẫn là stub health-check 31 dòng, `ai-worker` còn TODO ở phần consumer.
+Dự án hiện có kiểm thử phủ đồng bộ cả **Frontend (`apps/web`)**, **Backend Go (8 service + `libs/go`)** và **AI Worker Python (`services/ai-worker`)**. Một phần bộ test và tài liệu mở rộng được phát triển trên các nhánh chuyên biệt trước khi merge vào `develop` (`feature/EV-174-antibot-service`, `feature/EV-180-frontend-unit-tests`, `feature/EV-198-e2e-full-journeys`, `feature/EV-165-ai-worker-core-tests`).
 
 | Tầng | Công cụ | Trạng thái |
 |---|---|---|
-| Unit + Component (frontend) | Vitest 2.1.8 + React Testing Library + jsdom | **Đang chạy, 1936 test** |
-| E2E | Playwright (`tests/e2e`), backend **giả lập** bằng `page.route` | **Đang chạy mỗi PR** đụng `apps/web` / `tests/e2e` (`e2e-web.yml`): luồng mua vé đầy đủ + 2 ca lỗi. Lặp 20 lần trong CI: 120/120, 0 flaky (run 38299195317). Chạy trên compose thật **chưa đạt** (thiếu gateway, payment, order) — xem `docs/workflow/EV-198-e2e-playwright/spec.md` §1 |
-| Unit (Go) | `go test` | CI có job `test-go`, code phần lớn là stub |
-| Unit (Python) | pytest | CI có job `test-python`, chưa có test |
+| Unit + Component (frontend) | Vitest 2.1.8 + React Testing Library + jsdom | **Đang chạy**: baseline `develop` 1936 test / 108 file; bổ sung thêm unit test cho Auth, Device, Idempotency, Showcase, Unauthorized, Checkout & WaitingRoom edges trên `feature/EV-180-frontend-unit-tests` |
+| E2E | Playwright (`tests/e2e`), backend **giả lập** bằng `page.route` | **Đang chạy mỗi PR** (`e2e-web.yml`): luồng mua vé đầy đủ + a11y + i18n + smoke (39/39, lặp 20 lần: 120/120, 0 flaky); mở rộng thêm `auth-flow.spec.ts`, `assistant-chat.spec.ts`, `buyer-edge-cases.spec.ts` trên `feature/EV-198-e2e-full-journeys`. Chạy trên compose thật **chưa đạt** (xem `docs/workflow/EV-198-e2e-playwright/spec.md` §1) |
+| Unit (Go) | `go test -race` + `archlint` + `check-domain-coverage.sh >= 70%` | **Đang chạy** (`ci.yml` `test-go`): `libs/go`, `gateway`, `identity`, `event`, `waitingroom`, `ticketing`, `payment`, `notification`, cùng `services/antibot` (R1–R7, coverage domain/app 77.3%, `feature/EV-174-antibot-service`) |
+| Unit + Eval (Python) | `pytest` + `ruff` + `app.eval.runner --strict` | **Đang chạy** (`ci.yml` `test-python`): `test_degradation.py`, `test_ops_api.py`, cổng đánh giá 200 câu `--strict`; bổ sung `test_budget.py`, `test_degradation_writer.py`, `test_admin_endpoints.py` trên `feature/EV-165-ai-worker-core-tests` |
 | Integration | testcontainers | `make test-integration`, cần Docker |
 | Cổng không oversell | `make test-oversell` (TestNoOversell ×200) | Có workflow riêng `oversell-gate.yml` |
 | Quét lỗ hổng image | Trivy, chặn mức CRITICAL | `trivy.yml` |
 | **Hiện vật build** | `gates.sh` check C4.3 + C4.5 (grep `.next/server/**`) | **Đang chạy** — xem §7.1 |
 | **Container thật** | `docker build` + `docker kill -s SIGTERM` | **Đã chạy** — xem §7.2 |
 | Kubernetes | `kubectl --dry-run=server`, probe qua kubelet | **Chưa chạy** — chưa bật Kubernetes trong Docker Desktop |
+
+### Bộ tài liệu kiểm thử phục vụ môn học
+
+| Tài liệu | Nội dung chính | Liên kết |
+|---|---|---|
+| Kế hoạch kiểm thử tổng thể | Phạm vi, tháp kiểm thử 6 tầng, kỹ thuật thiết kế, tiêu chí vào/ra, rủi ro | [`test-plan.md`](test-plan.md) |
+| Hồ sơ lỗi thực tế | 9 lỗi product & environment tiêu biểu (Kèm nguyên nhân gốc rễ & cách phòng ngừa) | [`defect-log.md`](defect-log.md) |
+| Ma trận Mua vé (15 ca) | Sự kiện → Phòng chờ → Giữ vé → Thanh toán → Vé QR (`EV-198`) | [`test-cases-buy-flow.md`](test-cases-buy-flow.md) |
+| Ma trận Auth & RBAC (14 ca) | Đăng nhập, Đăng ký OTP/Telegram, Quên MK, Google OAuth, `RoleGuard` | [`test-cases-auth-rbac.md`](test-cases-auth-rbac.md) |
+| Ma trận Organizer & Ops (14 ca) | Tạo sự kiện, Duyệt AI, Doanh số, War Room Ops, Admit Controller | [`test-cases-organizer-ops.md`](test-cases-organizer-ops.md) |
+| Ma trận Trợ lý AI & Anti-Bot (16 ca) | Chat Drawer, Quota/Suy biến, Token Budget, Circuit Breaker, R1–R7 | [`test-cases-ai-antibot.md`](test-cases-ai-antibot.md) |
+| Ma trận Kho vé, Thanh toán & Check-in (14 ca) | 0 Oversell ×200, Hold 422/Cancel, Queue edges, Webhook, Check-in QR | [`test-cases-payment-checkin.md`](test-cases-payment-checkin.md) |
 
 ## 2. Cách chạy
 
@@ -304,14 +315,18 @@ fail đúng lúc cần fail**.
 
 ## 8. Việc còn phải làm cho môn kiểm thử
 
-- [ ] Nhận **mẫu tài liệu** của môn học rồi chuyển toàn bộ nội dung sang đúng mẫu
-- [ ] Viết test plan tổng theo mẫu (phạm vi, chiến lược, tiêu chí vào/ra, rủi ro)
-- [ ] Bảng test case dạng nộp được (ID, tiền điều kiện, bước, kết quả mong đợi, kết quả thực tế)
-      — đã có cho **luồng mua vé**: [`test-cases-buy-flow.md`](test-cases-buy-flow.md) (15 ca, chạy 2026-12-13, 15/15 đạt);
-      còn các chức năng khác
-- [x] Kịch bản E2E trong `tests/e2e` cho luồng mua vé (EV-198, backend giả lập)
-- [ ] Chạy cùng kịch bản đó trên compose thật khi có gateway + payment + order backend
-- [ ] Test cho backend Go/Python khi các service hết là stub
-- [x] Sửa `coverage.exclude` (commit `a8fb8c9`); còn phải báo lại số coverage **thật** của mã nguồn
+- [ ] Nhận **mẫu tài liệu** của môn học rồi chuyển nội dung từ các file trong `docs/kiem-thu/` sang đúng mẫu (nếu giảng viên phát mẫu riêng)
+- [x] Viết test plan tổng (phạm vi, chiến lược, tiêu chí vào/ra, rủi ro): [`test-plan.md`](test-plan.md)
+- [x] Tổng hợp hồ sơ lỗi thực tế (defect log): [`defect-log.md`](defect-log.md)
+- [x] Bảng test case đầy đủ cho toàn bộ các phân hệ chính (tổng **73 test case** qua 5 bảng):
+  - Luồng mua vé (15 ca): [`test-cases-buy-flow.md`](test-cases-buy-flow.md)
+  - Xác thực & Phân quyền RBAC (14 ca): [`test-cases-auth-rbac.md`](test-cases-auth-rbac.md)
+  - Ban tổ chức & War Room Ops (14 ca): [`test-cases-organizer-ops.md`](test-cases-organizer-ops.md)
+  - Trợ lý AI & Chống Bot (16 ca): [`test-cases-ai-antibot.md`](test-cases-ai-antibot.md)
+  - Kho vé, Thanh toán & Check-in (14 ca): [`test-cases-payment-checkin.md`](test-cases-payment-checkin.md)
+- [x] Kịch bản E2E trong `tests/e2e` cho luồng mua vé, Auth/RBAC, Trợ lý AI và ca biên người mua (backend giả lập)
+- [ ] Chạy cùng kịch bản E2E đó trên Docker Compose thật khi nối đủ gateway + payment + order backend
+- [x] Test cho backend Go (`services/antibot`, `waitingroom`, `ticketing`, ...) và Python (`services/ai-worker`)
+- [x] Sửa `coverage.exclude` (commit `a8fb8c9`); tổng hợp báo cáo coverage thật sau khi merge các nhánh test
 - [ ] Bật Kubernetes trong Docker Desktop rồi chạy nốt phần cluster (`runbook.md` §3–§5): đây là
       **ô duy nhất còn “chưa chạy”** trong bảng ở §1

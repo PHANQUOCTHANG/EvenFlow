@@ -1,0 +1,35 @@
+============================= test session starts =============================
+platform win32 -- Python 3.13.14, pytest-8.3.4, pluggy-1.7.0 -- D:\Documents\Nam4-1\Project1\EvenFlow-\tests\selenium\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+metadata: {'Python': '3.13.14', 'Platform': 'Windows-11-10.0.26300-SP0', 'Packages': {'pytest': '8.3.4', 'pluggy': '1.7.0'}, 'Plugins': {'html': '4.1.1', 'metadata': '3.1.1'}}
+rootdir: D:\Documents\Nam4-1\Project1\EvenFlow-\tests\selenium
+configfile: pytest.ini
+testpaths: tests
+plugins: html-4.1.1, metadata-3.1.1
+collecting ... collected 21 items
+
+tests/test_assistant.py::test_UI_020_open_assistant_panel PASSED         [  4%]
+tests/test_assistant.py::test_UI_021_faq_chip_answers_without_quota PASSED [  9%]
+tests/test_assistant.py::test_UI_022_send_open_question_consumes_quota PASSED [ 14%]
+tests/test_assistant.py::test_UI_023_out_of_scope_question_refused PASSED [ 19%]
+tests/test_assistant.py::test_UI_024_degraded_mode_notices PASSED        [ 23%]
+tests/test_assistant.py::test_UI_025_quota_exhausted_bva PASSED          [ 28%]
+tests/test_checkout_hold.py::test_UI_010_select_tier_updates_summary PASSED [ 33%]
+tests/test_checkout_hold.py::test_UI_011_quantity_limits_bva PASSED      [ 38%]
+tests/test_checkout_hold.py::test_UI_012_hold_shows_10_minute_countdown PASSED [ 42%]
+tests/test_checkout_hold.py::test_UI_013_cancel_hold_with_confirmation PASSED [ 47%]
+tests/test_checkout_hold.py::test_UI_014_hold_expiry_message PASSED      [ 52%]
+tests/test_checkout_hold.py::test_UI_015_hold_sold_out_conflict PASSED   [ 57%]
+tests/test_e2e_journey.py::test_UI_030_full_purchase_journey PASSED      [ 61%]
+tests/test_ops_war_room.py::test_UI_040_ops_war_room_opens_event PASSED  [ 66%]
+tests/test_ops_war_room.py::test_UI_041_ops_route_blocks_anonymous PASSED [ 71%]
+tests/test_waiting_room.py::test_UI_001_join_waiting_room_from_event_page PASSED [ 76%]
+tests/test_waiting_room.py::test_UI_002_waiting_room_requires_sign_in PASSED [ 80%]
+tests/test_waiting_room.py::test_UI_003_position_and_eta_shown PASSED    [ 85%]
+tests/test_waiting_room.py::test_UI_004_polling_updates_position PASSED  [ 90%]
+tests/test_waiting_room.py::test_UI_005_admitted_redirects_to_checkout PASSED [ 95%]
+tests/test_waiting_room.py::test_UI_006_sold_out_message PASSED          [100%]
+
+- generated xml file: D:\Documents\Nam4-1\Project1\EvenFlow-\tests\selenium\report\junit.xml -
+- Generated html report: file:///D:/Documents/Nam4-1/Project1/EvenFlow-/tests/selenium/report/report.html -
+======================= 21 passed in 270.29s (0:04:30) ========================

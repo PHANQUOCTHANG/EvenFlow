@@ -1,0 +1,28 @@
+package main
+
+import (
+	"context"
+	"embed"
+	"fmt"
+
+	"github.com/eventflow/eventflow/libs/go/redisx"
+	"github.com/redis/go-redis/v9"
+)
+
+//go:embed scripts
+var fsys embed.FS
+
+func main() {
+	ctx := context.Background()
+	rdb := redis.NewClient(&redis.Options{Addr: "localhost:6379", DB: 15})
+	ss := redisx.NewScriptSet(rdb)
+	if err := ss.LoadFS(fsys, "scripts"); err != nil { panic(err) }
+	fmt.Println("SCRIPT FLUSH:", rdb.ScriptFlush(ctx).Val())
+	sha := redis.NewScript(mustRead("scripts/echo.lua")).Hash()
+	fmt.Println("script exists before Run:", rdb.ScriptExists(ctx, sha).Val())
+	v, err := ss.Run(ctx, "echo", nil, "hello").Result()
+	fmt.Printf("Run(echo) after flush -> val=%v err=%v\n", v, err)
+	e := rdb.EvalSha(ctx, sha+"x", nil).Err()
+	fmt.Printf("raw EVALSHA error type=%T HasErrorPrefix(NOSCRIPT)=%v\n", e, redis.HasErrorPrefix(e, "NOSCRIPT"))
+}
+func mustRead(p string) string { b, err := fsys.ReadFile(p); if err != nil { panic(err) }; return string(b) }

@@ -20,7 +20,14 @@ type MemoryRepository struct {
 	inbox       map[int64]domain.PaymentInboxItem
 	nextInboxID int64
 	clock       func() time.Time
+	// eventStatus mo phong cot events.status (EV-154); thieu = su kien chua huy.
+	eventStatus map[string]string
+	// refundClaims mo phong orders.refund_claimed_until (lease hoan tien, EV-154).
+	refundClaims map[string]time.Time
 }
+
+// memoryRefundClaimLease khop refundClaimLease cua Postgres.
+const memoryRefundClaimLease = 2 * time.Minute
 
 func NewMemoryRepository() *MemoryRepository {
 	return &MemoryRepository{
@@ -29,6 +36,9 @@ func NewMemoryRepository() *MemoryRepository {
 		outbox:   make([]map[string]any, 0),
 		inbox:    make(map[int64]domain.PaymentInboxItem),
 		clock:    func() time.Time { return time.Now().UTC() },
+
+		eventStatus:  make(map[string]string),
+		refundClaims: make(map[string]time.Time),
 	}
 }
 
@@ -52,6 +62,20 @@ func (m *MemoryRepository) SeedOrder(order domain.OrderView) {
 	m.orders[order.ID] = order
 }
 
+// SeedEventStatus dat trang thai su kien (vd CANCELLED) cho test va chay local (EV-154).
+func (m *MemoryRepository) SeedEventStatus(eventID, status string) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.eventStatus[eventID] = status
+}
+
+// ClaimRefundForTest gia lap mot tien trinh khac dang giu lease hoan tien don (EV-154).
+func (m *MemoryRepository) ClaimRefundForTest(orderID string, until time.Time) {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	m.refundClaims[orderID] = until
+}
+
 func (m *MemoryRepository) SeedPayment(payment domain.Payment) {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -65,6 +89,9 @@ func (m *MemoryRepository) GetOrder(_ context.Context, orderID string) (domain.O
 	order, exists := m.orders[orderID]
 	if !exists {
 		return domain.OrderView{}, domain.ErrOrderNotFound
+	}
+	if st, ok := m.eventStatus[order.EventID]; ok {
+		order.EventStatus = st
 	}
 	return order, nil
 }
@@ -146,8 +173,8 @@ func (m *MemoryRepository) ProcessPaymentSuccessTx(_ context.Context, params dom
 		return domain.WebhookProcessResult{}, domain.ErrOrderNotFound
 	}
 
-	// Neu don hang da o trang thai PAID roi
-	if order.Status == "PAID" {
+	// Don da PAID hoac da phat ve (ISSUED): webhook den muon la no-op, ke ca khi so tien sai (EV-200 AC-4b)
+	if order.Status == "PAID" || order.Status == "ISSUED" {
 		return domain.WebhookProcessResult{
 			Success:       true,
 			AlreadyDone:   true,
@@ -155,7 +182,7 @@ func (m *MemoryRepository) ProcessPaymentSuccessTx(_ context.Context, params dom
 			PaymentID:     params.PaymentID,
 			ProviderTxnID: params.ProviderTxnID,
 			Status:        domain.StatusSucceeded,
-			Message:       "don hang da o trang thai PAID truoc do",
+			Message:       "don hang da o trang thai " + order.Status + " truoc do",
 		}, nil
 	}
 
@@ -163,8 +190,17 @@ func (m *MemoryRepository) ProcessPaymentSuccessTx(_ context.Context, params dom
 		return domain.WebhookProcessResult{}, fmt.Errorf("%w: don hang o trang thai %s", domain.ErrOrderNotHeld, order.Status)
 	}
 
-	// 3. Cap nhat trang thai don hang -> PAID
+	// EV-200 (DEF-EXP-001): so tien cong bao da thu phai khop tong don, neu khong thi khong ghi gi
+	if err := domain.VerifyPaidAmount(params.AmountCents, order.TotalCents); err != nil {
+		return domain.WebhookProcessResult{}, err
+	}
+
+	// 3. Cap nhat trang thai don hang -> PAID (REFUNDING neu su kien da huy, EV-154)
+	refundRequired := m.eventStatus[order.EventID] == domain.EventStatusCancelled
 	order.Status = "PAID"
+	if refundRequired {
+		order.Status = "REFUNDING"
+	}
 	m.orders[order.ID] = order
 
 	// 4. Cap nhat hoac them ban ghi thanh toan
@@ -200,6 +236,18 @@ func (m *MemoryRepository) ProcessPaymentSuccessTx(_ context.Context, params dom
 			CreatedAt:     time.Now().UTC(),
 		}
 		m.payments[paymentID] = updatedPayment
+	}
+
+	if refundRequired {
+		return domain.WebhookProcessResult{
+			Success:        true,
+			OrderID:        order.ID,
+			PaymentID:      paymentID,
+			ProviderTxnID:  params.ProviderTxnID,
+			Status:         domain.StatusSucceeded,
+			Message:        "da thu tien nhung su kien da huy: don sang REFUNDING, cho hoan tien",
+			RefundRequired: true,
+		}, nil
 	}
 
 	// 5. Ghi su kien outbox order.paid
@@ -240,8 +288,40 @@ func (m *MemoryRepository) ProcessPaymentFailedTx(_ context.Context, params doma
 	m.mu.Lock()
 	defer m.mu.Unlock()
 
+	// EV-200 (DEF-EXP-002), cung thu tu voi Postgres: don -> payment.
+	order, exists := m.orders[params.OrderID]
+	if !exists {
+		// Don chua ton tai: tra ErrOrderNotFound de use case luu payment_inbox (BR-O6), khong tao payment mo coi.
+		return domain.WebhookProcessResult{}, domain.ErrOrderNotFound
+	}
+	alreadyPaid := func(paymentID string) domain.WebhookProcessResult {
+		return domain.WebhookProcessResult{
+			Success:       true,
+			AlreadyDone:   true,
+			OrderID:       order.ID,
+			PaymentID:     paymentID,
+			ProviderTxnID: params.ProviderTxnID,
+			Status:        domain.StatusSucceeded,
+			Message:       "giao dich da thanh cong truoc do, bo qua webhook FAILED",
+		}
+	}
+	if order.Status == "PAID" || order.Status == "ISSUED" {
+		return alreadyPaid(params.PaymentID), nil
+	}
+	// Khop giong Postgres: cung provider va (ma giao dich HOAC payment_id), khong khop theo order_id
+	// (challenge EV-200 muc 3). Dong SUCCEEDED duoc uu tien -> no-op.
+	matches := func(p domain.Payment) bool {
+		return p.Provider == params.Provider &&
+			(p.ProviderTxnID == params.ProviderTxnID || (params.PaymentID != "" && p.ID == params.PaymentID))
+	}
+	for _, p := range m.payments {
+		if matches(p) && p.Status == domain.StatusSucceeded {
+			return alreadyPaid(p.ID), nil
+		}
+	}
+
 	for id, p := range m.payments {
-		if p.OrderID == params.OrderID || (p.Provider == params.Provider && p.ProviderTxnID == params.ProviderTxnID) {
+		if matches(p) {
 			p.Status = domain.StatusFailed
 			p.RawPayload = params.RawPayload
 			m.payments[id] = p
@@ -520,6 +600,28 @@ func (m *MemoryRepository) GetOutbox() []map[string]any {
 	return res
 }
 
+// ListCancelledEventsWithRefundableOrders khop Postgres (EV-154).
+func (m *MemoryRepository) ListCancelledEventsWithRefundableOrders(_ context.Context, limit int) ([]string, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	seen := map[string]bool{}
+	var ids []string
+	for _, o := range m.orders {
+		if m.eventStatus[o.EventID] != domain.EventStatusCancelled || seen[o.EventID] {
+			continue
+		}
+		if o.Status == "PAID" || o.Status == "ISSUED" || o.Status == "REFUNDING" {
+			seen[o.EventID] = true
+			ids = append(ids, o.EventID)
+		}
+	}
+	sort.Strings(ids)
+	if limit > 0 && len(ids) > limit {
+		ids = ids[:limit]
+	}
+	return ids, nil
+}
+
 // GetPaidOrdersByEvent lay danh sach cac don hang o trang thai PAID, ISSUED hoac REFUNDING cua mot su kien de hoan tien (EV-154 / EVF-74).
 func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID string, limit int) ([]domain.RefundOrderInfo, error) {
 	m.mu.RLock()
@@ -553,7 +655,13 @@ func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID strin
 		}
 	}
 
-	sort.Slice(results, func(i, j int) bool {
+	// Khop ORDER BY cua Postgres: don REFUNDING (da thu, cong loi) xep sau PAID/ISSUED de mot lo
+	// toan don loi khong chan cac don chua thu phia sau (EV-154).
+	sort.SliceStable(results, func(i, j int) bool {
+		ri, rj := results[i].Status == "REFUNDING", results[j].Status == "REFUNDING"
+		if ri != rj {
+			return !ri
+		}
 		return results[i].CreatedAt.Before(results[j].CreatedAt)
 	})
 
@@ -564,7 +672,7 @@ func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID strin
 	return results, nil
 }
 
-// MarkOrderRefundingTx cap nhat trang thai don hang sang REFUNDING.
+// MarkOrderRefundingTx gianh quyen hoan tien don (lease), khop Postgres (EV-154).
 func (m *MemoryRepository) MarkOrderRefundingTx(_ context.Context, orderID string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -575,15 +683,20 @@ func (m *MemoryRepository) MarkOrderRefundingTx(_ context.Context, orderID strin
 	}
 
 	if order.Status == "REFUNDED" {
-		return nil // Already refunded
+		return domain.ErrAlreadyRefunded
 	}
 	if order.Status != "PAID" && order.Status != "ISSUED" && order.Status != "REFUNDING" {
 		return domain.ErrOrderNotRefundable
 	}
+	now := m.now()
+	if until, held := m.refundClaims[orderID]; held && until.After(now) {
+		return domain.ErrRefundInProgress
+	}
 
 	order.Status = "REFUNDING"
-	order.UpdatedAt = m.now()
+	order.UpdatedAt = now
 	m.orders[orderID] = order
+	m.refundClaims[orderID] = now.Add(memoryRefundClaimLease)
 	return nil
 }
 
@@ -611,6 +724,7 @@ func (m *MemoryRepository) ProcessRefundSuccessTx(_ context.Context, params doma
 
 	now := m.now()
 	order.Status = "REFUNDED"
+	delete(m.refundClaims, order.ID)
 	order.UpdatedAt = now
 	m.orders[order.ID] = order
 
@@ -664,6 +778,7 @@ func (m *MemoryRepository) ProcessRefundSuccessTx(_ context.Context, params doma
 func (m *MemoryRepository) ProcessRefundFailedTx(_ context.Context, orderID string, paymentID string, reason string) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
+	delete(m.refundClaims, orderID)
 
 	for id, p := range m.payments {
 		if p.OrderID == orderID || (paymentID != "" && p.ID == paymentID) {

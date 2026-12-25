@@ -1,0 +1,12 @@
+ticketing/cmd/worker                                   0/  252   0.0%
+ticketing/cmd/server                                   6/  125   4.8%
+ticketing/internal/adapter/postgres                  445/  519  85.7%
+ticketing/internal/worker                            338/  384  88.0%
+ticketing/internal/adapter/http                      321/  356  90.2%
+ticketing/test/concurrency                           140/  159  88.1%
+ticketing/internal/adapter/mq                          0/    5   0.0%
+ticketing/internal/adapter/redis                     162/  167  97.0%
+ticketing/internal/domain                             63/   65  96.9%
+ticketing/internal/app                               313/  314  99.7%
+ticketing/internal/adapter/metrics                    16/   16 100.0%
+TOTAL 1804/2362 76.4%

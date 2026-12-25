@@ -197,7 +197,10 @@ describe("WaitingRoom container (EV-182 AC-6, AC-8)", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
 
-    expect(screen.getByText(/Bạn cần đăng nhập và xác thực OTP/)).toBeInTheDocument();
+    // DEF-UI-001 (EV-202): khach chua dang nhap phai thay loi moi dang nhap kem lien ket /auth/sign-in.
+    expect(screen.getByText("Bạn cần đăng nhập trước khi vào phòng chờ.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/auth/sign-in");
+    expect(screen.queryByRole("button", { name: /Thử lại/ })).not.toBeInTheDocument();
   });
 
   it("render nút hỗ trợ AI và mở được ChatPanel khi click (EV-185, EVF-115)", async () => {
@@ -226,5 +229,102 @@ describe("WaitingRoom container (EV-182 AC-6, AC-8)", () => {
 
     expect(screen.getByRole("region", { name: "Bảng điều khiển trợ lý AI" })).toBeInTheDocument();
     expect(screen.getByText("Trợ lý EventFlow")).toBeInTheDocument();
+  });
+
+  it("EVF-59: bấm vào danh sách chờ khi SOLD_OUT gọi POST /queue/waitlist và hiển thị xác nhận", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        jsonResponse({ state: "SOLD_OUT", queue_token: "", rank: -1, is_new: false, poll_after_ms: 30000 })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          { event_id: "evt-1", status: "WAITLISTED", already_joined: false, joined_at: "2026-12-21T09:00:00Z" },
+          { status: 201 }
+        )
+      );
+
+    render(<WaitingRoom eventId="evt-1" eventTitle="Concert Tri Âm" />);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+
+    const btn = screen.getByRole("button", { name: "Vào danh sách chờ" });
+    await act(async () => {
+      btn.click();
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1][0])).toContain("/v1/events/evt-1/queue/waitlist");
+    expect(screen.getByText(/Bạn đã vào danh sách chờ/)).toHaveAttribute("role", "status");
+    expect(screen.queryByRole("button", { name: "Vào danh sách chờ" })).not.toBeInTheDocument();
+  });
+
+  it("EVF-59: đăng ký waitlist đã tồn tại (already_joined: true) vẫn hiển thị xác nhận idempotent", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        jsonResponse({ state: "SOLD_OUT", queue_token: "", rank: -1, is_new: false, poll_after_ms: 30000 })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse(
+          { event_id: "evt-1", status: "WAITLISTED", already_joined: true, joined_at: "2026-12-21T08:00:00Z" },
+          { status: 200 }
+        )
+      );
+
+    render(<WaitingRoom eventId="evt-1" />);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      screen.getByRole("button", { name: "Vào danh sách chờ" }).click();
+    });
+
+    expect(screen.getByText(/Bạn đã có tên trong danh sách chờ/)).toHaveAttribute("role", "status");
+    expect(screen.queryByRole("button", { name: "Vào danh sách chờ" })).not.toBeInTheDocument();
+  });
+
+  it("EVF-59: waitlist trả 409 not-sold-out hiển thị lỗi và giữ nút để thử lại", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        jsonResponse({ state: "SOLD_OUT", queue_token: "", rank: -1, is_new: false, poll_after_ms: 30000 })
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ type: "/problems/not-sold-out", detail: "chua het ve" }, { status: 409 })
+      );
+
+    render(<WaitingRoom eventId="evt-1" />);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      screen.getByRole("button", { name: "Vào danh sách chờ" }).click();
+    });
+
+    expect(screen.getByRole("alert")).toHaveTextContent("Sự kiện vừa có vé trở lại");
+    expect(screen.getByRole("button", { name: "Vào danh sách chờ" })).toBeInTheDocument();
+  });
+
+  it("EVF-59: waitlist trả 401 chuyển sang màn yêu cầu đăng nhập", async () => {
+    vi.spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        jsonResponse({ state: "SOLD_OUT", queue_token: "", rank: -1, is_new: false, poll_after_ms: 30000 })
+      )
+      .mockResolvedValueOnce(jsonResponse({ detail: "can dang nhap" }, { status: 401 }));
+
+    render(<WaitingRoom eventId="evt-1" />);
+
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(0);
+    });
+    await act(async () => {
+      screen.getByRole("button", { name: "Vào danh sách chờ" }).click();
+    });
+
+    expect(screen.getByText("Bạn cần đăng nhập trước khi vào phòng chờ.")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Đăng nhập" })).toHaveAttribute("href", "/auth/sign-in");
   });
 });

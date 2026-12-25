@@ -1,0 +1,118 @@
+
+Running 69 tests using 1 worker
+
+[axe] /organizer/events | light — khong chan (moderate/minor + incomplete):
+  incomplete link-in-text-block               serious   1 node
+[axe] /organizer/events/new | light — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  ok 1 [chromium] › a11y-workspaces.spec.ts:51:9 › Workspace A11y (Organizer & Ops) — theme light › organizer workspace (/events, /events/new, /sales) | light (5.9s)
+  ok 2 [chromium] › a11y-workspaces.spec.ts:75:9 › Workspace A11y (Organizer & Ops) — theme light › ops war room (/ops/events, /ops/events/{id}) | light (3.2s)
+[axe] /organizer/events | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  incomplete link-in-text-block               serious   1 node
+[axe] /organizer/events/new | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   2 node
+[axe] /organizer/events/3f2c8a10-5b7e-4d21-9c3a-0e1f2a3b4c5d/sales | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  ok 3 [chromium] › a11y-workspaces.spec.ts:51:9 › Workspace A11y (Organizer & Ops) — theme dark › organizer workspace (/events, /events/new, /sales) | dark (4.2s)
+[axe] /ops/events | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /ops/events/3f2c8a10-5b7e-4d21-9c3a-0e1f2a3b4c5d | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  ok 4 [chromium] › a11y-workspaces.spec.ts:75:9 › Workspace A11y (Organizer & Ops) — theme dark › ops war room (/ops/events, /ops/events/{id}) | dark (3.1s)
+  ok 5 [chromium] › a11y.spec.ts:112:9 › AC-1 quet axe — theme light › trang cong khai: /, /events, /events/vietnam-tech-summit-2026 | light (3.6s)
+[axe] /waiting QUEUED | light — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   2 node
+[axe] /checkout truoc giu ve | light — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /checkout sau giu ve | light — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  ok 6 [chromium] › a11y.spec.ts:130:9 › AC-1 quet axe — theme light › luong mua ve: QUEUED -> checkout truoc/sau giu -> thanh toan -> ket qua | light (9.3s)
+  ok 7 [chromium] › a11y.spec.ts:166:9 › AC-1 quet axe — theme light › phong cho khi join bi 401 | light (1.8s)
+  ok 8 [chromium] › a11y.spec.ts:179:9 › AC-1 quet axe — theme light › /auth/sign-in (chan Google + grainy-gradients) | light (1.9s)
+  ok 9 [chromium] › a11y.spec.ts:190:9 › AC-1 quet axe — theme light › locale en (m10): /, /events/vietnam-tech-summit-2026 | light (3.4s)
+  ok 10 [chromium] › a11y.spec.ts:224:9 › M3 reflow 320px — theme light › / menu dong va mo, khong tran ngang | light (2.3s)
+[axe] / | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /events | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /events/vietnam-tech-summit-2026 | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  ok 11 [chromium] › a11y.spec.ts:112:9 › AC-1 quet axe — theme dark › trang cong khai: /, /events, /events/vietnam-tech-summit-2026 | dark (4.2s)
+[axe] /waiting QUEUED | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   2 node
+[axe] /checkout truoc giu ve | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /checkout sau giu ve | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  ok 12 [chromium] › a11y.spec.ts:130:9 › AC-1 quet axe — theme dark › luong mua ve: QUEUED -> checkout truoc/sau giu -> thanh toan -> ket qua | dark (9.5s)
+  ok 13 [chromium] › a11y.spec.ts:166:9 › AC-1 quet axe — theme dark › phong cho khi join bi 401 | dark (1.8s)
+  ok 14 [chromium] › a11y.spec.ts:179:9 › AC-1 quet axe — theme dark › /auth/sign-in (chan Google + grainy-gradients) | dark (1.5s)
+[axe] / en | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] /events/vietnam-tech-summit-2026 en | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  ok 15 [chromium] › a11y.spec.ts:190:9 › AC-1 quet axe — theme dark › locale en (m10): /, /events/vietnam-tech-summit-2026 | dark (3.0s)
+[axe] / 320px menu dong | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+[axe] / 320px menu mo | dark — khong chan (moderate/minor + incomplete):
+  incomplete color-contrast                   serious   1 node
+  ok 16 [chromium] › a11y.spec.ts:224:9 › M3 reflow 320px — theme dark › / menu dong va mo, khong tran ngang | dark (2.7s)
+  ok 17 [chromium] › assistant-chat.spec.ts:44:7 › AI Assistant Drawer in WaitingRoom (EV-198) › FAQ 0 token, tu choi BR-A4, cau hoi mo giam quota va dong bang Escape (2.2s)
+  ok 18 [chromium] › assistant-chat.spec.ts:87:7 › AI Assistant Drawer in WaitingRoom (EV-198) › het quota BR-A2 khoa input va chuyen nac suy bien FAQ_ONLY / OFF (1.2s)
+  ok 19 [chromium] › auth-flow.spec.ts:24:7 › Auth flow & RBAC guards (EV-198) › dang nhap thanh cong luu token va chuyen toi /events (4.8s)
+  ok 20 [chromium] › auth-flow.spec.ts:48:7 › Auth flow & RBAC guards (EV-198) › dang nhap tra 429 rate-limit -> hien canh bao va khoa form (905ms)
+  ok 21 [chromium] › auth-flow.spec.ts:74:7 › Auth flow & RBAC guards (EV-198) › dang ky email 2 buoc (request OTP -> verify OTP -> thanh cong) (1.6s)
+  ok 22 [chromium] › auth-flow.spec.ts:118:7 › Auth flow & RBAC guards (EV-198) › quen mat khau 2 buoc (request OTP -> reset -> thanh cong) (1.2s)
+  ok 23 [chromium] › auth-flow.spec.ts:161:7 › Auth flow & RBAC guards (EV-198) › chua dang nhap vao /ops/events bi chuyen ve /auth/sign-in (760ms)
+  ok 24 [chromium] › auth-flow.spec.ts:167:7 › Auth flow & RBAC guards (EV-198) › tai khoan buyer vao /ops/events bi chuyen ve /unauthorized 403 (593ms)
+  ok 25 [chromium] › buy-flow.spec.ts:44:7 › EV-198 luong mua ve (backend gia lap) › AC-1..AC-4: xep hang -> duoc goi -> giu ve -> thanh toan -> nhan ve (5.6s)
+  ok 26 [chromium] › buy-flow.spec.ts:118:7 › EV-198 luong mua ve (backend gia lap) › AC-5: join tra 401 -> phong cho moi dang nhap (lien ket /auth/sign-in), khong chuyen trang (869ms)
+  ok 27 [chromium] › buy-flow.spec.ts:137:7 › EV-198 luong mua ve (backend gia lap) › AC-6: hold tra 409 -> bao hang ve da het, khong sang trang thanh toan (4.8s)
+  ok 28 [chromium] › buy-flow.spec.ts:159:7 › AC-7: gia lap khong che loi › ghi vi pham kem URL cho request /v1/** toi origin web va request API khong co handler (552ms)
+  ok 29 [chromium] › buy-flow.spec.ts:184:7 › AC-7: gia lap khong che loi › teardown cua fixture nem loi kem URL khi co request /v1/** toi origin web (541ms)
+  ok 30 [chromium] › buyer-edge-cases.spec.ts:38:7 › Buyer edge cases (EV-198) › join tra SOLD_OUT -> hien thong bao het ve, khong poll status (587ms)
+  ok 31 [chromium] › buyer-edge-cases.spec.ts:61:7 › Buyer edge cases (EV-198) › status tra EXPIRED -> hien panel het han va nut Xếp hàng lại (631ms)
+  ok 32 [chromium] › buyer-edge-cases.spec.ts:90:7 › Buyer edge cases (EV-198) › tao hold tra 422 /problems/per-identity-limit -> hien alert va chan thanh toan (827ms)
+  ok 33 [chromium] › buyer-edge-cases.spec.ts:121:7 › Buyer edge cases (EV-198) › huy giu ve tu nguyen: Giu lai giu hold, xac nhan goi DELETE kem Idempotency-Key (1.2s)
+  ok 34 [chromium] › i18n.spec.ts:84:7 › AC-6 doi ngon ngu khong reload › trang chu: bam English -> chu doi ngay, html lang = en, khong dieu huong, focus giu tren nut (885ms)
+  ok 35 [chromium] › i18n.spec.ts:121:7 › AC-6 doi ngon ngu khong reload › bam Tiếng Việt -> tro ve vi, luu vi, van khong reload (773ms)
+  ok 36 [chromium] › i18n.spec.ts:141:7 › AC-6 doi ngon ngu khong reload › lua chon duoc nho qua reload (934ms)
+  ok 37 [chromium] › i18n.spec.ts:155:7 › AC-6 doi ngon ngu khong reload › trang su kien: bam English -> panel mua ve dich, goc panel lang = en, main van lang = vi (912ms)
+  ok 38 [chromium] › i18n.spec.ts:189:9 › AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › /: HTML server la vi; sau mount thanh en; khong console.error (805ms)
+  ok 39 [chromium] › i18n.spec.ts:189:9 › AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › /events/vietnam-tech-summit-2026: HTML server la vi; sau mount thanh en; khong console.error (890ms)
+  ok 40 [chromium] › i18n.spec.ts:202:7 › AC-7 render dau la vi, locale da luu ap dung sau mount, khong loi hydration › reload voi en da luu khong sinh loi hydration (1.1s)
+  ok 41 [chromium] › i18n.spec.ts:213:9 › AC-7 /events va /events/[slug] van la ISR (khong bi cookies()/headers() bien thanh dynamic) › /events: Cache-Control cua ISR (s-maxage), khong no-store (257ms)
+  ok 42 [chromium] › i18n.spec.ts:213:9 › AC-7 /events va /events/[slug] van la ISR (khong bi cookies()/headers() bien thanh dynamic) › /events/vietnam-tech-summit-2026: Cache-Control cua ISR (s-maxage), khong no-store (245ms)
+  ok 43 [chromium] › i18n.spec.ts:250:7 › M1 vung chua dich nam trong [lang=vi] khi da chon en › /auth/sign-in: noi dung trang co lang hieu luc vi (640ms)
+  ok 44 [chromium] › i18n.spec.ts:263:7 › M1 vung chua dich nam trong [lang=vi] khi da chon en › /ops/events: tieu de workspace, nav va noi dung co lang hieu luc vi (615ms)
+  ok 45 [chromium] › i18n.spec.ts:310:9 › m1 nut ngon ngu: ten truy cap chua chu hien thi — 320px (man hep) › Tiếng Việt va English | 320px (man hep) (777ms)
+  ok 46 [chromium] › i18n.spec.ts:310:9 › m1 nut ngon ngu: ten truy cap chua chu hien thi — 1280px (desktop) › Tiếng Việt va English | 1280px (desktop) (775ms)
+  ok 47 [chromium] › i18n.spec.ts:325:7 › m6 header cong khai o 700px van mot hang › logo, nhom ngon ngu, ThemeToggle va nut menu cung mot hang; hang tren khong cao hon o desktop (654ms)
+  ok 48 [chromium] › i18n.spec.ts:389:7 › challenge F1: panel SCHEDULED voi en — chu tieng Viet cua dong ho nam trong lang=vi › /events/evenflow-grand-concert-2026: moi text node tieng Viet trong panel co [lang] gan nhat = vi (680ms)
+  ok 49 [chromium] › i18n.spec.ts:432:11 › challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale vi › /auth/sign-up | vi (602ms)
+  ok 50 [chromium] › i18n.spec.ts:432:11 › challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale vi › /auth/forgot-password | vi (581ms)
+  ok 51 [chromium] › i18n.spec.ts:432:11 › challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale en › /auth/sign-up | en (621ms)
+  ok 52 [chromium] › i18n.spec.ts:432:11 › challenge F3: /auth/sign-up va /auth/forgot-password khong loi console — locale en › /auth/forgot-password | en (704ms)
+  ok 53 [chromium] › ops-war-room.spec.ts:15:5 › ops: war room số liệu thật, ghi đè -> tạm dừng -> tiếp tục tự động (1.5s)
+  ok 54 [chromium] › organizer-flow.spec.ts:46:7 › Organizer Event Flow (EV-186, EV-198) › tao su kien 4 buoc -> them hang ve -> gui kiem duyet -> trang review-status (1.1s)
+  ok 55 [chromium] › organizer-flow.spec.ts:115:7 › Organizer Event Flow (EV-186, EV-198) › loi tao hang ve sau khi da tao ban nhap -> khoa submit lai va link sua ban nhap (AC-21) (1.0s)
+  ok 56 [chromium] › organizer-flow.spec.ts:155:7 › Organizer Event Flow (EV-186, EV-198) › danh sach su kien organizer hien thi du lieu va mang Bearer token (661ms)
+  ok 57 [chromium] › organizer-sales.spec.ts:11:5 › organizer: doanh số thật, không nhãn mẫu, peak TPS chưa có dữ liệu (991ms)
+  ok 58 [chromium] › payment-and-edit-edges.spec.ts:24:7 › Payment handoff, Order result & Organizer BR-E3 edges › phuong thuc thanh toan 503 -> bam Tai lai tai lai duoc Sandbox (827ms)
+  ok 59 [chromium] › payment-and-edit-edges.spec.ts:69:7 › Payment handoff, Order result & Organizer BR-E3 edges › phuong thuc thanh toan rong -> hien canh bao chua co cong thanh toan (594ms)
+  ok 60 [chromium] › payment-and-edit-edges.spec.ts:83:7 › Payment handoff, Order result & Organizer BR-E3 edges › ket qua don FAILED va CANCELLED hien dung thong diep khoi phuc (935ms)
+  ok 61 [chromium] › payment-and-edit-edges.spec.ts:123:7 › Payment handoff, Order result & Organizer BR-E3 edges › organizer sua su kien ON_SALE: chan giam quota (BR-E3), cho phep tang quota (896ms)
+  ok 62 [chromium] › smoke.spec.ts:3:5 › trang chu tai duoc (486ms)
+  ok 63 [chromium] › ui-ux.spec.ts:36:7 › UI/UX — Theme switching & persistence › toggles light <-> dark on / and persists across reload (1.0s)
+  ok 64 [chromium] › ui-ux.spec.ts:58:7 › UI/UX — Keyboard navigation & mobile menu › skip link is reachable by Tab and targets #main (611ms)
+  ok 65 [chromium] › ui-ux.spec.ts:68:7 › UI/UX — Keyboard navigation & mobile menu › mobile drawer opens and closes cleanly at 390x844 without overflow (675ms)
+  ok 66 [chromium] › ui-ux.spec.ts:93:7 › UI/UX — Auth forms inline validation & navigation › /auth/sign-in validates empty submit client-side without calling API (1.7s)
+  ok 67 [chromium] › ui-ux.spec.ts:106:7 › UI/UX — Auth forms inline validation & navigation › /auth/forgot-password validates invalid identifier client-side (1.5s)
+  ok 68 [chromium] › ui-ux.spec.ts:125:9 › UI/UX — Responsive reflow & error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 320px (3.8s)
+  ok 69 [chromium] › ui-ux.spec.ts:125:9 › UI/UX — Responsive reflow & error pages › /events, /events/vietnam-tech-summit-2026, and /unauthorized have no horizontal scroll at 1280px (3.7s)
+
+  Slow test file: [chromium] › a11y.spec.ts (45.1s)
+  Slow test file: [chromium] › a11y-workspaces.spec.ts (16.3s)
+  Consider splitting slow test files to speed up parallel execution
+  69 passed (2.2m)

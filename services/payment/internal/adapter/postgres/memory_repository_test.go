@@ -584,3 +584,86 @@ func TestMemoryRepository_RefundOperations(t *testing.T) {
 		t.Fatalf("ProcessRefundFailedTx failed: %v", err)
 	}
 }
+
+// EV-154: khop ORDER BY cua Postgres -- don REFUNDING xep sau don chua thu du duoc tao truoc.
+func TestMemoryRepository_GetPaidOrdersByEvent_RefundingXepCuoi(t *testing.T) {
+	repo := postgres.NewMemoryRepository()
+	now := time.Now()
+	repo.SeedOrder(domain.OrderView{ID: "ord-refunding", EventID: "ev-154", Status: "REFUNDING", CreatedAt: now.Add(-2 * time.Hour)})
+	repo.SeedOrder(domain.OrderView{ID: "ord-issued", EventID: "ev-154", Status: "ISSUED", CreatedAt: now.Add(-1 * time.Hour)})
+	repo.SeedOrder(domain.OrderView{ID: "ord-paid", EventID: "ev-154", Status: "PAID", CreatedAt: now})
+
+	got, err := repo.GetPaidOrdersByEvent(context.Background(), "ev-154", 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var ids []string
+	for _, g := range got {
+		ids = append(ids, g.OrderID)
+	}
+	if len(ids) != 3 || ids[0] != "ord-issued" || ids[1] != "ord-paid" || ids[2] != "ord-refunding" {
+		t.Fatalf("thu tu = %v, muon [ord-issued ord-paid ord-refunding]", ids)
+	}
+}
+
+// EV-154: tien ve cho su kien da huy -> don REFUNDING, payment SUCCEEDED, KHONG phat order.paid.
+func TestMemoryRepository_PaymentSuccess_SuKienDaHuy(t *testing.T) {
+	ctx := context.Background()
+	repo := postgres.NewMemoryRepository()
+	repo.SeedEventStatus("ev-c", domain.EventStatusCancelled)
+	repo.SeedOrder(domain.OrderView{ID: "ord-c", EventID: "ev-c", Status: "PAYMENT_PENDING", TotalCents: 5000, Currency: "VND"})
+
+	res, err := repo.ProcessPaymentSuccessTx(ctx, domain.ProcessWebhookParams{
+		OrderID: "ord-c", Provider: domain.ProviderSandbox, ProviderTxnID: "txn-c", AmountCents: 5000,
+	})
+	if err != nil || !res.Success || !res.RefundRequired || res.AlreadyDone {
+		t.Fatalf("res=%+v err=%v", res, err)
+	}
+	if o, _ := repo.GetOrder(ctx, "ord-c"); o.Status != "REFUNDING" || !o.IsEventCancelled() {
+		t.Fatalf("don = %+v, muon REFUNDING va EventStatus CANCELLED", o)
+	}
+	if p, _ := repo.GetPaymentByOrder(ctx, "ord-c"); p.Status != domain.StatusSucceeded {
+		t.Fatalf("payment = %+v, muon SUCCEEDED (tien da thu)", p)
+	}
+	for _, e := range repo.GetOutboxEvents() {
+		if e["routing_key"] == "order.paid" {
+			t.Fatal("khong duoc phat order.paid cho su kien da huy (se phat ve va gui email xac nhan)")
+		}
+	}
+	// Webhook lap: no-op.
+	res2, err := repo.ProcessPaymentSuccessTx(ctx, domain.ProcessWebhookParams{
+		OrderID: "ord-c", Provider: domain.ProviderSandbox, ProviderTxnID: "txn-c", AmountCents: 5000,
+	})
+	if err != nil || !res2.AlreadyDone {
+		t.Fatalf("webhook lap: res=%+v err=%v", res2, err)
+	}
+	ids, _ := repo.ListCancelledEventsWithRefundableOrders(ctx, 10)
+	if len(ids) != 1 || ids[0] != "ev-c" {
+		t.Fatalf("su kien huy con don can hoan = %v, muon [ev-c]", ids)
+	}
+}
+
+// EV-154: lease hoan tien -- ben thu hai bi tu choi khi ben dau con giu, ghi loi thi tha lease.
+func TestMemoryRepository_MarkOrderRefunding_Lease(t *testing.T) {
+	ctx := context.Background()
+	repo := postgres.NewMemoryRepository()
+	repo.SeedOrder(domain.OrderView{ID: "ord-1", EventID: "ev-1", Status: "PAID"})
+
+	if err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
+		t.Fatalf("lan 1: %v", err)
+	}
+	if err := repo.MarkOrderRefundingTx(ctx, "ord-1"); !errors.Is(err, domain.ErrRefundInProgress) {
+		t.Fatalf("lan 2 khi lease con: err = %v, muon ErrRefundInProgress", err)
+	}
+	if err := repo.ProcessRefundFailedTx(ctx, "ord-1", "", "cong loi"); err != nil {
+		t.Fatal(err)
+	}
+	if err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
+		t.Fatalf("sau khi tha lease phai gianh lai duoc: %v", err)
+	}
+	// Lease het han thi ben khac gianh duoc.
+	repo.ClaimRefundForTest("ord-1", time.Now().Add(-time.Second))
+	if err := repo.MarkOrderRefundingTx(ctx, "ord-1"); err != nil {
+		t.Fatalf("lease het han: %v", err)
+	}
+}

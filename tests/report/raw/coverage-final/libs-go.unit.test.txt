@@ -1,0 +1,11 @@
+ok  	github.com/eventflow/eventflow/libs/go/activeevents	0.744s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/libs/go/authx	0.885s	coverage: 98.2% of statements
+ok  	github.com/eventflow/eventflow/libs/go/httpx	1.571s	coverage: 96.7% of statements
+ok  	github.com/eventflow/eventflow/libs/go/idem	0.858s	coverage: 99.4% of statements
+ok  	github.com/eventflow/eventflow/libs/go/leader	1.516s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/libs/go/loadsignal	1.065s	coverage: 99.0% of statements
+ok  	github.com/eventflow/eventflow/libs/go/mq	2.152s	coverage: 95.6% of statements
+ok  	github.com/eventflow/eventflow/libs/go/otelx	0.266s	coverage: 97.1% of statements
+ok  	github.com/eventflow/eventflow/libs/go/pii	0.837s	coverage: 93.8% of statements
+ok  	github.com/eventflow/eventflow/libs/go/redisx	0.700s	coverage: 96.6% of statements
+ok  	github.com/eventflow/eventflow/libs/go/testx	1.088s	coverage: 27.0% of statements

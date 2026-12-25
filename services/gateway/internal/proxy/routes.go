@@ -53,6 +53,8 @@ func Routes() []Route {
 		// Phong cho: queue/status la muc Critical (EV-193 AC-1); poll status giu lop rate rieng (BR-Q4).
 		{Pattern: "GET /v1/events/{eventID}/queue/status", Upstream: config.Waitingroom, Access: Authenticated, Rate: config.RateQueuePoll, Priority: httpx.PriorityCritical},
 		{Pattern: "GET /v1/events/{eventID}/queue/stream", Upstream: config.Waitingroom, Access: Authenticated, Rate: config.RateDefault, Priority: httpx.PriorityHigh, IsStream: true},
+		// Waitlist (EVF-59, BR-Q6): uu tien Normal de khong tranh tai voi duong queue/status luc dinh.
+		{Pattern: "POST /v1/events/{eventID}/queue/waitlist", Upstream: config.Waitingroom, Access: Authenticated, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 		{Pattern: "/v1/events/{eventID}/queue/", Upstream: config.Waitingroom, Access: Authenticated, Rate: config.RateDefault, Priority: httpx.PriorityHigh},
 
 		// Ticketing: giu ghe, don hang va ve uu tien High; tra cuu phu uu tien Low.
@@ -85,6 +87,8 @@ func Routes() []Route {
 		{Pattern: "DELETE /v1/ops/events/{eventID}/admit-override", Upstream: config.Waitingroom, Access: Authenticated, Roles: []string{"ops"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 		{Pattern: "GET /v1/ops/events/{eventID}/inventory", Upstream: config.Ticketing, Access: Authenticated, Roles: []string{"ops"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 		{Pattern: "GET /v1/ops/ai/mode", Upstream: config.Assistant, Access: Authenticated, Roles: []string{"ops"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
+		{Pattern: "/v1/ops/antibot/", Upstream: config.Antibot, Access: Authenticated, Roles: []string{"ops"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
+		{Pattern: "/v1/moderator/antibot/", Upstream: config.Antibot, Access: Authenticated, Roles: []string{"moderator"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 		{Pattern: "GET /v1/organizer/events/{eventID}/sales", Upstream: config.Ticketing, Access: Authenticated, Roles: []string{"organizer"}, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 
 		// Khong bao gio ra ngoai: callback noi bo (vd PATCH /internal/v1/events/{id}/ai-verdict),

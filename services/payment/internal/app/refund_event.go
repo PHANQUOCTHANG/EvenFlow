@@ -3,6 +3,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -21,15 +22,21 @@ type RefundCancelledEventInput struct {
 
 // RefundCancelledEventOutput chua ket qua tong hop sau khi thuc hien hoan tien theo lo.
 type RefundCancelledEventOutput struct {
-	EventID       string                       `json:"event_id"`
-	TotalOrders   int                          `json:"total_orders"`
-	RefundedCount int                          `json:"refunded_count"`
-	FailedCount   int                          `json:"failed_count"`
-	SkippedCount  int                          `json:"skipped_count"`
-	TotalAmount   int64                        `json:"total_amount"`
-	Duration      time.Duration                `json:"duration"`
-	OrderResults  []domain.ProcessRefundResult `json:"order_results,omitempty"`
+	EventID       string `json:"event_id"`
+	TotalOrders   int    `json:"total_orders"`
+	RefundedCount int    `json:"refunded_count"`
+	FailedCount   int    `json:"failed_count"`
+	SkippedCount  int    `json:"skipped_count"`
+	// InProgressCount: don dang duoc tien trinh khac hoan (lease chua het), lan nay khong dong toi.
+	InProgressCount int                          `json:"in_progress_count"`
+	TotalAmount     int64                        `json:"total_amount"`
+	Duration        time.Duration                `json:"duration"`
+	OrderResults    []domain.ProcessRefundResult `json:"order_results,omitempty"`
 }
+
+// refundGatewayTimeout la han moi lan goi cong hoan tien (AC-2). Phai ngan hon lease quyen hoan tien
+// (2 phut, adapter postgres) de lease khong het giua chung roi tien trinh khac goi cong lan hai.
+const refundGatewayTimeout = 10 * time.Second
 
 // RefundCancelledEventUseCase dieu phoi toan bo luong hoan tien khi su kien bi huy (EV-154 / EVF-74).
 //
@@ -130,16 +137,31 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 			continue
 		}
 
-		// Danh dau trang thai REFUNDING
-		if order.Status != "REFUNDING" {
-			if mErr := uc.repo.MarkOrderRefundingTx(ctx, order.OrderID); mErr != nil {
-				uc.log.Warn("danh dau don hang REFUNDING that bai, bo qua de giu an toan",
-					"order_id", order.OrderID,
-					"err", mErr,
-				)
-				out.FailedCount++
+		// Gianh quyen hoan tien (REFUNDING + lease, EV-154). Ca don da REFUNDING cung phai gianh: consumer,
+		// sweeper va endpoint Ops co the chay cung luc, chi mot ben duoc goi cong cho mot don.
+		if mErr := uc.repo.MarkOrderRefundingTx(ctx, order.OrderID); mErr != nil {
+			if errors.Is(mErr, domain.ErrRefundInProgress) {
+				out.InProgressCount++
 				continue
 			}
+			if errors.Is(mErr, domain.ErrAlreadyRefunded) {
+				// Ben khac vua hoan xong sau khi ta doc danh sach: khong goi cong lan hai.
+				out.SkippedCount++
+				out.OrderResults = append(out.OrderResults, domain.ProcessRefundResult{
+					OrderID:     order.OrderID,
+					PaymentID:   order.PaymentID,
+					AlreadyDone: true,
+					Status:      "REFUNDED",
+					Message:     "don hang vua duoc tien trinh khac hoan tien",
+				})
+				continue
+			}
+			uc.log.Warn("danh dau don hang REFUNDING that bai, bo qua de giu an toan",
+				"order_id", order.OrderID,
+				"err", mErr,
+			)
+			out.FailedCount++
+			continue
 		}
 
 		// Xac dinh cong thanh toan
@@ -171,7 +193,9 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 			RefundID:      fmt.Sprintf("ref-%s", order.OrderID),
 		}
 
-		refundRes, rErr := gw.RefundPayment(ctx, refundReq)
+		gwCtx, cancel := context.WithTimeout(ctx, refundGatewayTimeout)
+		refundRes, rErr := gw.RefundPayment(gwCtx, refundReq)
+		cancel()
 		if rErr != nil || refundRes.Status == domain.StatusFailed {
 			errMsg := "cong thanh toan tu choi hoan tien"
 			if rErr != nil {
@@ -240,6 +264,7 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 		"refunded", out.RefundedCount,
 		"failed", out.FailedCount,
 		"skipped", out.SkippedCount,
+		"in_progress", out.InProgressCount,
 		"total_amount", out.TotalAmount,
 		"duration", out.Duration,
 	)

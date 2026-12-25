@@ -1,0 +1,73 @@
+# EV-200 traceability: AC -> test -> red-check result (2026-12-16, before implementation)
+# Legend: RED = fails for the right reason; COMPILE-RED = package does not compile until the assumed API exists;
+#         GUARD = regression guard, passes now and must keep passing.
+# Files (all under services/payment/internal):
+#   A = app/webhook_integrity_test.go          O = app/initiate_payment_ownership_test.go
+#   G = adapter/gateway/sandbox_amount_test.go H = adapter/http/webhook_integrity_test.go
+#   M = adapter/postgres/memory_repository_integrity_test.go
+#   P = adapter/postgres/repository_integrity_integration_test.go (build tag integration)
+#   D = domain/amount_test.go
+AC-1:
+  - {test: "D::TestEV200_AC1_VerifyPaidAmount", result: "COMPILE-RED: undefined: domain.VerifyPaidAmount"}
+  - {test: "A::TestEV200_AC1_WebhookSuccessWrongAmount_Rejected/{HELD,PAYMENT_PENDING}", result: "RED: mong ErrAmountMismatch, nhan err=<nil> (order went PAID)"}
+  - {test: "H::TestEV200_AC1_Handler_Webhook_AmountMismatch_422", result: "RED: nhan 500"}
+  - {test: "H::TestEV200_AC1_AC3_Handler_Webhook_WrongOrMissingAmount_422", result: "RED: mong 422, nhan 200 (PAID)"}
+  - {test: "P::TestEV200_AC1_PG_SuccessTx_WrongAmount_Rejected", result: "RED: mong ErrAmountMismatch, nhan <nil>"}
+AC-2:
+  - {test: "A::TestEV200_AC2_WebhookSuccessCorrectAmount_Paid", result: "GUARD passes"}
+  - {test: "H::TestEV200_AC2_Handler_Webhook_CorrectAmount_200Paid", result: "GUARD passes (needs amount param; after fix still 200)"}
+  - {test: "P::TestEV200_AC2_PG_SuccessTx_CorrectAmount_Paid", result: "GUARD passes"}
+AC-3:
+  - {test: "G::TestEV200_AC3_Sandbox_VerifyCallback_ParsesAmount", result: "RED: mong AmountCents=50000000, nhan 0"}
+  - {test: "G::TestEV200_AC3_Sandbox_VerifyCallback_InvalidAmountRejected/{abc,12.5,-5}", result: "RED: Valid=true, expected false (plan.md s3)"}
+  - {test: "G::TestEV200_AC3_Sandbox_VerifyCallback_MissingAmountIsZeroButValid", result: "GUARD passes"}
+  - {test: "G::TestEV200_AC3_Sandbox_RedirectURL_ContainsAmount", result: "RED: redirect URL lacks amount"}
+  - {test: "G::TestEV200_AC3_Sandbox_VerifyCallback_StatusUnchanged", result: "GUARD passes"}
+  - {test: "A::TestEV200_AC3_WebhookSuccessMissingAmount_Rejected", result: "RED: nhan err=<nil>"}
+  - {test: "P::TestEV200_AC3_PG_SuccessTx_MissingAmount_Rejected", result: "RED: nhan <nil>"}
+  - {test: "H::TestEV200_AC1_AC3_Handler_Webhook_WrongOrMissingAmount_422/missing_amount", result: "RED: 200"}
+AC-4:
+  - {test: "A::TestEV200_AC4_FailedAfterSucceeded_AlreadyProcessed", result: "RED: payment became FAILED, AlreadyDone=false"}
+  - {test: "A::TestEV200_AC4_FailedOnAlreadyPaidOrder_AlreadyProcessed", result: "RED: SUCCEEDED overwritten to FAILED"}
+  - {test: "M::TestEV200_Memory_FailedTx_DoesNotOverwriteSucceeded/{PAID,ISSUED}", result: "RED: AlreadyDone=false, status FAILED"}
+  - {test: "H::TestEV200_AC4_Handler_Webhook_FailedAfterSucceeded_200AlreadyProcessed", result: "RED: already_processed=false, payment FAILED"}
+  - {test: "P::TestEV200_AC4_PG_FailedTx_AfterSucceeded_AlreadyDone", result: "RED: payment became FAILED"}
+  - {test: "P::TestEV200_AC4_PG_FailedTx_OnPaidOrIssuedOrder_AlreadyDone", result: "RED: AlreadyDone=false, extra FAILED row"}
+  - {test: "P::TestEV200_PG_FailedTx_UpsertNeverOverwritesSucceededRow", result: "RED: SUCCEEDED overwritten to FAILED"}
+AC-4b:
+  - {test: "A::TestEV200_AC4b_SuccessOnPaidOrder_WrongAmount_AlreadyDone/PAID", result: "GUARD passes (must still pass once amount check exists: PAID short-circuit before check)"}
+  - {test: "A::TestEV200_AC4b_SuccessOnPaidOrder_WrongAmount_AlreadyDone/ISSUED", result: "RED: ErrOrderNotHeld"}
+  - {test: "A::TestEV200_AC4b_SuccessOnCancelledOrder_ErrOrderNotHeld", result: "GUARD passes"}
+  - {test: "A::TestEV200_AC4b_FailedForMissingOrder_StoredInInbox", result: "RED: not stored in inbox, orphan payment created"}
+  - {test: "H::TestEV200_AC4b_Handler_Webhook_SuccessOnPaidOrIssued_200AlreadyProcessed", result: "RED for ISSUED (500); PAID subcases GUARD"}
+  - {test: "H::TestEV200_AC4b_Handler_Webhook_SuccessOnCancelledOrder_409", result: "RED: 500"}
+  - {test: "H::TestEV200_AC4b_Handler_Webhook_OrderNotHeld_409", result: "RED: 500"}
+  - {test: "H::TestEV200_Handler_Webhook_ExistingMappings_Unchanged", result: "GUARD passes"}
+  - {test: "P::TestEV200_AC4b_PG_SuccessTx_PaidOrIssued_WrongAmount_AlreadyDone", result: "RED for ISSUED: ErrOrderNotHeld"}
+  - {test: "P::TestEV200_AC4b_PG_SuccessTx_CancelledOrder_ErrOrderNotHeld", result: "GUARD passes"}
+plan-review-1:   # FAILED missing order / upsert / concurrency
+  - {test: "P::TestEV200_AC4b_PG_FailedTx_MissingOrder_ErrOrderNotFound", result: "RED: commit transaction failed ... rollback instead of ErrOrderNotFound"}
+  - {test: "M::TestEV200_Memory_FailedTx_MissingOrder_ErrOrderNotFound", result: "RED: nhan <nil>"}
+  - {test: "P::TestEV200_PG_Concurrent_SuccessAndFailed_NoDeadlock_FinalPaid", result: "RED: vong 5: PAID/FAILED (run with -race, 20 rounds, phase offsets)"}
+plan-review-2:
+  - {test: "M::TestEV200_Memory_FailedTx_MissingOrder_ErrOrderNotFound (2a)", result: "RED"}
+  - {test: "A::TestEV200_PlanReview2b_SuccessAfterFailedRow_StillPaid; P::TestEV200_PlanReview2b_PG_SuccessTx_AfterFailedRow_Paid (2b)", result: "GUARD passes"}
+  - {test: "A::TestEV200_AC8_ReplayInbox_WrongAmount_NotPaid (2c, asserts Failed==1, inbox stays pending)", result: "RED: Succeeded=1, order PAID, outbox written"}
+AC-5:
+  - {test: "A::TestEV200_AC5_FailedOnPendingPayment_MarksFailed", result: "GUARD passes"}
+  - {test: "P::TestEV200_AC5_PG_FailedTx_PendingPayment_MarkedFailed", result: "GUARD passes"}
+AC-6:
+  - {test: "O::TestEV200_AC6_InitiatePayment_NonOwnerHeldOrder_NotFound", result: "COMPILE-RED: unknown field IdentityID in InitiatePaymentInput"}
+  - {test: "O::TestEV200_AC6_InitiatePayment_NonOwnerPaymentPendingOrder_NotFound", result: "COMPILE-RED (same)"}
+  - {test: "O::TestEV200_AC6_InitiatePayment_Owner_Succeeds", result: "COMPILE-RED (same); GUARD afterwards"}
+  - {test: "H::TestEV200_AC6_Handler_Initiate_NonOwner_404_NoPaymentCreated/{HELD,PAYMENT_PENDING}", result: "COMPILE-RED (http pkg uses in.IdentityID); with field stubbed: RED nhan 200 (payment created/returned)"}
+  - {test: "H::TestEV200_AC6_Handler_Initiate_PassesIdentityToUseCase", result: "COMPILE-RED"}
+  - {test: "H::TestEV200_AC6_Handler_Initiate_Owner_200", result: "GUARD (needs identity headers)"}
+AC-7:
+  - {test: "H::TestEV200_AC7_Handler_Initiate_NoIdentity_401/{no_headers,id_not_uuid,missing_role,legacy_x_user_id}", result: "RED: nhan 200, initiator called (http pkg is COMPILE-RED until IdentityID exists)"}
+AC-8:
+  - {test: "A::TestEV200_AC8_ReplayInbox_CorrectAmount_Paid", result: "GUARD passes (webhook-before-order -> inbox amount_cents -> replay PAID)"}
+  - {test: "A::TestEV200_AC8_ReplayInbox_WrongAmount_NotPaid", result: "RED (see plan-review-2c)"}
+  - {test: "A::TestEV200_AC8_Reconcile_StillHealsPaidWithMatchingAmount", result: "GUARD passes"}
+AC-9:
+  - {test: "n/a in Go unit/integration: re-run tests/exploratory/explore.py on rebuilt stack", result: "manual/E2E"}

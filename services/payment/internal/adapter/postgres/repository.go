@@ -23,23 +23,26 @@ func NewRepository(pool *pgxpool.Pool) *Repository {
 // GetOrder lay thong tin don hang tu bang orders.
 func (r *Repository) GetOrder(ctx context.Context, orderID string) (domain.OrderView, error) {
 	query := `
-		SELECT id, event_id, identity_id, status, total_cents, currency, expires_at, created_at
-		FROM orders
-		WHERE id = $1;
+		SELECT o.id, o.event_id, o.identity_id, o.status, o.total_cents, o.currency, o.expires_at, o.created_at,
+		       COALESCE(e.status, '')
+		FROM orders o
+		LEFT JOIN events e ON e.id = o.event_id
+		WHERE o.id = $1;
 	`
 	var (
-		id         string
-		eventID    string
-		identityID string
-		status     string
-		totalCents int64
-		currency   string
-		expiresAt  time.Time
-		createdAt  time.Time
+		eventStatus string
+		id          string
+		eventID     string
+		identityID  string
+		status      string
+		totalCents  int64
+		currency    string
+		expiresAt   time.Time
+		createdAt   time.Time
 	)
 
 	err := r.pool.QueryRow(ctx, query, orderID).Scan(
-		&id, &eventID, &identityID, &status, &totalCents, &currency, &expiresAt, &createdAt,
+		&id, &eventID, &identityID, &status, &totalCents, &currency, &expiresAt, &createdAt, &eventStatus,
 	)
 	if err != nil {
 		if errors.Is(err, pgx.ErrNoRows) {
@@ -49,14 +52,15 @@ func (r *Repository) GetOrder(ctx context.Context, orderID string) (domain.Order
 	}
 
 	return domain.OrderView{
-		ID:         id,
-		EventID:    eventID,
-		IdentityID: identityID,
-		Status:     status,
-		TotalCents: totalCents,
-		Currency:   currency,
-		ExpiresAt:  expiresAt,
-		CreatedAt:  createdAt,
+		ID:          id,
+		EventID:     eventID,
+		IdentityID:  identityID,
+		Status:      status,
+		TotalCents:  totalCents,
+		Currency:    currency,
+		ExpiresAt:   expiresAt,
+		CreatedAt:   createdAt,
+		EventStatus: eventStatus,
 	}, nil
 }
 
@@ -273,8 +277,9 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		return domain.WebhookProcessResult{}, fmt.Errorf("truy van khoa don hang that bai: %w", err)
 	}
 
-	if status == "PAID" {
-		// Don da sang PAID (vi du do luong khac vua commit)
+	if status == "PAID" || status == "ISSUED" {
+		// Don da PAID (luong khac vua commit) hoac da phat ve: webhook den muon la no-op,
+		// ke ca khi so tien sai (EV-200 AC-4b), khong bao 422/500.
 		return domain.WebhookProcessResult{
 			Success:       true,
 			AlreadyDone:   true,
@@ -282,7 +287,7 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 			PaymentID:     params.PaymentID,
 			ProviderTxnID: params.ProviderTxnID,
 			Status:        domain.StatusSucceeded,
-			Message:       "don hang da o trang thai PAID truoc do",
+			Message:       "don hang da o trang thai " + status + " truoc do",
 		}, nil
 	}
 
@@ -290,15 +295,35 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		return domain.WebhookProcessResult{}, fmt.Errorf("%w: don hang o trang thai %s", domain.ErrOrderNotHeld, status)
 	}
 
-	// 3. Cap nhat orders -> PAID
+	// EV-200 (DEF-EXP-001): so tien cong bao da thu phai khop tong don. Khong khop thi rollback,
+	// khong cap nhat don, khong ghi payment, khong ghi outbox.
+	if err := domain.VerifyPaidAmount(params.AmountCents, totalCents); err != nil {
+		return domain.WebhookProcessResult{}, err
+	}
+
+	// EV-154: tien da thu cho su kien da huy thi don sang REFUNDING (cho sweeper hoan), khong PAID va
+	// khong phat order.paid. FOR SHARE khoa dong su kien toi luc commit: lenh huy (UPDATE events) cua
+	// event-service phai doi, nen hoac ta thay CANCELLED o day, hoac don da PAID truoc khi huy commit
+	// va consumer event.cancelled (quet sau do) se thay don nay. Khong co khe nao lot.
+	var eventStatus string
+	if err := tx.QueryRow(ctx, `SELECT status FROM events WHERE id = $1 FOR SHARE;`, eventID).Scan(&eventStatus); err != nil {
+		return domain.WebhookProcessResult{}, fmt.Errorf("doc trang thai su kien that bai: %w", err)
+	}
+	refundRequired := eventStatus == domain.EventStatusCancelled
+	newStatus := "PAID"
+	if refundRequired {
+		newStatus = "REFUNDING"
+	}
+
+	// 3. Cap nhat orders -> PAID (hoac REFUNDING neu su kien da huy)
 	updateOrderQuery := `
 		UPDATE orders
-		SET status = 'PAID', updated_at = now()
+		SET status = $2, updated_at = now()
 		WHERE id = $1 AND status IN ('HELD', 'PAYMENT_PENDING');
 	`
-	cmdTag, err := tx.Exec(ctx, updateOrderQuery, orderID)
+	cmdTag, err := tx.Exec(ctx, updateOrderQuery, orderID, newStatus)
 	if err != nil {
-		return domain.WebhookProcessResult{}, fmt.Errorf("cap nhat don sang PAID that bai: %w", err)
+		return domain.WebhookProcessResult{}, fmt.Errorf("cap nhat don sang %s that bai: %w", newStatus, err)
 	}
 	if cmdTag.RowsAffected() == 0 {
 		return domain.WebhookProcessResult{
@@ -332,7 +357,14 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		RETURNING id;
 	`
 	var finalPaymentID string
-	err = tx.QueryRow(ctx, upsertPaymentQuery,
+	// EV-206 (DEF-UT-005): chay upsert trong SAVEPOINT. Neu INSERT loi (vd trung khoa chinh vi webhook mang
+	// payment_id cua ban ghi PENDING nhung provider_txn_id khac), Postgres huy ca transaction; phai rollback
+	// ve savepoint thi nhanh du phong UPDATE ben duoi moi chay duoc.
+	sp, err := tx.Begin(ctx)
+	if err != nil {
+		return domain.WebhookProcessResult{}, fmt.Errorf("tao savepoint that bai: %w", err)
+	}
+	err = sp.QueryRow(ctx, upsertPaymentQuery,
 		paymentID,
 		orderID,
 		string(params.Provider),
@@ -340,7 +372,14 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		totalCents,
 		rawBytes,
 	).Scan(&finalPaymentID)
-	if err != nil {
+	if err == nil {
+		if cErr := sp.Commit(ctx); cErr != nil {
+			return domain.WebhookProcessResult{}, fmt.Errorf("giai phong savepoint that bai: %w", cErr)
+		}
+	} else {
+		if rbErr := sp.Rollback(ctx); rbErr != nil {
+			return domain.WebhookProcessResult{}, fmt.Errorf("rollback savepoint that bai: %w", rbErr)
+		}
 		// Neu co ban ghi payments theo order_id ma chua gan provider_txn_id
 		updateExistingPaymentQuery := `
 			UPDATE payments
@@ -357,6 +396,21 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 		if uErr != nil {
 			return domain.WebhookProcessResult{}, fmt.Errorf("upsert ban ghi payments that bai: %w", err)
 		}
+	}
+
+	if refundRequired {
+		if err := tx.Commit(ctx); err != nil {
+			return domain.WebhookProcessResult{}, fmt.Errorf("commit transaction that bai: %w", err)
+		}
+		return domain.WebhookProcessResult{
+			Success:        true,
+			OrderID:        orderID,
+			PaymentID:      finalPaymentID,
+			ProviderTxnID:  params.ProviderTxnID,
+			Status:         domain.StatusSucceeded,
+			Message:        "da thu tien nhung su kien da huy: don sang REFUNDING, cho hoan tien",
+			RefundRequired: true,
+		}, nil
 	}
 
 	// 5. Ghi su kien outbox_events order.paid
@@ -411,16 +465,89 @@ func (r *Repository) ProcessPaymentFailedTx(ctx context.Context, params domain.P
 		_ = tx.Rollback(ctx)
 	}()
 
+	alreadyPaid := func(paymentID string) domain.WebhookProcessResult {
+		return domain.WebhookProcessResult{
+			Success:       true,
+			AlreadyDone:   true,
+			OrderID:       params.OrderID,
+			PaymentID:     paymentID,
+			ProviderTxnID: params.ProviderTxnID,
+			Status:        domain.StatusSucceeded,
+			Message:       "giao dich da thanh cong truoc do, bo qua webhook FAILED",
+		}
+	}
+
+	// EV-200: khoa theo thu tu orders -> payments, giong ProcessPaymentSuccessTx, de khong deadlock
+	// khi webhook SUCCESS va FAILED cua cung giao dich den dong thoi.
+	var orderStatus string
+	err = tx.QueryRow(ctx, `SELECT status FROM orders WHERE id = $1 FOR UPDATE;`, params.OrderID).Scan(&orderStatus)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			// Don chua ton tai: de use case luu payment_inbox (BR-O6) thay vi vuong FK roi tra 500.
+			return domain.WebhookProcessResult{}, domain.ErrOrderNotFound
+		}
+		return domain.WebhookProcessResult{}, fmt.Errorf("truy van khoa don hang that bai: %w", err)
+	}
+	if orderStatus == "PAID" || orderStatus == "ISSUED" {
+		// DEF-EXP-002: webhook FAILED den sau khi don da thanh toan khong duoc lam lech trang thai.
+		return alreadyPaid(params.PaymentID), nil
+	}
+
+	// Tim thanh toan theo ma giao dich HOAC payment_id: callback VNPay mang vnp_TransactionNo khac ma luu
+	// luc khoi tao, nen phai khop ca theo payment_id (review EV-200 F2). Uu tien dong SUCCEEDED neu co.
+	var existingID, existingStatus string
+	err = tx.QueryRow(ctx, `
+		SELECT id, status FROM payments
+		WHERE provider = $1 AND (provider_txn_id = $2 OR ($3 <> '' AND id::text = $3))
+		ORDER BY (status = 'SUCCEEDED') DESC
+		LIMIT 1
+		FOR UPDATE;`, string(params.Provider), params.ProviderTxnID, params.PaymentID).Scan(&existingID, &existingStatus)
+	if err != nil && !errors.Is(err, pgx.ErrNoRows) {
+		return domain.WebhookProcessResult{}, fmt.Errorf("truy van thanh toan that bai: %w", err)
+	}
+	if existingStatus == string(domain.StatusSucceeded) {
+		return alreadyPaid(existingID), nil
+	}
+
 	rawBytes, err := json.Marshal(params.RawPayload)
 	if err != nil {
 		rawBytes = []byte("{}")
 	}
 
+	if existingID != "" {
+		// Cap nhat dung dong da co (PENDING/FAILED), khong doi provider_txn_id de khong vuong UNIQUE.
+		var updatedID string
+		err = tx.QueryRow(ctx, `
+			UPDATE payments SET status = 'FAILED', raw_payload = $2
+			WHERE id = $1 AND status <> 'SUCCEEDED'
+			RETURNING id;`, existingID, rawBytes).Scan(&updatedID)
+		if err != nil {
+			if errors.Is(err, pgx.ErrNoRows) {
+				return alreadyPaid(existingID), nil
+			}
+			return domain.WebhookProcessResult{}, fmt.Errorf("ghi nhan thanh toan that bai: %w", err)
+		}
+		if err := tx.Commit(ctx); err != nil {
+			return domain.WebhookProcessResult{}, fmt.Errorf("commit transaction failed that bai: %w", err)
+		}
+		return domain.WebhookProcessResult{
+			Success:       false,
+			AlreadyDone:   false,
+			OrderID:       params.OrderID,
+			PaymentID:     updatedID,
+			ProviderTxnID: params.ProviderTxnID,
+			Status:        domain.StatusFailed,
+			Message:       "da ghi nhan thanh toan that bai",
+		}, nil
+	}
+
+	// Lop chan cuoi: upsert khong bao gio ghi de mot thanh toan SUCCEEDED.
 	query := `
 		INSERT INTO payments (id, order_id, provider, provider_txn_id, amount_cents, status, raw_payload, created_at)
 		VALUES (COALESCE(NULLIF($1, '')::uuid, gen_random_uuid()), $2, $3, $4, $5, 'FAILED', $6, now())
 		ON CONFLICT (provider, provider_txn_id)
 		DO UPDATE SET status = 'FAILED', raw_payload = EXCLUDED.raw_payload
+		WHERE payments.status <> 'SUCCEEDED'
 		RETURNING id;
 	`
 	var paymentID string
@@ -433,14 +560,11 @@ func (r *Repository) ProcessPaymentFailedTx(ctx context.Context, params domain.P
 		rawBytes,
 	).Scan(&paymentID)
 	if err != nil {
-		// Thu cap nhat neu da ton tai theo order_id
-		updateQuery := `
-			UPDATE payments
-			SET status = 'FAILED', provider_txn_id = $1, raw_payload = $2
-			WHERE order_id = $3 AND provider = $4
-			RETURNING id;
-		`
-		_ = tx.QueryRow(ctx, updateQuery, params.ProviderTxnID, rawBytes, params.OrderID, string(params.Provider)).Scan(&paymentID)
+		if errors.Is(err, pgx.ErrNoRows) {
+			// WHERE chan cap nhat: ban ghi da SUCCEEDED (plan-review vong 2, muc 1).
+			return alreadyPaid(params.PaymentID), nil
+		}
+		return domain.WebhookProcessResult{}, fmt.Errorf("ghi nhan thanh toan that bai: %w", err)
 	}
 
 	if err := tx.Commit(ctx); err != nil {
@@ -856,7 +980,41 @@ func (r *Repository) ProcessOrderCancellationTx(ctx context.Context, params doma
 	}, nil
 }
 
+// ListCancelledEventsWithRefundableOrders tra ve cac su kien da huy (it nhat 10 phut) con don
+// PAID/ISSUED/REFUNDING (EV-154): don thanh toan muon sau khi huy, hoac don con lai khi consumer
+// event.cancelled het luot thu.
+func (r *Repository) ListCancelledEventsWithRefundableOrders(ctx context.Context, limit int) ([]string, error) {
+	if limit <= 0 {
+		limit = 20
+	}
+	rows, err := r.pool.Query(ctx, `
+		SELECT DISTINCT o.event_id::text
+		FROM orders o
+		JOIN events e ON e.id = o.event_id
+		WHERE e.status = 'CANCELLED' AND o.status IN ('PAID', 'ISSUED', 'REFUNDING')
+		  -- Su kien vua huy de consumer event.cancelled lam truoc (no thu toi ~5 phut); sweeper chi don phan
+		  -- con lai, tranh hai ben cung don request vao cong thanh toan. Lease van chan hoan trung neu trung nhau.
+		  AND e.updated_at < now() - interval '10 minutes'
+		LIMIT $1;
+	`, limit)
+	if err != nil {
+		return nil, fmt.Errorf("truy van su kien huy con don can hoan that bai: %w", err)
+	}
+	defer rows.Close()
+	var ids []string
+	for rows.Next() {
+		var id string
+		if err := rows.Scan(&id); err != nil {
+			return nil, fmt.Errorf("scan su kien huy that bai: %w", err)
+		}
+		ids = append(ids, id)
+	}
+	return ids, rows.Err()
+}
+
 // GetPaidOrdersByEvent lay danh sach cac don hang o trang thai PAID, ISSUED hoac REFUNDING cua mot su kien de hoan tien (EV-154 / EVF-74).
+// Don REFUNDING (da thu, cong thanh toan loi) xep sau cung: consumer event.cancelled goi lap theo lo,
+// neu don loi nam dau thi mot lo day don loi se chan mai cac don chua thu phia sau.
 func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, limit int) ([]domain.RefundOrderInfo, error) {
 	if limit <= 0 {
 		limit = 50
@@ -869,7 +1027,7 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 		FROM orders o
 		LEFT JOIN payments p ON p.order_id = o.id AND p.status IN ('SUCCEEDED', 'REFUNDED')
 		WHERE o.event_id = $1::uuid AND o.status IN ('PAID', 'ISSUED', 'REFUNDING')
-		ORDER BY o.created_at ASC
+		ORDER BY (o.status = 'REFUNDING') ASC, o.created_at ASC
 		LIMIT $2;
 	`
 
@@ -917,40 +1075,54 @@ func (r *Repository) GetPaidOrdersByEvent(ctx context.Context, eventID string, l
 			UpdatedAt:     updatedAt,
 		})
 	}
+	// EV-206 (DEF-UT-006): loi xay ra trong luc duyet (vd event_id sai) khong duoc bi coi la "khong co don".
+	if err := rows.Err(); err != nil {
+		return nil, fmt.Errorf("duyet don hang can hoan tien that bai: %w", err)
+	}
 
 	return results, nil
 }
 
-// MarkOrderRefundingTx cap nhat trang thai don hang sang REFUNDING trong transaction rieng biet (Quy tac bat bien 1).
+// refundClaimLease la thoi han quyen hoan tien mot don. Phai dai hon han goi cong hoan tien cua use case
+// (app.refundGatewayTimeout) cong thoi gian ghi DB, neu khong lease het giua chung va tien trinh khac goi
+// cong lan hai.
+const refundClaimLease = "2 minutes"
+
+// MarkOrderRefundingTx gianh quyen hoan tien don (EV-154): dat REFUNDING va lease refund_claimed_until.
+// Chi thanh cong khi khong ai dang giu lease; tien trinh khac dang giu thi tra domain.ErrRefundInProgress,
+// don da REFUNDED thi tra domain.ErrAlreadyRefunded (khong goi cong nua),
+// de consumer, sweeper va endpoint Ops chay cung luc khong goi cong hoan tien hai lan cho mot don.
 func (r *Repository) MarkOrderRefundingTx(ctx context.Context, orderID string) error {
 	query := `
 		UPDATE orders
-		SET status = 'REFUNDING', updated_at = now()
-		WHERE id = $1::uuid AND status IN ('PAID', 'ISSUED');
+		SET status = 'REFUNDING', updated_at = now(), refund_claimed_until = now() + $2::interval
+		WHERE id = $1::uuid AND status IN ('PAID', 'ISSUED', 'REFUNDING')
+		  AND (refund_claimed_until IS NULL OR refund_claimed_until < now());
 	`
-	cmdTag, err := r.pool.Exec(ctx, query, orderID)
+	cmdTag, err := r.pool.Exec(ctx, query, orderID, refundClaimLease)
 	if err != nil {
 		return fmt.Errorf("cap nhat don hang sang REFUNDING that bai: %w", err)
 	}
-	if cmdTag.RowsAffected() == 0 {
-		// Kiem tra xem don co ton tai hoac da o REFUNDED chua
-		var status string
-		err := r.pool.QueryRow(ctx, "SELECT status FROM orders WHERE id = $1::uuid", orderID).Scan(&status)
-		if err != nil {
-			if errors.Is(err, pgx.ErrNoRows) {
-				return domain.ErrOrderNotFound
-			}
-			return fmt.Errorf("kiem tra trang thai don hang that bai: %w", err)
+	if cmdTag.RowsAffected() > 0 {
+		return nil
+	}
+	var status string
+	err = r.pool.QueryRow(ctx, "SELECT status FROM orders WHERE id = $1::uuid", orderID).Scan(&status)
+	if err != nil {
+		if errors.Is(err, pgx.ErrNoRows) {
+			return domain.ErrOrderNotFound
 		}
-		if status == "REFUNDED" {
-			return nil // Da duoc hoan tien truoc do
-		}
-		if status == "REFUNDING" {
-			return nil // Dang o trang thai REFUNDING
-		}
+		return fmt.Errorf("kiem tra trang thai don hang that bai: %w", err)
+	}
+	switch status {
+	case "REFUNDED":
+		// Khong tra nil: ben goi doc danh sach truoc khi ben khac hoan xong, tra nil thi no goi cong lan hai.
+		return domain.ErrAlreadyRefunded
+	case "PAID", "ISSUED", "REFUNDING":
+		return domain.ErrRefundInProgress
+	default:
 		return domain.ErrOrderNotRefundable
 	}
-	return nil
 }
 
 // ProcessRefundSuccessTx cap nhat trang thai orders -> REFUNDED, payments -> REFUNDED, tickets -> REFUNDED
@@ -1005,7 +1177,7 @@ func (r *Repository) ProcessRefundSuccessTx(ctx context.Context, params domain.P
 	// 2. Cap nhat orders sang REFUNDED
 	updateOrderQuery := `
 		UPDATE orders
-		SET status = 'REFUNDED', updated_at = now()
+		SET status = 'REFUNDED', updated_at = now(), refund_claimed_until = NULL
 		WHERE id = $1::uuid;
 	`
 	if _, err := tx.Exec(ctx, updateOrderQuery, orderID); err != nil {
@@ -1083,6 +1255,12 @@ func (r *Repository) ProcessRefundSuccessTx(ctx context.Context, params domain.P
 
 // ProcessRefundFailedTx ghi nhan trang thai hoan tien that bai hoac can retry vao payments table.
 func (r *Repository) ProcessRefundFailedTx(ctx context.Context, orderID string, paymentID string, reason string) error {
+	tx, err := r.pool.Begin(ctx)
+	if err != nil {
+		return fmt.Errorf("khoi tao transaction ghi loi hoan tien that bai: %w", err)
+	}
+	defer func() { _ = tx.Rollback(ctx) }()
+
 	query := `
 		UPDATE payments
 		SET raw_payload = COALESCE(raw_payload, '{}'::jsonb) || jsonb_build_object(
@@ -1091,6 +1269,12 @@ func (r *Repository) ProcessRefundFailedTx(ctx context.Context, orderID string, 
 		)
 		WHERE order_id = $1::uuid;
 	`
-	_, err := r.pool.Exec(ctx, query, orderID, reason)
-	return err
+	if _, err := tx.Exec(ctx, query, orderID, reason); err != nil {
+		return err
+	}
+	// Tha lease (EV-154): lan thu sau (retry consumer, sweeper) gianh lai ngay, khong doi het han.
+	if _, err := tx.Exec(ctx, `UPDATE orders SET refund_claimed_until = NULL WHERE id = $1::uuid AND status = 'REFUNDING';`, orderID); err != nil {
+		return fmt.Errorf("tha quyen hoan tien that bai: %w", err)
+	}
+	return tx.Commit(ctx)
 }

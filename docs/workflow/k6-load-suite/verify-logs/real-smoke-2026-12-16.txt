@@ -1,0 +1,73 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+     execution: local
+        script: tests/load/main.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 20 max VUs, 2m10s max duration (incl. graceful stop):
+              * smoke: 20 iterations shared among 20 VUs (maxDuration: 1m40s, exec: smokeFlow, gracefulStop: 30s)
+
+time="2026-12-16T06:38:20Z" level=warning msg="\n[load] ******** REMOTE TARGET http://host.docker.internal:8080 (ALLOW_REMOTE=1, REMOTE_CONFIRM set) ********\n" source=console
+
+Run     [ 100% ] setup()
+smoke   [   0% ]
+
+Run     [ 100% ] setup()
+smoke   [   0% ]
+
+Run     [ 100% ] setup()
+smoke   [   0% ]
+time="2026-12-16T06:38:23Z" level=info msg="[load] profile=smoke run=rmxprech4 event=22222222-2222-4222-8222-000000000194 ticket_type=2589641a-0b6e-d281-8ca8-70a0561a2a69 users=50 quota=200 (must equal the seeded QUOTA) hold_ttl=600s webhook_rate=8/s" source=console
+
+running (0m04.0s), 20/20 VUs, 0 complete and 0 interrupted iterations
+smoke   [   0% ] 20 VUs  0m00.9s/1m40s  00/20 shared iters
+
+running (0m05.0s), 20/20 VUs, 0 complete and 0 interrupted iterations
+smoke   [   0% ] 20 VUs  0m01.9s/1m40s  00/20 shared iters
+
+running (0m06.0s), 20/20 VUs, 0 complete and 0 interrupted iterations
+smoke   [   0% ] 20 VUs  0m02.9s/1m40s  00/20 shared iters
+
+running (0m07.0s), 20/20 VUs, 0 complete and 0 interrupted iterations
+smoke   [   0% ] 20 VUs  0m03.9s/1m40s  00/20 shared iters
+
+running (0m08.0s), 03/20 VUs, 17 complete and 0 interrupted iterations
+smoke   [  85% ] 20 VUs  0m04.9s/1m40s  17/20 shared iters
+k6 load suite  profile=smoke  run=rmxprech4  quota=200
+SLO / invariant                          target             actual         result
+checkout_holds_ok                        count<=200         20             PASS
+checkout_issue_timeout                   count==0           0              PASS
+checkout_issued                          count>=1           20             PASS
+checkout_step_ok                         rate>0.99          1              PASS
+co_hold_latency                          p(99)<3200         30.38          PASS
+co_payment_latency                       p(99)<3200         15.93          PASS
+http_req_duration{phase:hold}            p(99)<3200         30.32          PASS
+http_req_duration{phase:join}            p(99)<1200         8.39           PASS
+http_req_duration{phase:payment}         p(99)<3200         15.93          PASS
+http_req_duration{phase:status}          p(99)<600          6.13           PASS
+http_req_failed                          rate<0.01          0              PASS
+idem_mismatch                            count==0           0              PASS
+wr_admitted                              count>=1           20             PASS
+wr_join_latency                          p(99)<1200         8.39           PASS
+wr_join_success                          rate>0.995         1              PASS
+wr_status_304_ratio                      rate>0             0.5000         PASS
+wr_status_429                            rate<0.001         0              PASS
+wr_status_latency                        p(99)<600          6.13           PASS
+
+counter                                  value              note           result
+oversell_suspected                       0                  must be 0 (QUOTA=200) PASS
+wr_join_arrivals                         20                 join attempts  
+join arrival rate (/s)                   2.5                achieved, whole run 
+join arrival rate requested (/s)         n/a                ramp only: JOIN_TARGET / JOIN_RAMP 
+                                                            spike arrivals = JOIN_TARGET + late tail (2% rate, 25 s) 
+dropped_iterations                       0                  arrivals k6 could not start 
+OVERALL                                                                    PASS
+authoritative oversell check: tests/load/seed-load.sh verify
+
+running (0m08.1s), 00/20 VUs, 20 complete and 0 interrupted iterations
+smoke ✓ [ 100% ] 20 VUs  0m05.0s/1m40s  20/20 shared iters

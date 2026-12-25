@@ -1,0 +1,6 @@
+	github.com/eventflow/eventflow/services/gateway/cmd/server		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/gateway/internal/clientip	1.000s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/gateway/internal/config	0.902s	coverage: 98.5% of statements
+ok  	github.com/eventflow/eventflow/services/gateway/internal/proxy	0.642s	coverage: 97.8% of statements
+ok  	github.com/eventflow/eventflow/services/gateway/internal/ratelimit	0.804s	coverage: 97.6% of statements
+exit=0

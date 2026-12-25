@@ -32,4 +32,24 @@ describe("getDeviceFingerprint", () => {
     expect(id.length).toBeGreaterThanOrEqual(8);
     expect(getDeviceFingerprint()).toBe(id);
   });
+
+  it("falls back to dev-* identifier when crypto.randomUUID is unavailable", async () => {
+    const origDesc = Object.getOwnPropertyDescriptor(globalThis, "crypto");
+    Object.defineProperty(globalThis, "crypto", {
+      value: {},
+      configurable: true,
+    });
+    try {
+      vi.resetModules();
+      const mod = await import("./device");
+      const id = mod.getDeviceFingerprint();
+      expect(id.startsWith("dev-")).toBe(true);
+      expect(id.length).toBeGreaterThanOrEqual(8);
+    } finally {
+      if (origDesc) {
+        Object.defineProperty(globalThis, "crypto", origDesc);
+      }
+      vi.resetModules();
+    }
+  });
 });

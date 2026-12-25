@@ -65,6 +65,7 @@ const (
 	Ticketing   = "ticketing"
 	Payment     = "payment"
 	Assistant   = "assistant"
+	Antibot     = "antibot"
 )
 
 var upstreamDefaults = map[string][2]string{
@@ -74,6 +75,7 @@ var upstreamDefaults = map[string][2]string{
 	Ticketing:   {"TICKETING_URL", "http://localhost:8082"},
 	Payment:     {"PAYMENT_URL", "http://localhost:8085"},
 	Assistant:   {"ASSISTANT_URL", "http://localhost:8090"},
+	Antibot:     {"ANTIBOT_URL", "http://localhost:8086"},
 }
 
 // Lop gioi han toc do (xem proxy.Routes).

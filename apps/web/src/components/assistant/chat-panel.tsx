@@ -16,6 +16,7 @@ import { cn } from "@/lib/cn";
 export interface ChatPanelProps {
   eventId: string;
   eventTitle?: string;
+  queueToken?: string | null;
   isOpen: boolean;
   onClose: () => void;
   initialMode?: DegradationMode;
@@ -25,6 +26,7 @@ export interface ChatPanelProps {
 export function ChatPanel({
   eventId,
   eventTitle,
+  queueToken,
   isOpen,
   onClose,
   initialMode = "NORMAL",
@@ -39,7 +41,7 @@ export function ChatPanel({
     sendMessage,
     askFaq,
     setMode,
-  } = useAssistant({ eventId, initialMode });
+  } = useAssistant({ eventId, queueToken, initialMode });
 
   const [inputVal, setInputVal] = useState("");
   const messagesEndRef = useRef<HTMLDivElement>(null);

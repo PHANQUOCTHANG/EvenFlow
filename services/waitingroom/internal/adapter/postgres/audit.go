@@ -43,7 +43,7 @@ func (a *Auditor) Record(ctx context.Context, e app.AuditEntry) error {
 }
 
 const (
-	auditMaxConns       = 2
+	dbMaxConns          = 6
 	auditConnectTimeout = 2 * time.Second
 	auditPingTimeout    = 2 * time.Second
 )
@@ -58,32 +58,40 @@ const (
 //
 // Ket qua tra ve la interface nil THUAN (khong phai *Auditor nil boc trong interface), de kiem tra
 // `auditor == nil` trong app.OpsOverride dung. close luon goi duoc.
-func NewAuditorFromEnv(ctx context.Context, getenv func(string) string, log *slog.Logger) (app.Auditor, func()) {
+func openPoolFromEnv(ctx context.Context, getenv func(string) string, log *slog.Logger) (*pgxpool.Pool, func()) {
 	noop := func() {}
 	dsn := strings.TrimSpace(getenv("DATABASE_URL"))
 	if dsn == "" {
-		log.Warn("DATABASE_URL chua dat: Ops khong the ghi de admit rate (khong co kho audit)")
+		log.Warn("DATABASE_URL chua dat: Ops khong the ghi de admit rate va waitlist tam tat")
 		return nil, noop
 	}
 	cfg, err := pgxpool.ParseConfig(dsn)
 	if err != nil {
 		// Khong log dsn: co the chua mat khau.
-		log.Error("DATABASE_URL khong hop le: Ops khong the ghi de admit rate", "err", err)
+		log.Error("DATABASE_URL khong hop le: khong ket noi duoc Postgres", "err", err)
 		return nil, noop
 	}
-	cfg.MaxConns = auditMaxConns
+	cfg.MaxConns = dbMaxConns
 	cfg.MinConns = 0
 	cfg.ConnConfig.ConnectTimeout = auditConnectTimeout
 	pool, err := pgxpool.NewWithConfig(ctx, cfg)
 	if err != nil {
-		log.Error("khong tao duoc pool Postgres cho audit", "err", err)
+		log.Error("khong tao duoc pool Postgres", "err", err)
 		return nil, noop
 	}
 	pctx, cancel := context.WithTimeout(ctx, auditPingTimeout)
 	defer cancel()
 	if err := pool.Ping(pctx); err != nil {
-		log.Warn("chua ket noi duoc Postgres cho audit; ghi de van ap dung, audit se bao failed toi khi DB len lai",
+		log.Warn("chua ket noi duoc Postgres; cac thao tac can DB se tu hoi phuc khi DB len lai",
 			"err", err)
 	}
-	return NewAuditor(pool), pool.Close
+	return pool, pool.Close
+}
+
+func NewAuditorFromEnv(ctx context.Context, getenv func(string) string, log *slog.Logger) (app.Auditor, func()) {
+	pool, closeFn := openPoolFromEnv(ctx, getenv, log)
+	if pool == nil {
+		return nil, closeFn
+	}
+	return NewAuditor(pool), closeFn
 }

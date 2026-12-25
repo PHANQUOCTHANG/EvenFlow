@@ -16,6 +16,7 @@
 -- KEYS[2] = wr:{ev}:queue         ZSET
 -- KEYS[3] = wr:{ev}:meta          HASH
 -- KEYS[4] = wr:{ev}:leader_epoch  STRING
+-- KEYS[5] = wr:{ev}:slow          SET (tuy chon: danh dau khach lan cham shadow, EV-176)
 -- ARGV[1] = random seed (lay tu server, KHONG dung math.randomseed mac dinh)
 -- ARGV[2] = epoch cua leader goi
 --
@@ -37,20 +38,40 @@ if n == 0 then
   return 0
 end
 
-math.randomseed(tonumber(ARGV[1]))
-
--- Fisher-Yates: moi hoan vi co xac suat bang nhau.
-for i = n, 2, -1 do
-  local j = math.random(i)
-  members[i], members[j] = members[j], members[i]
+local has_slow_key = KEYS[5] ~= nil and KEYS[5] ~= ''
+local normal = {}
+local slow   = {}
+for i = 1, n do
+  local tok = members[i]
+  if has_slow_key and redis.call('SISMEMBER', KEYS[5], tok) == 1 then
+    slow[#slow + 1] = tok
+  else
+    normal[#normal + 1] = tok
+  end
 end
 
--- Cap score 1..n. Nguoi vao sau T0 dung offset 1e12 (join.lua) nen luon
--- xep sau toan bo nhom lottery (BR-Q2).
+math.randomseed(tonumber(ARGV[1]))
+
+-- Fisher-Yates: moi hoan vi co xac suat bang nhau trong tung lan.
+for i = #normal, 2, -1 do
+  local j = math.random(i)
+  normal[i], normal[j] = normal[j], normal[i]
+end
+for i = #slow, 2, -1 do
+  local j = math.random(i)
+  slow[i], slow[j] = slow[j], slow[i]
+end
+
+-- Cap score 1..M cho nhom thuong, 2e12+1..2e12+S cho nhom lan cham truoc T0.
+-- Nguoi vao sau T0 dung offset 1e12 (thuong) va 3e12 (lan cham) trong join.lua (BR-Q2, EV-176).
 local args = {}
-for i = 1, n do
+for i = 1, #normal do
   args[#args + 1] = i
-  args[#args + 1] = members[i]
+  args[#args + 1] = normal[i]
+end
+for i = 1, #slow do
+  args[#args + 1] = 2000000000000 + i
+  args[#args + 1] = slow[i]
 end
 
 -- Nap theo lo 1000 cap de tranh mot lenh qua lon.

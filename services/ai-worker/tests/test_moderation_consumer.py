@@ -207,4 +207,4 @@ async def test_moderation_handler_malformed_body_is_permanent_error() -> None:
 
     for bad_body in (b"{bad-json", b"\xff\xfe"):
         with pytest.raises(PermanentError):
-            await fn(Delivery(body=bad_body, headers={}, message_id="m", routing_key="mod"))
+            await fn(Delivery(body=bad_body, headers={}, message_id="m", routing_key="mod", attempt=1))

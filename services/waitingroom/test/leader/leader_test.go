@@ -234,6 +234,145 @@ func TestTichHop_Fencing_NhipCuBiChanVaDocLaiDuoc(t *testing.T) {
 	}
 }
 
+// seedExpiredSessions cho n nguoi join that (QUEUED, co sess + tok) roi day han heartbeat cua ho
+// ve qua khu, de FencedQueue.SweepDropped -- vot theo time.Now() -- co n phien de don.
+func (e env) seedExpiredSessions(t *testing.T, ev string, n int) []string {
+	t.Helper()
+	ctx := context.Background()
+	if err := e.rdb.HSet(ctx, key(ev, "meta"), "sale_start_ms", "1").Err(); err != nil {
+		t.Fatal(err)
+	}
+	past := float64(time.Now().Add(-time.Minute).UnixMilli())
+	toks := make([]string, n)
+	for i := range toks {
+		r, err := e.q.Join(ctx, ev, "user-"+strconv.Itoa(i), "tok-"+strconv.Itoa(i))
+		if err != nil {
+			t.Fatalf("join %d: %v", i, err)
+		}
+		toks[i] = r.Token
+		if err := e.rdb.ZAdd(ctx, key(ev, "hb"), redis.Z{Score: past, Member: r.Token}).Err(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return toks
+}
+
+// sweepSnapshot la kich thuoc moi khoa ma sweep_dropped.lua co the ghi.
+type sweepSnapshot struct{ hb, queue, tok, sess, dropped int64 }
+
+func (e env) sweepState(t *testing.T, ev string) sweepSnapshot {
+	t.Helper()
+	ctx := context.Background()
+	var s sweepSnapshot
+	var err error
+	if s.hb, err = e.rdb.ZCard(ctx, key(ev, "hb")).Result(); err != nil {
+		t.Fatal(err)
+	}
+	s.queue = e.queueLen(t, ev)
+	if s.tok, err = e.rdb.HLen(ctx, key(ev, "tok")).Result(); err != nil {
+		t.Fatal(err)
+	}
+	if s.sess, err = e.rdb.HLen(ctx, key(ev, "sess")).Result(); err != nil {
+		t.Fatal(err)
+	}
+	if s.dropped, err = e.rdb.SCard(ctx, key(ev, "dropped")).Result(); err != nil {
+		t.Fatal(err)
+	}
+	return s
+}
+
+// Leader cu khong duoc danh dau DROPPED (BR-Q5.1): mot controller da mat quyen ma van don phien
+// se day nguoi dung ra khoi hang ma leader moi khong he hay biet. Script phai tu choi va de
+// nguyen hb / queue / tok / sess / dropped.
+func TestTichHop_Fencing_SweepDroppedCuBiChan(t *testing.T) {
+	e := setup(t)
+	ctx, ev := context.Background(), newEvent(t)
+	toks := e.seedExpiredSessions(t, ev, 3)
+	e.setEpoch(t, ev, 2)
+	before := e.sweepState(t, ev)
+	if before != (sweepSnapshot{hb: 3, queue: 3, tok: 3, sess: 3, dropped: 0}) {
+		t.Fatalf("trang thai seed sai: %+v", before)
+	}
+
+	n, err := e.q.Fenced(1).SweepDropped(ctx, ev, 100)
+	if !errors.Is(err, domain.ErrFenced) {
+		t.Fatalf("sweep cua leader cu: muon ErrFenced, nhan n=%d err=%v", n, err)
+	}
+	if n != 0 {
+		t.Fatalf("sweep bi chan ma van bao don %d phien", n)
+	}
+	if after := e.sweepState(t, ev); after != before {
+		t.Fatalf("leader cu bi chan ma van doi trang thai: truoc %+v, sau %+v", before, after)
+	}
+	for _, tok := range toks {
+		pos, err := e.q.Status(ctx, ev, tok)
+		if err != nil || pos.State != domain.StateQueued {
+			t.Fatalf("%s sau sweep bi chan: %+v err=%v, muon van QUEUED", tok, pos, err)
+		}
+	}
+
+	// Leader hien tai don dung 3 phien qua han.
+	n, err = e.q.Fenced(2).SweepDropped(ctx, ev, 100)
+	if err != nil || n != 3 {
+		t.Fatalf("leader hien tai sweep: n=%d err=%v, muon 3", n, err)
+	}
+	if after := e.sweepState(t, ev); after != (sweepSnapshot{hb: 0, queue: 0, tok: 0, sess: 0, dropped: 3}) {
+		t.Fatalf("sau sweep cua leader hien tai: %+v", after)
+	}
+	for _, tok := range toks {
+		pos, err := e.q.Status(ctx, ev, tok)
+		if err != nil || pos.State != domain.StateDropped {
+			t.Fatalf("%s: %+v err=%v, muon DROPPED", tok, pos, err)
+		}
+	}
+}
+
+// Chua co leader nao (khong co khoa leader_epoch) thi sweep voi epoch bat ky deu bi chan.
+func TestTichHop_Fencing_SweepDroppedChuaCoLeaderBiChan(t *testing.T) {
+	e := setup(t)
+	ctx, ev := context.Background(), newEvent(t)
+	e.seedExpiredSessions(t, ev, 2)
+	before := e.sweepState(t, ev)
+
+	for _, epoch := range []int64{1, 7} {
+		if _, err := e.q.Fenced(epoch).SweepDropped(ctx, ev, 100); !errors.Is(err, domain.ErrFenced) {
+			t.Fatalf("epoch %d khi chua co leader: muon ErrFenced, nhan %v", epoch, err)
+		}
+	}
+	if after := e.sweepState(t, ev); after != before {
+		t.Fatalf("sweep bi chan ma van doi trang thai: truoc %+v, sau %+v", before, after)
+	}
+}
+
+// Doi leader giua chung: leader 2 don duoc mot lo, roi mat quyen cho leader 3. Moi lan sweep
+// tiep theo cua leader 2 bi chan va khong cham toi phien qua han moi phat sinh.
+func TestTichHop_Fencing_SweepDroppedSauKhiMatQuyen(t *testing.T) {
+	e := setup(t)
+	ctx, ev := context.Background(), newEvent(t)
+	e.seedExpiredSessions(t, ev, 4)
+	e.setEpoch(t, ev, 2)
+
+	if n, err := e.q.Fenced(2).SweepDropped(ctx, ev, 2); err != nil || n != 2 {
+		t.Fatalf("leader 2 sweep lo dau (limit 2): n=%d err=%v, muon 2", n, err)
+	}
+
+	e.setEpoch(t, ev, 3) // leader 3 tiep quan
+	mid := e.sweepState(t, ev)
+	if mid != (sweepSnapshot{hb: 2, queue: 2, tok: 2, sess: 2, dropped: 2}) {
+		t.Fatalf("trang thai sau lo dau: %+v", mid)
+	}
+	if _, err := e.q.Fenced(2).SweepDropped(ctx, ev, 100); !errors.Is(err, domain.ErrFenced) {
+		t.Fatalf("leader 2 da mat quyen: muon ErrFenced, nhan %v", err)
+	}
+	if after := e.sweepState(t, ev); after != mid {
+		t.Fatalf("leader 2 mat quyen ma van don: truoc %+v, sau %+v", mid, after)
+	}
+
+	if n, err := e.q.Fenced(3).SweepDropped(ctx, ev, 100); err != nil || n != 2 {
+		t.Fatalf("leader 3 don phan con lai: n=%d err=%v, muon 2", n, err)
+	}
+}
+
 func TestTichHop_Override_DatVaBo(t *testing.T) {
 	e := setup(t)
 	ctx, ev := context.Background(), newEvent(t)

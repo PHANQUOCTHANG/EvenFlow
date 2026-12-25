@@ -1,0 +1,22 @@
+[jmeter] profile=smoke base=http://localhost:8080 event=22222222-2222-4222-8222-000000000194 identities=1..40 heap='-Xms512m -Xmx1g'
+WARNING: package sun.awt.X11 not in java.desktop
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+WARN StatusConsoleListener The use of package scanning to locate plugins is deprecated and will be removed in a future release
+Creating summariser <summary>
+Created the tree successfully using EventFlow-OnSale.jmx
+Starting standalone test @ 2026 Dec 17 09:22:37 ICT (1797474157182)
+Waiting for possible Shutdown/StopTestNow/HeapDump/ThreadDump message on port 4445
+summary +    208 in 00:00:22 =    9.4/s Avg:    25 Min:     0 Max:  3207 Err:     0 (0.00%) Active: 15 Started: 40 Finished: 25
+summary +    125 in 00:00:30 =    4.1/s Avg:     4 Min:     3 Max:    15 Err:     0 (0.00%) Active: 10 Started: 40 Finished: 30
+summary =    333 in 00:00:52 =    6.4/s Avg:    17 Min:     0 Max:  3207 Err:     0 (0.00%)
+summary +     60 in 00:00:19 =    3.1/s Avg:     5 Min:     3 Max:    37 Err:     0 (0.00%) Active: 0 Started: 1 Finished: 1
+summary =    393 in 00:01:12 =    5.5/s Avg:    15 Min:     0 Max:  3207 Err:     0 (0.00%)
+Tidying up ...    @ 2026 Dec 17 09:23:49 ICT (1797474229545)
+... end of run
+[jmeter] done: results/results.jtl, report/index.html (Statistics: 95th pct, Throughput, Error %)
+[jmeter] oversell check (authoritative): bash tests/load/seed-load.sh verify
+[seed-load] verify event 22222222-2222-4222-8222-000000000194: issued + open holds <= quota per ticket type
+  PASS Standard: issued=5 open_holds=0 quota=200
+  PASS VIP: issued=0 open_holds=0 quota=200

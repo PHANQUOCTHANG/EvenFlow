@@ -17,6 +17,7 @@ import (
 	"time"
 
 	"github.com/eventflow/eventflow/libs/go/httpx"
+	"github.com/eventflow/eventflow/libs/go/idem"
 	"github.com/eventflow/eventflow/libs/go/mq"
 	"github.com/eventflow/eventflow/libs/go/otelx"
 	adapterHTTP "github.com/eventflow/eventflow/services/event/internal/adapter/http"
@@ -94,6 +95,11 @@ func main() {
 			}
 			return db.PingContext(ctx)
 		})
+	// EV-128 / BR-O5: event-service dung lib/pq (noi thang Postgres :5432), dung idem.NewSQLStore.
+	// Neu db == nil, handler van fail-closed 503 tren cac route POST/PUT ghi du lieu.
+	if db != nil {
+		handler.WithIdempotency(idem.NewSQLStore(db), log)
+	}
 	router := adapterHTTP.NewRouter(handler)
 
 	// EV-103: noi tiep traceparent do gateway chuyen toi; OTEL_EXPORTER_OTLP_ENDPOINT trong thi khong xuat di dau.
@@ -182,8 +188,10 @@ func startOutboxRelay(db *sql.DB, rabbitURL string, log *slog.Logger) (func(), e
 		return fail(fmt.Errorf("mo kenh rabbitmq: %w", err))
 	}
 	// Topology AI do code Go khai bao (nguon chuan, EVF-7); idempotent voi ai-worker.
-	if err := mq.Declare(ch, mq.AITopology()); err != nil {
-		return fail(fmt.Errorf("khai bao topology AI: %w", err))
+	// EventTopology: exchange event.events + sink cho event.cancelled (EV-154). Thieu exchange
+	// thi publish loi va relay dung o dong do, chan ca job AI phia sau.
+	if err := mq.Declare(ch, mq.Merge(mq.AITopology(), mq.EventTopology())); err != nil {
+		return fail(fmt.Errorf("khai bao topology AI/event: %w", err))
 	}
 	pub, err := mq.NewPublisher(ch)
 	if err != nil {

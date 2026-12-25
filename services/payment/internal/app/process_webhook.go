@@ -214,6 +214,18 @@ func (uc *ProcessWebhookUseCase) Execute(ctx context.Context, in ProcessWebhookI
 				}, nil
 			}
 
+			if errors.Is(err, domain.ErrAmountMismatch) {
+				// EV-200 (DEF-EXP-001): khong danh dau PAID khi so tien khong khop; cong se gui lai, ghi WARN de doi soat.
+				uc.log.Warn("tu choi webhook: so tien khong khop tong don",
+					"provider", provider,
+					"order_id", orderID,
+					"provider_txn_id", cb.ProviderTxnID,
+					"amount_cents", cb.AmountCents,
+					"err", err,
+					"trace_id", in.TraceID,
+				)
+				return res, err
+			}
 			uc.log.Error("xu ly transaction webhook thanh toan that bai",
 				"provider", provider,
 				"order_id", orderID,
@@ -224,14 +236,23 @@ func (uc *ProcessWebhookUseCase) Execute(ctx context.Context, in ProcessWebhookI
 			return res, err
 		}
 
-		if res.AlreadyDone {
+		switch {
+		case res.RefundRequired:
+			// EV-154: cong da thu tien nhung su kien da huy -> don REFUNDING, sweeper hoan tien.
+			uc.log.Warn("webhook thanh cong cho su kien da huy, don sang REFUNDING cho hoan tien",
+				"provider", provider,
+				"order_id", orderID,
+				"payment_id", res.PaymentID,
+				"trace_id", in.TraceID,
+			)
+		case res.AlreadyDone:
 			uc.log.Info("webhook trung lap da xu ly truoc do, bo qua no-op tra 200 (BR-O6 exactly-once)",
 				"provider", provider,
 				"order_id", orderID,
 				"provider_txn_id", cb.ProviderTxnID,
 				"trace_id", in.TraceID,
 			)
-		} else {
+		default:
 			uc.log.Info("xu ly webhook thanh toan thanh cong, don da sang PAID va phat outbox",
 				"provider", provider,
 				"order_id", orderID,

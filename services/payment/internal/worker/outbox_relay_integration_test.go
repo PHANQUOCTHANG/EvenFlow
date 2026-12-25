@@ -179,3 +179,60 @@ func (s *traceSpy) Publish(ctx context.Context, _, _ string, _ mq.Message) error
 	s.traces = append(s.traces, id)
 	return nil
 }
+
+// Run quet theo chu ky: phat dong chua phat roi dung khi ctx bi huy (EV-205).
+func TestRun_PhatTheoChuKyRoiDungKhiHuy(t *testing.T) {
+	pool := setup(t)
+	id := insert(t, pool, "order.paid")
+	pub := &spyPublisher{}
+	relay := worker.NewOutboxRelay(pool, pub, worker.OutboxRelayConfig{Batch: 10, Interval: 20 * time.Millisecond},
+		slog.New(slog.NewTextHandler(io.Discard, nil)))
+
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan error, 1)
+	go func() { done <- relay.Run(ctx) }()
+	deadline := time.Now().Add(10 * time.Second)
+	for !published(t, pool, id) && time.Now().Before(deadline) {
+		time.Sleep(20 * time.Millisecond)
+	}
+	cancel()
+	if err := <-done; err != context.Canceled {
+		t.Fatalf("Run = %v, muon context.Canceled", err)
+	}
+	if !published(t, pool, id) {
+		t.Fatal("Run khong phat dong outbox trong chu ky")
+	}
+	pub.mu.Lock()
+	defer pub.mu.Unlock()
+	if len(pub.keys) != 1 || pub.keys[0] != "order.paid" {
+		t.Errorf("keys = %v, muon dung 1 lan order.paid (khong phat lai)", pub.keys)
+	}
+}
+
+// Loi ha tang (pool da dong): RelayOnce tra loi, Run ghi log va tiep tuc cho toi khi huy; khong dong nao bi danh dau.
+func TestRelayOnce_PoolDaDong_TraLoi(t *testing.T) {
+	pool := setup(t)
+	id := insert(t, pool, "order.paid")
+	relay := newRelay(pool, &spyPublisher{})
+	pool.Close()
+	if n, err := relay.RelayOnce(context.Background()); err == nil || n != 0 {
+		t.Fatalf("RelayOnce(pool dong) = %d, %v; muon 0 va loi", n, err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 150*time.Millisecond)
+	defer cancel()
+	short := worker.NewOutboxRelay(pool, &spyPublisher{}, worker.OutboxRelayConfig{Interval: 20 * time.Millisecond},
+		slog.New(slog.NewTextHandler(io.Discard, nil)))
+	if err := short.Run(ctx); err == nil {
+		t.Fatal("Run phai tra loi ctx khi het han")
+	}
+	_ = id
+}
+
+// Khong co dong nao can phat => 0, khong commit, khong loi.
+func TestRelayOnce_KhongCoDong_TraKhong(t *testing.T) {
+	pool := setup(t)
+	pub := &spyPublisher{}
+	if n, err := newRelay(pool, pub).RelayOnce(context.Background()); err != nil || n != 0 || len(pub.keys) != 0 {
+		t.Fatalf("RelayOnce = %d, %v, keys=%v", n, err, pub.keys)
+	}
+}

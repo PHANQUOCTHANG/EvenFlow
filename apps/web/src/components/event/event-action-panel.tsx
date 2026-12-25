@@ -1,12 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useLocale, useT } from "@/components/i18n/locale-provider";
+import { TurnstileWidget } from "@/components/queue/turnstile-widget";
 import { Button, ServerExpiryCountdown, Spinner } from "@/components/ui";
 import { useServerCountdown } from "@/hooks/use-server-countdown";
 import { useServerTimeSync } from "@/hooks/use-server-time-sync";
+import {
+  createSignalTracker,
+  stashPendingJoinSignals,
+  type SignalTracker,
+} from "@/lib/fingerprint";
+import { getTurnstileSiteKey, stashPendingTurnstileToken } from "@/lib/turnstile";
 import type { EventStatus } from "@/lib/types/event";
 import {
   type JitterOptions,
@@ -20,6 +27,7 @@ export interface EventActionPanelProps {
   saleStartAt: string;
   onJoinQueue?: (eventId: string) => void;
   jitterOptions?: JitterOptions;
+  turnstileSiteKey?: string | null;
   className?: string;
 }
 
@@ -35,6 +43,7 @@ export function EventActionPanel({
   saleStartAt,
   onJoinQueue,
   jitterOptions,
+  turnstileSiteKey,
   className,
 }: EventActionPanelProps) {
   const router = useRouter();
@@ -45,12 +54,35 @@ export function EventActionPanel({
 
   const [isJittering, setIsJittering] = useState(false);
   const [jitterProgress, setJitterProgress] = useState<JitterProgress | null>(null);
+  const trackerRef = useRef<SignalTracker | null>(null);
+  const turnstileTokenRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const tracker = createSignalTracker();
+    tracker.start();
+    trackerRef.current = tracker;
+    return () => {
+      tracker.stop();
+      trackerRef.current = null;
+    };
+  }, []);
 
   // Da mo ban khi backend danh dau ON_SALE hoac su kien SCHEDULED da vuot qua moc saleStartAt tren server
   const isTimeForSale = state === "ON_SALE" || (state === "SCHEDULED" && ready && expired);
 
   const handleAction = async () => {
     if (!isTimeForSale || isJittering) return;
+
+    // Capture signals BEFORE jitter delay so render_to_click_ms reflects real reaction time (EV-173).
+    const tracker = trackerRef.current;
+    if (tracker) {
+      stashPendingJoinSignals(eventId, tracker.snapshot({ clicked: true }));
+    }
+
+    if (turnstileTokenRef.current) {
+      stashPendingTurnstileToken(eventId, turnstileTokenRef.current);
+      turnstileTokenRef.current = null;
+    }
 
     setIsJittering(true);
 
@@ -173,8 +205,29 @@ export function EventActionPanel({
   }
 
   // 4. Su kien da toi gio mo ban (ON_SALE hoac SCHEDULED da qua T0)
+  const resolvedSiteKey =
+    turnstileSiteKey !== undefined ? (turnstileSiteKey?.trim() || null) : getTurnstileSiteKey();
+
   return (
     <div className={className} lang={locale}>
+      {resolvedSiteKey ? (
+        <TurnstileWidget
+          siteKey={resolvedSiteKey}
+          action="queue-join"
+          appearance="interaction-only"
+          allowMockFallback={false}
+          onVerify={(tok) => {
+            turnstileTokenRef.current = tok;
+          }}
+          onExpire={() => {
+            turnstileTokenRef.current = null;
+          }}
+          onError={() => {
+            turnstileTokenRef.current = null;
+          }}
+          className="mb-sm"
+        />
+      ) : null}
       <Button
         variant="primary"
         size="lg"

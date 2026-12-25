@@ -1,0 +1,7 @@
+ok  	github.com/eventflow/eventflow/services/antibot/internal/adapter/http	0.873s	coverage: 93.6% of statements
+ok  	github.com/eventflow/eventflow/services/antibot/internal/adapter/metrics	1.756s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/antibot/internal/adapter/turnstile	1.535s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/antibot/internal/app	0.770s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/antibot/internal/config	0.766s	coverage: 100.0% of statements
+ok  	github.com/eventflow/eventflow/services/antibot/internal/domain	0.676s	coverage: 100.0% of statements
+?   	github.com/eventflow/eventflow/services/antibot/internal/port	[no test files]

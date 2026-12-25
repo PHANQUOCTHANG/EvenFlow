@@ -114,20 +114,22 @@ test("a smoke iteration buys a ticket through the gateway with a minted token an
   assert.equal(createHmac("sha256", SECRET).update(`${h}.${p}`).digest("base64url"), s);
   const claims = JSON.parse(Buffer.from(p, "base64url").toString());
   assert.equal(claims.sub, ID1);
-  assert.equal(claims.did, "ltd-000000000001");
+  assert.equal(claims.did, "00000000-0000-4000-a000-000000000001");
   assert.ok(claims.exp >= Math.floor(Date.now() / 1000) + 100 + 300, "exp >= run end + 5 min");
 
   const join = calls.find((c) => c.u.endsWith("/queue/join"));
   const signals = JSON.parse(join.b).signals;
   assert.equal(signals.v, 1);
-  assert.equal(signals.fp, "ltd-000000000001");
+  assert.equal(signals.fp, "00000000-0000-4000-a000-000000000001");
   assert.ok(!/k6/i.test(join.h["User-Agent"]));
 
   const status = calls.filter((c) => c.u.includes("/queue/status"));
-  assert.equal(status.length, 2);
+  // 2 polls until ADMITTED, then one revalidation with the ADMITTED ETag (smoke exercises the 304 path).
+  assert.equal(status.length, 3);
   assert.equal(status[0].h["X-Queue-Token"], "qt-1");
   assert.equal(status[0].h["If-None-Match"], undefined);
   assert.equal(status[1].h["If-None-Match"], "W/\"q-0\"", "sends the last ETag");
+  assert.ok(status[2].h["If-None-Match"], "revalidation sends the ADMITTED ETag");
 
   const holds = calls.filter((c) => c.u.endsWith("/holds"));
   const pays = calls.filter((c) => c.u.endsWith("/payments"));
@@ -144,7 +146,8 @@ test("a smoke iteration buys a ticket through the gateway with a minted token an
   assert.equal(sum("checkout_holds_ok"), 1);
   assert.equal(sum("checkout_issued"), 1);
   assert.equal(sum("idem_mismatch"), 0);
-  assert.deepEqual(globalThis.__m.wr_status_304_ratio, [true, false]);
+  // the stubbed revalidation answers 200 (the stub has no ETag match), so the third sample is false.
+  assert.deepEqual(globalThis.__m.wr_status_304_ratio, [true, false, false]);
   assert.deepEqual(globalThis.__m.wr_join_success, [true]);
 });
 

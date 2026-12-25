@@ -1,0 +1,21 @@
+{
+  "round": 1,
+  "reviewers": [
+    {"role": "correctness+security", "model": "opus", "verdict": "REQUEST_CHANGES"},
+    {"role": "challenge", "model": "sonnet", "verdict": "1 major, 2 minor, 1 trivial (each with a failing repro)"}
+  ],
+  "findings": [
+    {"id": "CH-1", "by": "challenge", "severity": "major", "summary": "Idempotency-Key replay returned owner's cached 200 to another user or anonymous caller (middleware without identity, ran before ownership/401)", "status": "fixed", "fix": "requireIdentity runs before idempotency; IdempotencyMiddleware uses idem.WithIdentity (main.go wires it)", "test": "http/review_round1_test.go TestEV200_R1_IdempotencyReplay_DoesNotBypassOwnershipOrAuth"},
+    {"id": "CH-2", "by": "challenge", "severity": "minor", "summary": "JSON-body numeric amount formatted as 5e+07 -> 400", "status": "fixed", "fix": "handler formats float64 with FormatFloat 'f'", "test": "TestEV200_R1_Webhook_JSONNumberAmount_Accepted"},
+    {"id": "CH-3", "by": "challenge", "severity": "minor", "summary": "Memory FailedTx matched by order_id, diverging from Postgres", "status": "fixed", "fix": "memory matches provider + (txn or payment_id)", "test": "postgres/review_round1_test.go TestEV200_R1_Memory_FailedOtherTxn_DoesNotTouchPendingPayment"},
+    {"id": "CH-4", "by": "challenge", "severity": "trivial", "summary": "'+' in URL decodes to space -> 400", "status": "accepted", "fix": "existing behaviour, out of scope"},
+    {"id": "F1", "by": "correctness", "severity": "major", "summary": "Stripe callback only read 'amount', real sessions carry amount_total -> every Stripe SUCCESS would be 422", "status": "fixed", "fix": "stripe VerifyCallback falls back to amount_total", "test": "gateway/review_round1_test.go"},
+    {"id": "F2", "by": "correctness", "severity": "major", "summary": "Removed fallback: FAILED with different txn id but same payment id (VNPay) -> PK violation 500 / pending not marked", "status": "fixed", "fix": "FailedTx finds payment by txn OR payment_id, updates that row unless SUCCEEDED", "test": "postgres/review_round1_integration_test.go (red on old code: payments_pkey violation)"},
+    {"id": "F3", "by": "correctness", "severity": "minor", "summary": "Inbox rows saved before deploy have amount 0 -> retried as Failed forever", "status": "documented", "fix": "ops note in evidence.md / known gap"},
+    {"id": "F4", "by": "correctness", "severity": "minor", "summary": "409 detail leaked internal order status", "status": "fixed", "fix": "fixed message", "test": "TestEV200_R1_Webhook409_DoesNotLeakOrderStatus"},
+    {"id": "F5", "by": "correctness", "severity": "minor", "summary": "Strict ownership: ops/moderator get 404 initiating for others", "status": "accepted", "fix": "intended: only the buyer pays (spec clarification)"},
+    {"id": "F6", "by": "correctness", "severity": "nit", "summary": "Sandbox amount unsigned", "status": "accepted", "fix": "out of scope per spec; sandbox must not be enabled in production"},
+    {"id": "F7", "by": "correctness", "severity": "nit", "summary": "Lock order reviewed, no deadlock", "status": "no_change"}
+  ],
+  "spec_clarification": "AC-6: replaying another user's Idempotency-Key now yields 422 (idempotency conflict) instead of 404; no payment data is returned, which satisfies the intent (no leak, no payment created)."
+}

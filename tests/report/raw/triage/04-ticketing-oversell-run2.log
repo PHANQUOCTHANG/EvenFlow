@@ -1,0 +1,655 @@
+=== RUN   TestNoOversell_UnderExtremeConcurrency
+2026/12/16 11:10:24 github.com/testcontainers/testcontainers-go - Connected to docker: 
+  Server Version: 28.5.1
+  API Version: 1.51
+  Operating System: Docker Desktop (containerized)
+  Total Memory: 11957 MB
+  Labels:
+    com.docker.desktop.address=npipe://\\.\pipe\docker_cli
+  Testcontainers for Go Version: v0.44.0
+  Resolved Docker Host: npipe:////./pipe/docker_engine
+  Resolved Docker Socket Path: //./pipe/docker_engine
+  Test SessionID: 6451367d0104ddb63b94e0f212435bc70b7720eccf15a1a3de2ee200befc7013
+  Test ProcessID: 2fbdbe58-5923-4364-8044-19c09dbcd93d
+2026/12/16 11:10:24 🐳 Creating container for image postgres:16-alpine
+2026/12/16 11:10:24 ✅ Container created: e04c654cb2cb
+2026/12/16 11:10:24 🐳 Starting container: e04c654cb2cb
+2026/12/16 11:10:24 ✅ Container started: e04c654cb2cb
+2026/12/16 11:10:24 ⏳ Waiting for container id e04c654cb2cb image: postgres:16-alpine. Waiting for: all of: [log message "database system is ready to accept connections" (occurrence: 2), port 5432/tcp to be listening]
+2026/12/16 11:10:28 🔔 Container is ready: e04c654cb2cb
+2026/12/16 11:10:28 🐳 Creating container for image redis:7-alpine
+2026/12/16 11:10:29 ✅ Container created: 9ec23bef9bfc
+2026/12/16 11:10:29 🐳 Starting container: 9ec23bef9bfc
+2026/12/16 11:10:29 ✅ Container started: 9ec23bef9bfc
+2026/12/16 11:10:29 ⏳ Waiting for container id 9ec23bef9bfc image: redis:7-alpine. Waiting for: all of: [port 6379/tcp to be listening, log message "* Ready to accept connections"]
+2026/12/16 11:10:29 🔔 Container is ready: 9ec23bef9bfc
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: kiem tra admit: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:76: loi khong mong doi: redis gate: chay script hold: i/o timeout
+    oversell_test.go:102: 617 request that bai vi loi he thong thay vi bao het ve
+--- FAIL: TestNoOversell_UnderExtremeConcurrency (8.57s)
+FAIL
+2026/12/16 11:10:32 🐳 Stopping container: 9ec23bef9bfc
+2026/12/16 11:10:33 ✅ Container stopped: 9ec23bef9bfc
+2026/12/16 11:10:33 🐳 Terminating container: 9ec23bef9bfc
+2026/12/16 11:10:33 🚫 Container terminated: 9ec23bef9bfc
+2026/12/16 11:10:33 🐳 Stopping container: e04c654cb2cb
+2026/12/16 11:10:34 ✅ Container stopped: e04c654cb2cb
+2026/12/16 11:10:34 🐳 Terminating container: e04c654cb2cb
+2026/12/16 11:10:34 🚫 Container terminated: e04c654cb2cb
+FAIL	github.com/eventflow/eventflow/services/ticketing/test/concurrency	10.673s
+FAIL

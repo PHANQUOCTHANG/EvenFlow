@@ -357,7 +357,7 @@ export default function ForgotPasswordForm() {
                   {showPassword ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
                 </button>
               </div>
-              {errorsRes.password && <span className="text-red-500 text-[12.5px]">{errorsRes.password.message}</span>}
+              {errorsRes.password && <span className="text-danger text-[12.5px]">{errorsRes.password.message}</span>}
               <PasswordStrengthBar password={watchRes("password") ?? ""} className="mt-1" />
             </div>
 
@@ -386,7 +386,7 @@ export default function ForgotPasswordForm() {
                   {showConfirm ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
                 </button>
               </div>
-              {errorsRes.confirmPassword && <span className="text-red-500 text-[12.5px]">{errorsRes.confirmPassword.message}</span>}
+              {errorsRes.confirmPassword && <span className="text-danger text-[12.5px]">{errorsRes.confirmPassword.message}</span>}
             </div>
 
             <Button
@@ -443,7 +443,7 @@ export default function ForgotPasswordForm() {
                 className={`ef-focus-ring h-[48px] w-full rounded-[12px] border bg-white pl-11 pr-4 text-[14px] text-fg transition-colors ${errorsReq.identifier ? 'border-red-500 focus:border-red-500' : 'border-border-strong focus:border-indigo-500'}`}
               />
             </div>
-            {errorsReq.identifier && <span className="text-red-500 text-[12.5px] font-medium">{errorsReq.identifier.message}</span>}
+            {errorsReq.identifier && <span className="text-danger text-[12.5px] font-medium">{errorsReq.identifier.message}</span>}
           </div>
 
           <Button

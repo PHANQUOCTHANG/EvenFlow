@@ -137,6 +137,56 @@ func PaymentTopology() Topology {
 	}
 }
 
+// Exchange su kien cua event-service va routing key huy su kien (EV-154).
+const (
+	EventExchange     = "event.events"
+	EventCancelledKey = "event.cancelled"
+)
+
+// EventTopology tra ve topology cua event-service: exchange su kien va hang sink. Consumer cua
+// event.cancelled (PaymentRefundTopology) tu khai bao binding toi exchange nay.
+func EventTopology() Topology {
+	q, b := sinkTopology(EventExchange)
+	return Topology{
+		Exchanges: []Exchange{{Name: EventExchange, Kind: "topic", Durable: true}},
+		Queues:    q,
+		Bindings:  b,
+	}
+}
+
+// Ten consumer hoan tien khi nhan event.cancelled (EV-154).
+const (
+	PaymentEventCancelledQueue = "payment.event-cancelled.q"
+	PaymentEventCancelledKey   = "payment.event-cancelled"
+	PaymentRetryExchange       = "payment.retry"
+	PaymentDeadLetterEx        = "payment.dlx"
+	PaymentDeadLetterQueue     = "payment.dlq"
+)
+
+// PaymentRefundTopology tra ve consumer event.cancelled -> hoan tien cua payment. Tach khoi
+// PaymentTopology vi ticketing/notification khai bao PaymentTopology ma khong co EventTopology:
+// binding toi event.events o do se loi. Payment goi
+// Declare(ch, Merge(EventTopology(), PaymentTopology(), PaymentRefundTopology())).
+//
+// Hang tre 60 giay: hoan tien that bai thuong do cong thanh toan tam loi, thu lai ngay la vo ich.
+func PaymentRefundTopology() Topology {
+	consQ, consB := consumerQueues("payment.event-cancelled", PaymentRetryExchange, 60_000)
+	t := Topology{
+		Exchanges: []Exchange{
+			{Name: PaymentRetryExchange, Kind: "direct", Durable: true},
+			{Name: PaymentDeadLetterEx, Kind: "direct", Durable: true},
+		},
+	}
+	t.Queues = append(t.Queues, consQ...)
+	t.Queues = append(t.Queues, Queue{Name: PaymentDeadLetterQueue, Durable: true, Args: map[string]any{"x-queue-type": "quorum"}})
+	t.Bindings = append(t.Bindings, consB...)
+	t.Bindings = append(t.Bindings,
+		Binding{Source: EventExchange, Destination: PaymentEventCancelledQueue, RoutingKey: EventCancelledKey},
+		Binding{Source: PaymentDeadLetterEx, Destination: PaymentDeadLetterQueue, RoutingKey: PaymentEventCancelledKey},
+	)
+	return t
+}
+
 // Ten consumer phat ve khi nhan order.paid (ConsumerConfig dung cac ten nay).
 const (
 	TicketingOrderPaidQueue  = "ticketing.order-paid.q"

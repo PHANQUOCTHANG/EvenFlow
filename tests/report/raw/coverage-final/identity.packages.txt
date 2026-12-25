@@ -1,0 +1,10 @@
+identity/cmd/server                                    0/  178   0.0%
+identity/internal/app                                275/  309  89.0%
+identity/internal/adapter/postgres                   146/  162  90.1%
+identity/internal/adapter/http                       343/  345  99.4%
+identity/internal/domain                              72/   74  97.3%
+identity/internal/adapter/telegram                    58/   59  98.3%
+identity/internal/config                              43/   44  97.7%
+identity/internal/adapter/redis                       20/   20 100.0%
+identity/internal/adapter/smtp                        40/   40 100.0%
+TOTAL 997/1231 81.0%

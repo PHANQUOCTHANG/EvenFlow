@@ -113,7 +113,8 @@ func setupTestServer() (http.Handler, *fakeRepo) {
 	transitionUC := app.NewTransitionStateUseCase(repo)
 	getUC := app.NewGetEventUseCase(repo)
 
-	h := adapterHTTP.NewEventHandler(createUC, updateUC, tiersUC, transitionUC, getUC)
+	h := adapterHTTP.NewEventHandler(createUC, updateUC, tiersUC, transitionUC, getUC).
+		WithIdempotency(newMemIdemStore(), nil)
 	return adapterHTTP.NewRouter(h), repo
 }
 
@@ -131,7 +132,7 @@ func TestHTTP_CreateAndGetEvent(t *testing.T) {
 	bodyBytes, _ := json.Marshal(reqBody)
 
 	// POST /api/v1/events
-	req := as(httptest.NewRequest("POST", "/api/v1/events", bytes.NewReader(bodyBytes)), orgID, "organizer")
+	req := withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events", bytes.NewReader(bodyBytes)), orgID, "organizer"), "k-create-1")
 	rec := httptest.NewRecorder()
 	handler.ServeHTTP(rec, req)
 
@@ -171,7 +172,7 @@ func TestHTTP_AddTier_And_Submit_BR_E1(t *testing.T) {
 		"sale_start_at": now.Add(24 * time.Hour),
 	})
 	rec := httptest.NewRecorder()
-	createReq := as(httptest.NewRequest("POST", "/api/v1/events", bytes.NewReader(createBody)), orgID, "organizer")
+	createReq := withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events", bytes.NewReader(createBody)), orgID, "organizer"), "k-br-e1-create")
 	handler.ServeHTTP(rec, createReq)
 
 	var evt adapterHTTP.EventResponse
@@ -180,7 +181,7 @@ func TestHTTP_AddTier_And_Submit_BR_E1(t *testing.T) {
 	// 2. Submit khi chưa có hạng vé -> 422 Unprocessable Entity (BR-E1)
 	submitBody, _ := json.Marshal(map[string]any{"organizer_id": orgID.String()})
 	submitRec := httptest.NewRecorder()
-	submitReq := as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/submit", bytes.NewReader(submitBody)), orgID, "organizer")
+	submitReq := withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/submit", bytes.NewReader(submitBody)), orgID, "organizer"), "k-br-e1-submit-1")
 	handler.ServeHTTP(submitRec, submitReq)
 
 	if submitRec.Code != http.StatusUnprocessableEntity {
@@ -195,7 +196,7 @@ func TestHTTP_AddTier_And_Submit_BR_E1(t *testing.T) {
 		"quota":        100,
 	})
 	tierRec := httptest.NewRecorder()
-	tierReq := as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/tiers", bytes.NewReader(tierBody)), orgID, "organizer")
+	tierReq := withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/tiers", bytes.NewReader(tierBody)), orgID, "organizer"), "k-br-e1-tier")
 	handler.ServeHTTP(tierRec, tierReq)
 
 	if tierRec.Code != http.StatusCreated {
@@ -204,7 +205,7 @@ func TestHTTP_AddTier_And_Submit_BR_E1(t *testing.T) {
 
 	// 4. Submit lại sau khi có vé -> 200 OK
 	submitRec2 := httptest.NewRecorder()
-	submitReq2 := as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/submit", bytes.NewReader(submitBody)), orgID, "organizer")
+	submitReq2 := withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/submit", bytes.NewReader(submitBody)), orgID, "organizer"), "k-br-e1-submit-2")
 	handler.ServeHTTP(submitRec2, submitReq2)
 
 	if submitRec2.Code != http.StatusOK {
@@ -308,7 +309,8 @@ func setupModerationTestServer() (http.Handler, *fakeRepo, *fakeModRepo, *fakeAu
 
 	h := adapterHTTP.NewEventHandler(createUC, updateUC, tiersUC, transitionUC, getUC).
 		WithModeration(aiVerdictUC, modQueueUC, modActionUC).
-		WithAudit(auditRepo)
+		WithAudit(auditRepo).
+		WithIdempotency(newMemIdemStore(), nil)
 
 	return adapterHTTP.NewRouter(h), repo, modRepo, auditRepo
 }
@@ -411,7 +413,7 @@ func TestHTTP_ModeratorApprove_And_Reject(t *testing.T) {
 		ModeratorID: modID,
 		Reason:      "   ",
 	})
-	rejReq1 := as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/reject", bytes.NewReader(rejectNoReasonBody)), modUUID, "moderator")
+	rejReq1 := withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/reject", bytes.NewReader(rejectNoReasonBody)), modUUID, "moderator"), "k-mod-rej-1")
 	rejRec1 := httptest.NewRecorder()
 	router.ServeHTTP(rejRec1, rejReq1)
 	if rejRec1.Code != http.StatusUnprocessableEntity {
@@ -423,7 +425,7 @@ func TestHTTP_ModeratorApprove_And_Reject(t *testing.T) {
 		ModeratorID: modID,
 		Reason:      "Permit not submitted",
 	})
-	rejReq2 := as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/reject", bytes.NewReader(rejectValidBody)), modUUID, "moderator")
+	rejReq2 := withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/reject", bytes.NewReader(rejectValidBody)), modUUID, "moderator"), "k-mod-rej-2")
 	rejRec2 := httptest.NewRecorder()
 	router.ServeHTTP(rejRec2, rejReq2)
 	if rejRec2.Code != http.StatusOK {
@@ -435,7 +437,7 @@ func TestHTTP_ModeratorApprove_And_Reject(t *testing.T) {
 		ModeratorID: modID,
 		Note:        "Organizer submitted permit later, approved override",
 	})
-	appReq := as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/approve", bytes.NewReader(approveBody)), modUUID, "moderator")
+	appReq := withIdemKey(as(httptest.NewRequest("POST", "/api/v1/events/"+evt.ID.String()+"/approve", bytes.NewReader(approveBody)), modUUID, "moderator"), "k-mod-app-1")
 	appRec := httptest.NewRecorder()
 	router.ServeHTTP(appRec, appReq)
 	if appRec.Code != http.StatusOK {

@@ -181,7 +181,12 @@ func (s *StripeGateway) VerifyCallback(ctx context.Context, params map[string]st
 	}
 
 	var amountCents int64
-	if amtStr := params["amount"]; amtStr != "" {
+	amtStr := params["amount"]
+	if amtStr == "" {
+		// Stripe checkout.session mang tong tien o amount_total (VND la tien te khong co don vi le) - review EV-200 F1.
+		amtStr = params["amount_total"]
+	}
+	if amtStr != "" {
 		if parsed, err := strconv.ParseInt(amtStr, 10, 64); err == nil {
 			amountCents = parsed
 		}

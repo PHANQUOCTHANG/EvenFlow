@@ -76,6 +76,7 @@ func TestProcessWebhook_ExactlyOnce_Concurrent100(t *testing.T) {
 					"order_id":        orderID,
 					"status":          "SUCCESS",
 					"timestamp":       timestampStr,
+					"amount":          "250000", // EV-200 TCR: cong gui so tien khop tong don
 				},
 				TraceID: "trace-concurrent",
 			})

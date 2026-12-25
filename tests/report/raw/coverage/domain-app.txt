@@ -1,0 +1,8 @@
+[gateway] chua co goi internal/domain hoac internal/app, bo qua coverage gate
+[identity] coverage domain/app: 77.3% (nguong 0%)
+[event] coverage domain/app: 82.1% (nguong 0%)
+[waitingroom] coverage domain/app: 98.1% (nguong 0%)
+[ticketing] coverage domain/app: 88.7% (nguong 0%)
+[payment] coverage domain/app: 76.7% (nguong 0%)
+[notification] coverage domain/app: 84.6% (nguong 0%)
+[antibot] coverage domain/app: 78.7% (nguong 0%)

@@ -1,0 +1,12 @@
+	github.com/eventflow/eventflow/services/notification/cmd/server		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/notification/internal/adapter/http	0.225s	coverage: 78.6% of statements
+ok  	github.com/eventflow/eventflow/services/notification/internal/adapter/postgres	1.117s	coverage: 26.7% of statements
+ok  	github.com/eventflow/eventflow/services/notification/internal/adapter/rabbitmq	0.239s	coverage: 79.7% of statements
+ok  	github.com/eventflow/eventflow/services/notification/internal/adapter/sender	0.248s	coverage: 94.4% of statements
+ok  	github.com/eventflow/eventflow/services/notification/internal/adapter/store	0.931s	coverage: 96.2% of statements
+ok  	github.com/eventflow/eventflow/services/notification/internal/adapter/template	1.202s	coverage: 78.6% of statements
+ok  	github.com/eventflow/eventflow/services/notification/internal/app	0.244s	coverage: 81.7% of statements
+	github.com/eventflow/eventflow/services/notification/internal/config		coverage: 0.0% of statements
+ok  	github.com/eventflow/eventflow/services/notification/internal/domain	0.828s	coverage: 97.7% of statements
+?   	github.com/eventflow/eventflow/services/notification/internal/port	[no test files]
+exit=0

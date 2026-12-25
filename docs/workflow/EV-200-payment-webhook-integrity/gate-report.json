@@ -1,0 +1,30 @@
+{
+  "commit_sha": "75fa7fe7d9d7f977a76e1d5a23a1672b60ac6d34",
+  "date": "2026-12-16",
+  "unit_tests": {
+    "command": "go test ./... (services/payment)",
+    "baseline_pass": 106,
+    "now_pass": 148,
+    "fail": 0,
+    "removed_or_skipped": 0
+  },
+  "integration_tests": {
+    "command": "TESTCONTAINERS_RYUK_DISABLED=true go test -tags integration -race ./... (services/payment)",
+    "result": "all packages ok with -race (postgres: 16 EV200 + 2 review-round-1 tests incl. concurrency; worker outbox relay)"
+  },
+  "lint": {
+    "archlint": "OK",
+    "golangci-lint --new-from-rev=origin/develop": "0 issues",
+    "gofmt": "clean"
+  },
+  "coverage": {
+    "scope": "payment internal/domain + internal/app",
+    "statements": "81.5%",
+    "threshold": "70%"
+  },
+  "protected_paths": "no changes to go.mod/go.sum, .github, Makefile, lockfiles",
+  "dependencies": "none added",
+  "test_changes": "see tcr.md (inputs added, no assertion weakened)",
+  "verdict": "PASS",
+  "note": "re-run after review round 1 fixes (findings.json)"
+}

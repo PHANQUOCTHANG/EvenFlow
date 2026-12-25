@@ -10,6 +10,8 @@ import (
 )
 
 type InitiatePaymentInput struct {
+	// IdentityID la nguoi goi do gateway xac minh (EV-200, DEF-EXP-004): chi chu don moi tao duoc thanh toan.
+	IdentityID     string
 	EventID        string
 	OrderID        string
 	HoldID         string
@@ -77,8 +79,22 @@ func (uc *InitiatePaymentUseCase) Execute(ctx context.Context, in InitiatePaymen
 		return InitiatePaymentOutput{}, err
 	}
 
+	// EV-200 (DEF-EXP-004, OWASP A01): don cua nguoi khac tra ErrOrderNotFound (404) de khong lo don ton tai,
+	// kiem truoc moi nhanh khac ke ca nhanh PAYMENT_PENDING tra lai payment cu.
+	if in.IdentityID == "" || order.IdentityID != in.IdentityID {
+		return InitiatePaymentOutput{}, domain.ErrOrderNotFound
+	}
+
 	if order.EventID != in.EventID {
 		return InitiatePaymentOutput{}, fmt.Errorf("%w: don hang khong thuoc su kien nay", domain.ErrInvalidInput)
+	}
+
+	// EV-154: su kien da huy thi khong khoi tao (ke ca tra lai payment PENDING cu): khach khong bi tru tien
+	// cho mot su kien se phai hoan. Thanh toan da khoi tao truoc khi huy ma van thanh cong thi
+	// ProcessPaymentSuccessTx dua don sang REFUNDING.
+	if order.IsEventCancelled() {
+		uc.log.Warn("tu choi thanh toan vi su kien da huy", "order_id", in.OrderID, "event_id", order.EventID)
+		return InitiatePaymentOutput{}, domain.ErrEventCancelled
 	}
 
 	// 3. Kiem tra trang thai don hang

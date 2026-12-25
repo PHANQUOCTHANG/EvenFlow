@@ -1,0 +1,10 @@
+event/cmd/server                                       0/  195   0.0%
+event/cmd/prewarm                                      0/   63   0.0%
+event/internal/adapter/postgres                      573/  616  93.0%
+event/internal/adapter/http                          751/  784  95.8%
+event/internal/prewarm                               145/  156  92.9%
+event/internal/adapter/media                         152/  162  93.8%
+event/internal/worker                                 72/   81  88.9%
+event/internal/app                                   311/  312  99.7%
+event/internal/domain                                308/  309  99.7%
+TOTAL 2312/2678 86.3%

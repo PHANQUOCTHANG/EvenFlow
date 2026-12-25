@@ -1,6 +1,7 @@
 package config
 
 import (
+	"net/url"
 	"os"
 	"strconv"
 	"strings"
@@ -27,6 +28,14 @@ type Config struct {
 	SMTPPort      int
 	SMTPUser      string
 	SMTPPass      string
+	SMSProvider   string // "", "none", "mock", or "webhook"
+	SMSWebhookURL string // HTTP(S) webhook endpoint when SMS webhook is enabled
+	SMSAPIKey     string // Optional Bearer token for SMS webhook
+}
+
+// SMSWebhookEnabled tra true khi kenh SMS webhook da duoc cau hinh hop le.
+func (c *Config) SMSWebhookEnabled() bool {
+	return c != nil && c.SMSProvider == "webhook" && c.SMSWebhookURL != ""
 }
 
 func Load() *Config {
@@ -77,6 +86,26 @@ func Load() *Config {
 	smtpUser := os.Getenv("SMTP_USER")
 	smtpPass := os.Getenv("SMTP_PASS")
 
+	smsProvider := strings.ToLower(strings.TrimSpace(os.Getenv("SMS_PROVIDER")))
+	smsWebhookURL := strings.TrimSpace(os.Getenv("SMS_WEBHOOK_URL"))
+	smsAPIKey := strings.TrimSpace(os.Getenv("SMS_API_KEY"))
+	if smsProvider == "" && smsWebhookURL != "" {
+		smsProvider = "webhook"
+	}
+	switch smsProvider {
+	case "", "none", "mock":
+	case "webhook":
+		if smsWebhookURL == "" {
+			panic("SMS_WEBHOOK_URL is required when SMS_PROVIDER=webhook")
+		}
+		u, err := url.ParseRequestURI(smsWebhookURL)
+		if err != nil || (u.Scheme != "http" && u.Scheme != "https") || u.Host == "" {
+			panic("SMS_WEBHOOK_URL must be a valid http or https URL")
+		}
+	default:
+		panic("unsupported SMS_PROVIDER: " + smsProvider)
+	}
+
 	return &Config{
 		HTTPAddr:      addr,
 		DatabaseURL:   dbURL,
@@ -91,5 +120,8 @@ func Load() *Config {
 		SMTPPort:      smtpPort,
 		SMTPUser:      smtpUser,
 		SMTPPass:      smtpPass,
+		SMSProvider:   smsProvider,
+		SMSWebhookURL: smsWebhookURL,
+		SMSAPIKey:     smsAPIKey,
 	}
 }

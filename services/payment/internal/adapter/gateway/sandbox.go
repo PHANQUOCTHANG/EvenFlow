@@ -4,6 +4,7 @@ import (
 	"context"
 	"fmt"
 	"net/url"
+	"strconv"
 	"time"
 
 	"github.com/eventflow/eventflow/services/payment/internal/domain"
@@ -71,6 +72,8 @@ func (s *SandboxGateway) InitiatePayment(ctx context.Context, req port.PaymentRe
 		q.Set("order_id", req.OrderID)
 		q.Set("provider", string(domain.ProviderSandbox))
 		q.Set("provider_txn_id", providerTxnID)
+		// EV-200 AC-3: client chuyen tiep amount sang webhook sandbox de server doi chieu voi tong don.
+		q.Set("amount", strconv.FormatInt(req.AmountCents, 10))
 		if s.mode == SandboxModeDelay {
 			q.Set("status", "PENDING")
 			q.Set("simulated_delay", "true")
@@ -129,6 +132,24 @@ func (s *SandboxGateway) VerifyCallback(ctx context.Context, params map[string]s
 		}, nil
 	}
 
+	// EV-200 AC-3: doc so tien cong bao da thu. Thieu -> 0 (repository se tu choi vi khong khop tong don);
+	// co mat nhung khong phai so nguyen khong am -> callback khong hop le.
+	var amountCents int64
+	amountStr := params["amount"]
+	if amountStr == "" {
+		amountStr = params["amount_cents"]
+	}
+	if amountStr != "" {
+		v, perr := strconv.ParseInt(amountStr, 10, 64)
+		if perr != nil || v < 0 {
+			return port.CallbackResult{
+				Valid:   false,
+				Message: "so tien trong callback khong hop le",
+			}, nil
+		}
+		amountCents = v
+	}
+
 	statusParam := params["status"]
 	paymentStatus := domain.StatusSucceeded
 	if statusParam == "FAILED" || statusParam == "fail" {
@@ -167,6 +188,7 @@ func (s *SandboxGateway) VerifyCallback(ctx context.Context, params map[string]s
 		ProviderTxnID: txnID,
 		OrderID:       orderID,
 		PaymentID:     paymentID,
+		AmountCents:   amountCents,
 		Status:        paymentStatus,
 		Timestamp:     ts,
 		RawPayload:    raw,

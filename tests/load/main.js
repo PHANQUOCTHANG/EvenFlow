@@ -115,7 +115,9 @@ function join(who, token) {
 }
 
 // Poll until a terminal state or deadlineMs. Honours poll_after_ms / X-Poll-After-Ms / Retry-After (AC-5).
-function poll(who, token, q, deadlineMs) {
+// revalidate: after a terminal 200, send one more status with If-None-Match. Smoke needs it because on a quiet
+// compose stack the admit controller admits on the first poll, so the ETag/304 path (AC-1, AC-5) is never reached.
+function poll(who, token, q, deadlineMs, revalidate = false) {
   let etag = null;
   let state = q.state;
   let delay = q.pollAfter;
@@ -132,6 +134,13 @@ function poll(who, token, q, deadlineMs) {
     if (res.status === 200 && v.body && v.body.state) state = v.body.state;
     check(res, { "status 200/304/429": (r) => r.status === 200 || r.status === 304 || r.status === 429 });
     delay = nextPollDelayMs(v, { jitterMaxMs: POLL_JITTER_MS, rng: who.rng });
+  }
+  if (revalidate && etag && TERMINAL[state]) {
+    const res = api.status(token, q.queueToken, etag);
+    m.statusLatency.add(res.timings.duration);
+    m.status429.add(res.status === 429);
+    if (res.status === 200 || res.status === 304) m.status304.add(res.status === 304);
+    check(res, { "revalidate 200/304": (r) => r.status === 200 || r.status === 304 });
   }
   if (state === "ADMITTED") m.admitted.add(1);
   else if (state === "EXPIRED") m.expired.add(1);
@@ -250,7 +259,7 @@ export function smokeFlow(data) {
   const token = mint(who);
   const q = join(who, token);
   if (!q) return;
-  if (poll(who, token, q, data.startMs + QUEUE_DEADLINE_S * 1000) === "ADMITTED") {
+  if (poll(who, token, q, data.startMs + QUEUE_DEADLINE_S * 1000, true) === "ADMITTED") {
     checkout(who, token, q, data, cfg.ranges.join, false);
   }
 }

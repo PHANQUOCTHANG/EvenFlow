@@ -1,0 +1,127 @@
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	﻿2026-12-16T06:52:28.5447886Z ##[group]Run bash "$GITHUB_WORKSPACE/.github/scripts/run-and-report-tests.sh" TestNoOversell \
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:28.5448427Z ^[[36;1mbash "$GITHUB_WORKSPACE/.github/scripts/run-and-report-tests.sh" TestNoOversell \^[[0m
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:28.5448813Z ^[[36;1m  go test -v -tags=integration -run TestNoOversell \^[[0m
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:28.5449105Z ^[[36;1m  ./test/concurrency/... -count=20 -timeout=15m^[[0m
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:28.5465537Z shell: /usr/bin/bash -e {0}
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:28.5465749Z env:
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:28.5465916Z   REQUIRE_PASS: 1
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:28.5466269Z ##[endgroup]
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3363446Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3546706Z 2026/12/16 06:52:29 github.com/testcontainers/testcontainers-go - Connected to docker: 
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3547144Z   Server Version: 29.4.2
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3547351Z   API Version: 1.54
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3547559Z   Operating System: Ubuntu 26.04.1 LTS
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3547780Z   Total Memory: 15700 MB
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3548153Z   Testcontainers for Go Version: v0.44.0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3548417Z   Resolved Docker Host: unix:///var/run/docker.sock
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3548702Z   Resolved Docker Socket Path: /var/run/docker.sock
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3549063Z   Test SessionID: 43e9e94e2b950230a6b548d09430039c65810fe54111cc27a1aebd90e47ec7f7
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3549467Z   Test ProcessID: b04c0f52-2554-427b-ba2c-85a3b5ea07af
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.3790507Z 2026/12/16 06:52:29 🐳 Creating container for image postgres:16-alpine
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.4387275Z 2026/12/16 06:52:29 🐳 Creating container for image testcontainers/ryuk:0.14.0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.4573327Z 2026/12/16 06:52:29 ✅ Container created: e04a01404fa7
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.4574004Z 2026/12/16 06:52:29 🐳 Starting container: e04a01404fa7
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.5319763Z 2026/12/16 06:52:29 ✅ Container started: e04a01404fa7
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.5320898Z 2026/12/16 06:52:29 ⏳ Waiting for container id e04a01404fa7 image: testcontainers/ryuk:0.14.0. Waiting for: all of: [log message "Started", port 8080/tcp to be listening]
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.7662842Z 2026/12/16 06:52:29 Shell not found in container
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.7663695Z 2026/12/16 06:52:29 🔔 Container is ready: e04a01404fa7
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.7674809Z 2026/12/16 06:52:29 ✅ Container created: 128dc8450fb0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.7783003Z 2026/12/16 06:52:29 🐳 Starting container: 128dc8450fb0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.8518681Z 2026/12/16 06:52:29 ✅ Container started: 128dc8450fb0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:29.8521541Z 2026/12/16 06:52:29 ⏳ Waiting for container id 128dc8450fb0 image: postgres:16-alpine. Waiting for: all of: [log message "database system is ready to accept connections" (occurrence: 2), port 5432/tcp to be listening]
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:30.6976491Z 2026/12/16 06:52:30 🔔 Container is ready: 128dc8450fb0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:30.7191592Z 2026/12/16 06:52:30 🐳 Creating container for image redis:7-alpine
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:30.7484528Z 2026/12/16 06:52:30 ✅ Container created: 05a2d639625d
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:30.7485310Z 2026/12/16 06:52:30 🐳 Starting container: 05a2d639625d
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:30.8235734Z 2026/12/16 06:52:30 ✅ Container started: 05a2d639625d
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:30.8237121Z 2026/12/16 06:52:30 ⏳ Waiting for container id 05a2d639625d image: redis:7-alpine. Waiting for: all of: [port 6379/tcp to be listening, log message "* Ready to accept connections"]
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:30.8528935Z 2026/12/16 06:52:30 🔔 Container is ready: 05a2d639625d
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:32.0364225Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.70s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:32.0364770Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:48.3047675Z --- PASS: TestNoOversell_WithConcurrentExpiry (16.27s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:48.3048282Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:49.6636612Z --- PASS: TestNoOversell_UnderExtremeConcurrency (1.36s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:52:49.6638291Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:06.3038742Z --- PASS: TestNoOversell_WithConcurrentExpiry (16.64s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:06.3042512Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:07.8241710Z --- PASS: TestNoOversell_UnderExtremeConcurrency (1.52s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:07.8261040Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:24.9145004Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.09s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:24.9192668Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:26.8575383Z --- PASS: TestNoOversell_UnderExtremeConcurrency (1.94s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:26.8576624Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:44.1357160Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.28s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:44.1372525Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:46.2028162Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.07s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:53:46.2064171Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:03.5808230Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.37s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:03.5857204Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:05.7830675Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.21s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:05.7832219Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:23.2280986Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.44s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:23.2281904Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:25.4188449Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.19s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:25.4189226Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:42.9409531Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.52s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:42.9411296Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:45.2457537Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.31s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:54:45.2482520Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:02.8362261Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.59s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:02.8385502Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:05.2822273Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.45s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:05.2837448Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:22.9448247Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.66s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:22.9557600Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:25.3942155Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.45s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:25.3942835Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:43.1671092Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.78s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:43.1671879Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:45.6790341Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.51s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:55:45.6791255Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:03.4118985Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.73s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:03.4121989Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:06.0636382Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.65s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:06.0637683Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:24.0101003Z --- PASS: TestNoOversell_WithConcurrentExpiry (17.95s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:24.0148512Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:26.7851840Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.77s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:26.7875952Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:44.8382642Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.05s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:44.8383187Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:47.6857146Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.85s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:56:47.6883980Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:05.8109126Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.12s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:05.8116588Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:08.7008629Z --- PASS: TestNoOversell_UnderExtremeConcurrency (2.89s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:08.7010221Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:26.9429303Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.24s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:26.9430847Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:30.0077625Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.06s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:30.0078320Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:48.3749953Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.37s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:48.3823489Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:51.5523643Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.18s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:57:51.5525225Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:10.0484131Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.49s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:10.0491497Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:13.2709135Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.22s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:13.2710241Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:31.7854136Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.51s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:31.7855014Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:35.0712395Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.29s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:35.0714973Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:53.7135791Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.65s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:53.7209022Z === RUN   TestNoOversell_UnderExtremeConcurrency
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:57.1388665Z --- PASS: TestNoOversell_UnderExtremeConcurrency (3.42s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:58:57.1390030Z === RUN   TestNoOversell_WithConcurrentExpiry
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:15.8921620Z --- PASS: TestNoOversell_WithConcurrentExpiry (18.75s)
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:15.8922085Z PASS
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:15.8922983Z 2026/12/16 06:59:15 🐳 Stopping container: 05a2d639625d
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:16.0181831Z 2026/12/16 06:59:16 ✅ Container stopped: 05a2d639625d
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:16.0182428Z 2026/12/16 06:59:16 🐳 Terminating container: 05a2d639625d
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:16.0230868Z 2026/12/16 06:59:16 🚫 Container terminated: 05a2d639625d
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:16.0231490Z 2026/12/16 06:59:16 🐳 Stopping container: 128dc8450fb0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:16.1264691Z 2026/12/16 06:59:16 ✅ Container stopped: 128dc8450fb0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:16.1265592Z 2026/12/16 06:59:16 🐳 Terminating container: 128dc8450fb0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:16.1481432Z 2026/12/16 06:59:16 🚫 Container terminated: 128dc8450fb0
+integration	oversell smoke (20 lan, gate day du 200 lan nam o oversell-gate.yml)	2026-12-16T06:59:16.1518268Z ok  	github.com/eventflow/eventflow/services/ticketing/test/concurrency	406.827s

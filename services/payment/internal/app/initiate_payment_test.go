@@ -144,6 +144,10 @@ func (m *memoryRepo) MarkOrderRefundingTx(_ context.Context, orderID string) err
 	return nil
 }
 
+func (m *memoryRepo) ListCancelledEventsWithRefundableOrders(_ context.Context, _ int) ([]string, error) {
+	return nil, nil
+}
+
 func (m *memoryRepo) ProcessRefundSuccessTx(_ context.Context, params domain.ProcessRefundParams) (domain.ProcessRefundResult, error) {
 	return domain.ProcessRefundResult{OrderID: params.OrderID, Status: "REFUNDED"}, nil
 }
@@ -185,6 +189,7 @@ func TestInitiatePayment_Success(t *testing.T) {
 	uc := app.NewInitiatePaymentUseCase(repo, reg, clock, idGen, logger)
 
 	in := app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-rock",
 		OrderID:     "ord-100",
 		HoldID:      "hld-1",
@@ -235,6 +240,7 @@ func TestInitiatePayment_HoldExpired_Returns409(t *testing.T) {
 
 	// Tao order HELD da het han cach day 1 giay (BR-O2)
 	repo.orders["ord-expired"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-expired",
 		EventID:    "ev-rock",
 		Status:     "HELD",
@@ -246,6 +252,7 @@ func TestInitiatePayment_HoldExpired_Returns409(t *testing.T) {
 	uc := app.NewInitiatePaymentUseCase(repo, reg, clock, idGen, logger)
 
 	in := app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-rock",
 		OrderID:     "ord-expired",
 		AmountCents: 200000,
@@ -268,6 +275,7 @@ func TestInitiatePayment_OrderNotHeld(t *testing.T) {
 	repo, reg, clock, idGen, logger := setupTestEnvironment()
 
 	repo.orders["ord-cancelled"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-cancelled",
 		EventID:    "ev-rock",
 		Status:     "CANCELLED",
@@ -278,6 +286,7 @@ func TestInitiatePayment_OrderNotHeld(t *testing.T) {
 	uc := app.NewInitiatePaymentUseCase(repo, reg, clock, idGen, logger)
 
 	in := app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-rock",
 		OrderID:     "ord-cancelled",
 		AmountCents: 200000,
@@ -294,6 +303,7 @@ func TestInitiatePayment_AmountMismatch(t *testing.T) {
 	repo, reg, clock, idGen, logger := setupTestEnvironment()
 
 	repo.orders["ord-price"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-price",
 		EventID:    "ev-rock",
 		Status:     "HELD",
@@ -305,6 +315,7 @@ func TestInitiatePayment_AmountMismatch(t *testing.T) {
 	uc := app.NewInitiatePaymentUseCase(repo, reg, clock, idGen, logger)
 
 	in := app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-rock",
 		OrderID:     "ord-price",
 		AmountCents: 300000, // sai lech so tien
@@ -321,6 +332,7 @@ func TestInitiatePayment_UnsupportedProvider(t *testing.T) {
 	repo, reg, clock, idGen, logger := setupTestEnvironment()
 
 	repo.orders["ord-prov"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-prov",
 		EventID:    "ev-rock",
 		Status:     "HELD",
@@ -331,6 +343,7 @@ func TestInitiatePayment_UnsupportedProvider(t *testing.T) {
 	uc := app.NewInitiatePaymentUseCase(repo, reg, clock, idGen, logger)
 
 	in := app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-rock",
 		OrderID:     "ord-prov",
 		AmountCents: 100000,
@@ -349,6 +362,7 @@ func TestInitiatePayment_InputValidation(t *testing.T) {
 
 	// Missing order_id
 	_, err := uc.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-1",
 		AmountCents: 100,
 	})
@@ -358,6 +372,7 @@ func TestInitiatePayment_InputValidation(t *testing.T) {
 
 	// Missing event_id
 	_, err = uc.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		OrderID:     "ord-1",
 		AmountCents: 100,
 	})
@@ -367,6 +382,7 @@ func TestInitiatePayment_InputValidation(t *testing.T) {
 
 	// Amount <= 0
 	_, err = uc.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-1",
 		OrderID:     "ord-1",
 		AmountCents: 0,
@@ -377,6 +393,7 @@ func TestInitiatePayment_InputValidation(t *testing.T) {
 
 	// Event mismatch
 	repo.orders["ord-mismatch"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-mismatch",
 		EventID:    "ev-different",
 		Status:     "HELD",
@@ -384,6 +401,7 @@ func TestInitiatePayment_InputValidation(t *testing.T) {
 		ExpiresAt:  clock.Now().Add(5 * time.Minute),
 	}
 	_, err = uc.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-requested",
 		OrderID:     "ord-mismatch",
 		AmountCents: 100,
@@ -398,6 +416,7 @@ func TestInitiatePayment_ReentrantPaymentPending(t *testing.T) {
 
 	// Order already in PAYMENT_PENDING with existing payment
 	repo.orders["ord-reentrant"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-reentrant",
 		EventID:    "ev-rock",
 		Status:     "PAYMENT_PENDING",
@@ -417,6 +436,7 @@ func TestInitiatePayment_ReentrantPaymentPending(t *testing.T) {
 
 	uc := app.NewInitiatePaymentUseCase(repo, reg, clock, idGen, logger)
 	out, err := uc.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-rock",
 		OrderID:     "ord-reentrant",
 		AmountCents: 200000,
@@ -482,6 +502,7 @@ func TestAC_ChayLocalBangMock_Va_DoiCongChiCanCauHinh(t *testing.T) {
 	// =========================================================================
 	repoMock := newMemoryRepo()
 	repoMock.orders["ord-mock"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-mock",
 		EventID:    "ev-test",
 		Status:     "HELD",
@@ -498,6 +519,7 @@ func TestAC_ChayLocalBangMock_Va_DoiCongChiCanCauHinh(t *testing.T) {
 
 	// Khoi tao thanh toan local ma khong can bat ky cong that nao
 	outMock, err := ucMock.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-test",
 		OrderID:     "ord-mock",
 		AmountCents: 150000,
@@ -542,6 +564,7 @@ func TestAC_ChayLocalBangMock_Va_DoiCongChiCanCauHinh(t *testing.T) {
 
 	repoConfig := newMemoryRepo()
 	repoConfig.orders["ord-config-1"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-config-1",
 		EventID:    "ev-test",
 		Status:     "HELD",
@@ -554,6 +577,7 @@ func TestAC_ChayLocalBangMock_Va_DoiCongChiCanCauHinh(t *testing.T) {
 
 	// Truong hop 1: Client khong can truyen method (de trong "") -> he thong tu dong chon VNPay do cau hinh default
 	outVNPay, err := ucConfig1.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-test",
 		OrderID:     "ord-config-1",
 		AmountCents: 200000,
@@ -573,6 +597,7 @@ func TestAC_ChayLocalBangMock_Va_DoiCongChiCanCauHinh(t *testing.T) {
 	regConfig2.Register(gateway.NewMoMoGateway(gateway.MoMoConfig{PartnerCode: "MOMO_PARTNER", AccessKey: "ACCESS_KEY", SecretKey: "SECRET_KEY"}))
 
 	repoConfig.orders["ord-config-2"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-config-2",
 		EventID:    "ev-test",
 		Status:     "HELD",
@@ -583,6 +608,7 @@ func TestAC_ChayLocalBangMock_Va_DoiCongChiCanCauHinh(t *testing.T) {
 
 	ucConfig2 := app.NewInitiatePaymentUseCase(repoConfig, regConfig2, clock, idGen, logger)
 	outMoMo, err := ucConfig2.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-test",
 		OrderID:     "ord-config-2",
 		AmountCents: 300000,
@@ -601,6 +627,7 @@ func TestAC_ChayLocalBangMock_Va_DoiCongChiCanCauHinh(t *testing.T) {
 	regConfigDisabled.Register(gateway.NewVNPayGateway(gateway.VNPayConfig{TmnCode: "TMN_VNPAY", HashSecret: "SECRET_KEY"}))
 
 	repoConfig.orders["ord-config-3"] = domain.OrderView{
+		IdentityID: "usr-1", // EV-200 TCR: chu don
 		ID:         "ord-config-3",
 		EventID:    "ev-test",
 		Status:     "HELD",
@@ -611,6 +638,7 @@ func TestAC_ChayLocalBangMock_Va_DoiCongChiCanCauHinh(t *testing.T) {
 
 	ucDisabled := app.NewInitiatePaymentUseCase(repoConfig, regConfigDisabled, clock, idGen, logger)
 	_, err = ucDisabled.Execute(context.Background(), app.InitiatePaymentInput{
+		IdentityID:  "usr-1", // EV-200 TCR: nguoi goi la chu don
 		EventID:     "ev-test",
 		OrderID:     "ord-config-3",
 		AmountCents: 100000,

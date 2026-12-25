@@ -139,7 +139,7 @@ func main() {
 
 	var idemMiddleware httpx.Middleware
 	if idemStore != nil {
-		idemMiddleware = idem.Middleware(idemStore, idem.WithLogger(log))
+		idemMiddleware = httpadapter.IdempotencyMiddleware(idemStore, log)
 	} else {
 		// Neu khong co DB cho idem store luc local offline, yeu cau co header nhung pass qua an toan
 		idemMiddleware = func(next http.Handler) http.Handler {
@@ -232,11 +232,19 @@ func main() {
 		}
 	}()
 
+	// Sweeper hoan tien (EV-154): don thanh toan muon cho su kien da huy, don con sot khi consumer
+	// event.cancelled het luot thu. An toan khi chay cung consumer nho lease theo don.
+	refundSweeper := worker.NewRefundSweeper(repo, refundCancelledEventUC, worker.DefaultRefundSweeperConfig(), log)
+	go func() { _ = refundSweeper.Run(workerCtx) }()
+	log.Info("khoi dong sweeper hoan tien su kien huy", "interval", worker.DefaultRefundSweeperConfig().Interval)
+
 	// Relay outbox: order.paid -> ticketing phat ve + notification gui email (EV-131).
+	// Consumer event.cancelled -> tu dong hoan tien khi su kien bi huy (EV-154).
 	if rabbitURL := os.Getenv("RABBITMQ_URL"); rabbitURL == "" || dbPool == nil {
-		log.Warn("khong chay relay outbox: thieu RABBITMQ_URL hoac Postgres; su kien thanh toan nam lai trong outbox_events")
+		log.Warn("khong chay relay outbox va consumer event.cancelled: thieu RABBITMQ_URL hoac Postgres; " +
+			"su kien thanh toan nam lai trong outbox_events, hoan tien huy su kien phai goi tay")
 	} else {
-		closeMQ, err := startOutboxRelay(workerCtx, dbPool, rabbitURL, log)
+		closeMQ, err := startMessaging(workerCtx, dbPool, rabbitURL, refundCancelledEventUC, log)
 		if err != nil {
 			log.Error("khoi dong relay outbox that bai", "err", err)
 			os.Exit(1)
@@ -269,27 +277,44 @@ func main() {
 	log.Info("payment-svc da tat an toan")
 }
 
-// startOutboxRelay ket noi RabbitMQ, khai bao PaymentTopology va chay relay trong goroutine.
-// Mat ket noi thi thoat process de compose/k8s khoi dong lai: relay chay tren kenh da dong se
-// bao loi mai ma khong bao gio phat lai duoc.
-func startOutboxRelay(ctx context.Context, pool *pgxpool.Pool, url string, log *slog.Logger) (func(), error) {
+// startMessaging ket noi RabbitMQ, khai bao topology cua payment, chay relay outbox va consumer
+// event.cancelled trong goroutine. Mat ket noi hoac consumer dung bat thuong thi thoat process de
+// compose/k8s khoi dong lai: relay/consumer tren kenh da dong se loi mai ma khong tu noi lai.
+func startMessaging(ctx context.Context, pool *pgxpool.Pool, url string, refunder worker.EventRefunder, log *slog.Logger) (func(), error) {
 	conn, err := amqp.Dial(url)
 	if err != nil {
 		return nil, fmt.Errorf("ket noi rabbitmq: %w", err)
 	}
+	fail := func(err error) (func(), error) {
+		_ = conn.Close()
+		return nil, err
+	}
 	ch, err := conn.Channel()
 	if err != nil {
-		_ = conn.Close()
-		return nil, fmt.Errorf("mo channel: %w", err)
+		return fail(fmt.Errorf("mo channel: %w", err))
 	}
-	if err := mq.Declare(ch, mq.PaymentTopology()); err != nil {
-		_ = conn.Close()
-		return nil, fmt.Errorf("khai bao topology: %w", err)
+	// EventTopology truoc: hang payment.event-cancelled.q bind vao event.events, exchange phai co
+	// truoc (idempotent voi event-service).
+	if err := mq.Declare(ch, mq.Merge(mq.EventTopology(), mq.PaymentTopology(), mq.PaymentRefundTopology())); err != nil {
+		return fail(fmt.Errorf("khai bao topology: %w", err))
 	}
 	pub, err := mq.NewPublisher(ch)
 	if err != nil {
-		_ = conn.Close()
-		return nil, fmt.Errorf("tao publisher: %w", err)
+		return fail(fmt.Errorf("tao publisher: %w", err))
+	}
+
+	// Consumer: kenh consume va kenh publish retry/DLQ rieng (libs/go/mq doc.go).
+	consumeCh, err := conn.Channel()
+	if err != nil {
+		return fail(fmt.Errorf("mo channel consume: %w", err))
+	}
+	forwardCh, err := conn.Channel()
+	if err != nil {
+		return fail(fmt.Errorf("mo channel retry: %w", err))
+	}
+	forwardPub, err := mq.NewPublisher(forwardCh)
+	if err != nil {
+		return fail(fmt.Errorf("tao publisher retry: %w", err))
 	}
 
 	closed := conn.NotifyClose(make(chan *amqp.Error, 1))
@@ -303,5 +328,16 @@ func startOutboxRelay(ctx context.Context, pool *pgxpool.Pool, url string, log *
 	relay := worker.NewOutboxRelay(pool, pub, worker.DefaultOutboxRelayConfig(), log)
 	go func() { _ = relay.Run(ctx) }()
 	log.Info("relay outbox payment dang chay", "exchange", worker.Exchange, "routing_keys", worker.PaymentRoutingKeys)
+
+	handler := worker.NewEventCancelledHandler(refunder, log)
+	go func() {
+		err := mq.Consume(ctx, consumeCh, forwardPub, worker.EventCancelledConsumerConfig(), handler.Handle)
+		if ctx.Err() == nil {
+			log.Error("consumer event.cancelled dung bat thuong, thoat de khoi dong lai", "err", err)
+			os.Exit(1)
+		}
+	}()
+	log.Info("consumer event.cancelled dang chay", "queue", mq.PaymentEventCancelledQueue)
+
 	return func() { _ = conn.Close() }, nil
 }

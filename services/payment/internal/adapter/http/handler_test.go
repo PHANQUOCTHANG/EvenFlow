@@ -23,6 +23,12 @@ import (
 	"github.com/eventflow/eventflow/services/payment/internal/port"
 )
 
+// withBuyer gan header danh tinh nhu gateway da xac minh (EV-200: handler tra 401 neu thieu).
+func withBuyer(r *http.Request) {
+	r.Header.Set("X-Identity-Id", "8c1f2b9e-3d4a-4b5c-9d6e-7f8091a2b3c4")
+	r.Header.Set("X-Identity-Role", "buyer")
+}
+
 type mockInitiator struct {
 	fn func(ctx context.Context, in app.InitiatePaymentInput) (app.InitiatePaymentOutput, error)
 }
@@ -106,6 +112,7 @@ func TestHandler_InitiatePayment_Success(t *testing.T) {
 	raw, _ := json.Marshal(reqBody)
 
 	req := httptest.NewRequest("POST", "/v1/events/ev-1/payments", bytes.NewReader(raw))
+	withBuyer(req) // EV-200 TCR: gateway gan danh tinh nguoi mua
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Idempotency-Key", "idem-uuid-1")
 
@@ -146,6 +153,7 @@ func TestHandler_InitiatePayment_HoldExpired_409(t *testing.T) {
 	raw, _ := json.Marshal(reqBody)
 
 	req := httptest.NewRequest("POST", "/v1/events/ev-1/payments", bytes.NewReader(raw))
+	withBuyer(req) // EV-200 TCR: gateway gan danh tinh nguoi mua
 	req.Header.Set("Content-Type", "application/json")
 
 	w := httptest.NewRecorder()
@@ -173,6 +181,7 @@ func TestHandler_InitiatePayment_AmountMismatch_422(t *testing.T) {
 	raw, _ := json.Marshal(reqBody)
 
 	req := httptest.NewRequest("POST", "/v1/events/ev-1/payments", bytes.NewReader(raw))
+	withBuyer(req) // EV-200 TCR: gateway gan danh tinh nguoi mua
 	req.Header.Set("Content-Type", "application/json")
 
 	w := httptest.NewRecorder()
@@ -194,6 +203,7 @@ func TestHandler_InitiatePayment_Validation_400(t *testing.T) {
 
 	// Bad JSON
 	req := httptest.NewRequest("POST", "/v1/events/ev-1/payments", bytes.NewReader([]byte("{invalid-json")))
+	withBuyer(req) // EV-200 TCR: gateway gan danh tinh nguoi mua
 	req.Header.Set("Content-Type", "application/json")
 
 	w := httptest.NewRecorder()
@@ -329,6 +339,7 @@ func TestHandler_IdempotencyKey_Integration(t *testing.T) {
 
 	// Call 1
 	req1 := httptest.NewRequest("POST", "/v1/events/ev-1/payments", bytes.NewReader(body))
+	withBuyer(req1) // EV-200 TCR: gateway gan danh tinh nguoi mua
 	req1.Header.Set("Content-Type", "application/json")
 	req1.Header.Set("Idempotency-Key", "test-key-100")
 	w1 := httptest.NewRecorder()
@@ -340,6 +351,7 @@ func TestHandler_IdempotencyKey_Integration(t *testing.T) {
 
 	// Call 2 with identical key -> returns cached response without incrementing calls
 	req2 := httptest.NewRequest("POST", "/v1/events/ev-1/payments", bytes.NewReader(body))
+	withBuyer(req2) // EV-200 TCR: gateway gan danh tinh nguoi mua
 	req2.Header.Set("Content-Type", "application/json")
 	req2.Header.Set("Idempotency-Key", "test-key-100")
 	w2 := httptest.NewRecorder()
@@ -535,7 +547,7 @@ func TestHandler_Webhook_ExactlyOnce_HTTP100Concurrent(t *testing.T) {
 	wg.Add(concurrency)
 	codes := make([]int, concurrency)
 
-	body := []byte(fmt.Sprintf(`{"provider_txn_id":"txn_http_100","order_id":"%s","status":"SUCCESS","timestamp":"%s"}`, orderID, now.Format(time.RFC3339)))
+	body := []byte(fmt.Sprintf(`{"provider_txn_id":"txn_http_100","order_id":"%s","status":"SUCCESS","timestamp":"%s","amount":"200000"}`, orderID, now.Format(time.RFC3339)))
 
 	for i := 0; i < concurrency; i++ {
 		idx := i

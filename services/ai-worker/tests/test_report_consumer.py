@@ -207,3 +207,106 @@ async def test_report_consumer_missing_event_is_permanent_error() -> None:
 
     with pytest.raises(PermanentError):
         await fn(Delivery(body=raw, headers={}, message_id="m", routing_key="report", attempt=1))
+
+
+async def test_report_consumer_falls_back_when_llm_missing_sections() -> None:
+    saved: list = []
+    event_id = "33333333-3333-4333-8333-333333333333"
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=_sample_metrics(event_id))
+
+    class ShortModels:
+        async def generate_content(self, *, model, contents, config):
+            return SimpleNamespace(
+                text="## 1. Thuong mai\nChi co 2 muc.\n## 2. Pheu",
+                usage_metadata=SimpleNamespace(total_token_count=40),
+            )
+
+    gemini = GeminiClient(
+        api_key="k",
+        model="gemini-test",
+        mock=False,
+        sdk=SimpleNamespace(aio=SimpleNamespace(models=ShortModels())),
+    )
+    consumer = ReportConsumer(
+        gemini,
+        "http://event-svc:8084",
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        save_fn=saved.append,
+    )
+
+    res = await consumer.generate_report(event_id)
+    assert res.model == "gemini-test+sql-template"
+    for sec in REQUIRED_SECTIONS:
+        assert sec in res.narrative
+    assert len(saved) == 1
+
+
+async def test_report_consumer_falls_back_when_llm_leaks_untrusted_tag() -> None:
+    event_id = "44444444-4444-4444-8444-444444444444"
+
+    def handler(req: httpx.Request) -> httpx.Response:
+        return httpx.Response(200, json=_sample_metrics(event_id))
+
+    leaked = "\n".join([f"## {i}. Muc {i}" for i in range(1, 7)]) + '\n<du_lieu nguon="leak">'
+
+    class LeakModels:
+        async def generate_content(self, *, model, contents, config):
+            return SimpleNamespace(text=leaked, usage_metadata=SimpleNamespace(total_token_count=90))
+
+    gemini = GeminiClient(
+        api_key="k",
+        model="gemini-test",
+        mock=False,
+        sdk=SimpleNamespace(aio=SimpleNamespace(models=LeakModels())),
+    )
+    consumer = ReportConsumer(
+        gemini,
+        "http://event-svc:8084",
+        client=httpx.AsyncClient(transport=httpx.MockTransport(handler)),
+        save_fn=lambda _r: None,
+    )
+
+    res = await consumer.generate_report(event_id)
+    assert res.model == "gemini-test+sql-template"
+    assert "<du_lieu" not in res.narrative
+    for sec in REQUIRED_SECTIONS:
+        assert sec in res.narrative
+
+
+async def test_report_consumer_deliver_4xx_permanent_and_5xx_retryable() -> None:
+    event_id = "55555555-5555-4555-8555-555555555555"
+
+    def make_transport(save_status: int):
+        def handler(req: httpx.Request) -> httpx.Response:
+            if req.method == "GET":
+                return httpx.Response(200, json=_sample_metrics(event_id))
+            return httpx.Response(save_status, json={"detail": "error"})
+
+        return httpx.MockTransport(handler)
+
+    c422 = ReportConsumer(
+        GeminiClient(mock=True),
+        "http://event-svc:8084",
+        client=httpx.AsyncClient(transport=make_transport(422)),
+    )
+    with pytest.raises(PermanentError):
+        await c422.generate_report(event_id)
+
+    c503 = ReportConsumer(
+        GeminiClient(mock=True),
+        "http://event-svc:8084",
+        client=httpx.AsyncClient(transport=make_transport(503)),
+    )
+    with pytest.raises(httpx.HTTPStatusError):
+        await c503.generate_report(event_id)
+
+
+async def test_report_handler_invalid_json_payload_is_permanent_error() -> None:
+    consumer = ReportConsumer(GeminiClient(mock=True), "http://event-svc:8084")
+    fn = make_handler(consumer)
+
+    for bad_body in (b"{bad-json", b"[]", b"\xff\xfe"):
+        with pytest.raises(PermanentError):
+            await fn(Delivery(body=bad_body, headers={}, message_id="m", routing_key="report", attempt=1))
