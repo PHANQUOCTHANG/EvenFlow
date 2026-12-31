@@ -100,6 +100,7 @@ func TestEdges_Webhook_ErrorMapping(t *testing.T) {
 		want int
 	}{
 		{domain.ErrUnsupportedProvider, http.StatusBadRequest},
+		{domain.ErrProviderDisabled, http.StatusBadRequest},
 		{domain.ErrAmountMismatch, http.StatusUnprocessableEntity},
 		{domain.ErrOrderNotHeld, http.StatusConflict},
 		{errBackend, http.StatusInternalServerError},

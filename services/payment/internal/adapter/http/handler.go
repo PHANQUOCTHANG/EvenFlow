@@ -371,6 +371,9 @@ func (h *Handler) handleWebhook(w http.ResponseWriter, r *http.Request) {
 			httpx.WriteProblem(w, http.StatusBadRequest, "webhook quá cửa sổ thời gian cho phép (phát hiện replay attack)")
 		case errors.Is(err, domain.ErrUnsupportedProvider):
 			httpx.WriteProblem(w, http.StatusBadRequest, "cổng thanh toán không được hỗ trợ")
+		case errors.Is(err, domain.ErrProviderDisabled):
+			// Cong bi tat trong cau hinh (vd sandbox o staging) la loi cua nguoi goi, khong phai loi he thong.
+			httpx.WriteProblem(w, http.StatusBadRequest, "cổng thanh toán hiện đang tạm khóa")
 		case errors.Is(err, domain.ErrOrderNotFound):
 			httpx.WriteProblem(w, http.StatusNotFound, "không tìm thấy đơn hàng")
 		case errors.Is(err, domain.ErrAmountMismatch):
