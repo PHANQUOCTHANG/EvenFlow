@@ -140,7 +140,7 @@ func TestSandboxGateway_VerifyCallback_SignatureAndTimestamp(t *testing.T) {
 func TestSandboxGateway_QueryPayment(t *testing.T) {
 	ctx := context.Background()
 
-	// 1. Success mode
+	// 1. Success mode: khong co webhook thanh cong nghia la chua tra tien (EV-153)
 	gwSuccess := gateway.NewSandboxGateway(gateway.SandboxModeSuccess)
 	res, err := gwSuccess.QueryPayment(ctx, domain.PaymentQueryRequest{
 		OrderID:       "ord-1",
@@ -149,8 +149,8 @@ func TestSandboxGateway_QueryPayment(t *testing.T) {
 	if err != nil {
 		t.Fatalf("unexpected error: %v", err)
 	}
-	if res.Status != domain.StatusSucceeded {
-		t.Errorf("expected StatusSucceeded, got %s", res.Status)
+	if res.Status != domain.StatusFailed {
+		t.Errorf("expected StatusFailed for an unpaid order, got %s", res.Status)
 	}
 
 	// 2. Fail mode

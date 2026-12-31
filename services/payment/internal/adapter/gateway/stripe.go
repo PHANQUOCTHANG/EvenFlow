@@ -222,16 +222,9 @@ func (s *StripeGateway) QueryPayment(ctx context.Context, req domain.PaymentQuer
 		return domain.PaymentQueryResult{}, fmt.Errorf("%w: thieu order_id hoac provider_txn_id de tra cuu stripe", domain.ErrInvalidInput)
 	}
 
-	return domain.PaymentQueryResult{
-		ProviderTxnID: req.ProviderTxnID,
-		Status:        domain.StatusSucceeded,
-		Message:       "stripe retrieve payment session thanh cong",
-		RawResponse: map[string]any{
-			"payment_status": "paid",
-			"status":         "complete",
-			"id":             req.ProviderTxnID,
-		},
-	}, nil
+	// TODO(EV-153): goi Checkout Session retrieve. Chua goi that thi phai noi "khong biet":
+	// tra SUCCEEDED o day se phat ve cho don chua tra tien.
+	return domain.PaymentQueryResult{}, fmt.Errorf("stripe: %w", domain.ErrQueryNotSupported)
 }
 
 // RefundPayment chu dong thuc hien giao dich hoan tien qua Stripe Refund API (EV-154 / EVF-74).

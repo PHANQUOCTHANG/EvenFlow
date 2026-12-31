@@ -64,6 +64,10 @@ var (
 	// ErrRefundInProgress tra ve khi tien trinh khac dang giu quyen hoan tien don nay (lease chua het):
 	// khong duoc goi cong thanh toan lan hai cho cung mot don (EV-154).
 	ErrRefundInProgress = errors.New("đơn hàng đang được tiến trình khác hoàn tiền")
+
+	// ErrQueryNotSupported xuat hien khi cong chua tich hop API tra cuu: khong biet khach da tra tien hay
+	// chua, khac voi loi mang tam thoi (ErrGatewayCommunication).
+	ErrQueryNotSupported = errors.New("cổng thanh toán chưa hỗ trợ tra cứu giao dịch")
 )
 
 // ValidationError mo ta chi tiet loi xac thuc tham so.

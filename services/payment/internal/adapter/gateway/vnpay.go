@@ -202,16 +202,9 @@ func (v *VNPayGateway) QueryPayment(ctx context.Context, req domain.PaymentQuery
 		return domain.PaymentQueryResult{}, fmt.Errorf("%w: thieu order_id hoac provider_txn_id de tra cuu vnpay", domain.ErrInvalidInput)
 	}
 
-	return domain.PaymentQueryResult{
-		ProviderTxnID: req.ProviderTxnID,
-		Status:        domain.StatusSucceeded,
-		Message:       "vnpay querydr tra cuu thanh cong",
-		RawResponse: map[string]any{
-			"vnp_ResponseCode":      "00",
-			"vnp_TransactionStatus": "00",
-			"vnp_TxnRef":            req.OrderID,
-		},
-	}, nil
+	// TODO(EV-153): goi QueryDR (vnp_Command=querydr). Chua goi that thi phai noi "khong biet":
+	// tra SUCCEEDED o day se phat ve cho don chua tra tien.
+	return domain.PaymentQueryResult{}, fmt.Errorf("vnpay: %w", domain.ErrQueryNotSupported)
 }
 
 // RefundPayment chu dong thuc hien giao dich hoan tien qua VNPay API (EV-154 / EVF-74).
