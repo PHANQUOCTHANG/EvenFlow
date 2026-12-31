@@ -7,6 +7,7 @@ import (
 	"log/slog"
 	"time"
 
+	"github.com/eventflow/eventflow/libs/go/pii"
 	"github.com/eventflow/eventflow/services/identity/internal/adapter/redis"
 	"github.com/eventflow/eventflow/services/identity/internal/domain"
 )
@@ -23,12 +24,13 @@ type ForgotPasswordUseCase interface {
 }
 
 type forgotPasswordUseCase struct {
-	repo     domain.IdentityRepository
-	hasher   domain.PasswordHasher
-	redis    redis.Client
-	notifier domain.OTPNotifier
-	sessions domain.SessionRevoker
-	devOTP   DevOTPSink
+	repo        domain.IdentityRepository
+	hasher      domain.PasswordHasher
+	redis       redis.Client
+	notifier    domain.OTPNotifier
+	smsNotifier domain.OTPNotifier
+	sessions    domain.SessionRevoker
+	devOTP      DevOTPSink
 }
 
 // ForgotPasswordOption tuỳ chỉnh use case quên mật khẩu.
@@ -37,6 +39,11 @@ type ForgotPasswordOption func(*forgotPasswordUseCase)
 // WithResetDevOTPSink gắn nơi nhận OTP đặt lại mật khẩu ở môi trường dev (xem DevOTPSink).
 func WithResetDevOTPSink(s DevOTPSink) ForgotPasswordOption {
 	return func(uc *forgotPasswordUseCase) { uc.devOTP = s }
+}
+
+// WithResetSMSNotifier gắn kênh gửi OTP đặt lại mật khẩu qua SMS cho số điện thoại (EV-111).
+func WithResetSMSNotifier(n domain.OTPNotifier) ForgotPasswordOption {
+	return func(uc *forgotPasswordUseCase) { uc.smsNotifier = n }
 }
 
 // WithSessionRevoker thu hồi mọi phiên đăng nhập sau khi đặt lại mật khẩu (EV-112): kẻ đã
@@ -95,16 +102,35 @@ func (uc *forgotPasswordUseCase) RequestResetOTP(ctx context.Context, identifier
 		return err
 	}
 
-	// 5. Publish Event or Send Email Directly
-	if isEmail(identifier) && uc.notifier != nil {
-		slog.InfoContext(ctx, "gui OTP dat lai mat khau qua email", "email", identifier)
+	// 5. Publish Event or Send Email / SMS Directly
+	switch {
+	case isEmail(identifier):
+		if uc.notifier != nil {
+			slog.InfoContext(ctx, "gui OTP dat lai mat khau qua email", "email", identifier)
+			go func() {
+				sendCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+				defer cancel()
+				if err := uc.notifier.SendOTP(sendCtx, identifier, otpCode); err != nil {
+					slog.Error("khong gui duoc email OTP", "email", identifier, "err", err)
+				}
+			}()
+		} else if uc.devOTP != nil {
+			uc.devOTP(identifier, otpCode)
+		}
+	case uc.smsNotifier != nil:
+		phone, ok := pii.NormalizePhoneVN(identifier)
+		if !ok {
+			return ErrInvalidIdentifier
+		}
+		slog.InfoContext(ctx, "gui OTP dat lai mat khau qua SMS", "phone", phone)
 		go func() {
-			err := uc.notifier.SendOTP(context.Background(), identifier, otpCode)
-			if err != nil {
-				slog.Error("khong gui duoc email OTP", "email", identifier, "err", err)
+			sendCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			if err := uc.smsNotifier.SendOTP(sendCtx, phone, otpCode); err != nil {
+				slog.Error("khong gui duoc SMS OTP", "phone", phone, "err", err)
 			}
 		}()
-	} else if uc.devOTP != nil {
+	case uc.devOTP != nil:
 		uc.devOTP(identifier, otpCode)
 	}
 

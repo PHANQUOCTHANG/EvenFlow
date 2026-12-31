@@ -30,7 +30,7 @@ export default async function EventsListPage() {
   return (
     <div className="py-xl">
       <header className="mb-xl">
-        <h1 className="text-heading-xl font-bold text-fg mb-sm">
+        <h1 className="text-headline-xl font-bold text-fg mb-sm">
           Sự kiện nổi bật
         </h1>
         <p className="text-body-lg text-fg-muted">

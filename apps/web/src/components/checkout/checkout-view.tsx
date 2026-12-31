@@ -5,6 +5,7 @@ import Link from "next/link";
 
 import { Alert, Button } from "@/components/ui";
 import { CancelHoldDialog } from "@/components/checkout/cancel-hold-dialog";
+import { CheckoutStepper } from "@/components/checkout/checkout-stepper";
 import { OrderSummary, type OrderSummaryItem } from "@/components/checkout/order-summary";
 import {
   TicketTierCard,
@@ -14,6 +15,7 @@ import { useHoldTimer } from "@/hooks/use-hold-timer";
 import { useServerTimeSync } from "@/hooks/use-server-time-sync";
 import { useT } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/cn";
+import { createSignalTracker, type SignalTracker } from "@/lib/fingerprint";
 import type { HoldClientError } from "@/lib/hold-client";
 import { clearQueueToken } from "@/lib/queue-token";
 import type { EventDetailSnapshot } from "@/lib/event-service";
@@ -87,6 +89,17 @@ export function CheckoutView({
     hold?.ticketTypeId ?? event.tiers[0]?.id ?? null,
   );
   const [quantity, setQuantity] = useState<number>(hold?.quantity ?? 1);
+  const trackerRef = useRef<SignalTracker | null>(null);
+
+  useEffect(() => {
+    const tracker = createSignalTracker();
+    tracker.start();
+    trackerRef.current = tracker;
+    return () => {
+      tracker.stop();
+      trackerRef.current = null;
+    };
+  }, []);
 
   // Dong bo tier dang chon voi active hold neu co
   const activeTierId = hold?.ticketTypeId ?? selectedTierId;
@@ -109,7 +122,11 @@ export function CheckoutView({
   const handlePrimaryAction = async () => {
     if (holdState === "idle") {
       if (!activeTierId || activeQuantity <= 0) return;
-      await createHold(activeTierId, activeQuantity);
+      const signals = trackerRef.current?.snapshot({
+        clicked: true,
+        includeSeatSequence: true,
+      });
+      await createHold(activeTierId, activeQuantity, signals);
     } else if (holdState === "active" && hold) {
       if (onProceedToPayment) {
         onProceedToPayment(hold.orderId, hold.holdId);
@@ -185,6 +202,8 @@ export function CheckoutView({
 
   return (
     <div className={cn("mx-auto max-w-content space-y-lg py-md", className)}>
+      <CheckoutStepper currentStep="select" />
+
       {isTokenInvalid ? (
         <Alert variant="warning" title={t("checkout.tokenInvalidTitle")} className="mb-md">
           <p className="mb-sm">{t("checkout.tokenInvalidBody")}</p>
@@ -252,7 +271,7 @@ export function CheckoutView({
       ) : null}
 
       <header className="space-y-xs">
-        <h1 className="text-display-sm text-fg">Chọn vé — {event.title}</h1>
+        <h1 className="text-headline-xl text-fg">Chọn vé — {event.title}</h1>
         <p className="text-body-md text-fg-muted">{event.venue}</p>
       </header>
 
@@ -287,6 +306,7 @@ export function CheckoutView({
                   hasActiveHoldElsewhere={hasActiveHoldElsewhere}
                   onQuantityChange={(nextQty) => {
                     if (holdState === "active") return; // Khoa sua so luong khi da active hold
+                    trackerRef.current?.recordAction(`${tier.id}:${nextQty}`);
                     setSelectedTierId(tier.id);
                     setQuantity(nextQty);
                   }}
@@ -297,7 +317,7 @@ export function CheckoutView({
         </section>
 
         {/* Cot phai: Tom tat don hang + Dong ho giu ghe 10:00 (OrderSummary) */}
-        <aside className="lg:col-span-1">
+        <aside className="lg:sticky lg:top-20 lg:col-span-1 lg:self-start">
           <OrderSummary
             items={orderItems}
             holdState={holdState}

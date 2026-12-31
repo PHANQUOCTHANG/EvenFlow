@@ -7,10 +7,12 @@ import {
   type AssistantMessage,
   type AssistantMode,
 } from "@/components/assistant";
+import { HolographicTicketPass } from "@/components/checkout/holographic-ticket-pass";
 import { OrderSummary, type HoldState } from "@/components/checkout/order-summary";
 import { TicketTierCard } from "@/components/checkout/ticket-tier-card";
 import { EventCard, type EventPublicState } from "@/components/event/event-card";
 import { QueueStatusPanel, type QueueState } from "@/components/queue/queue-status-panel";
+import { OrbitalPlayground } from "@/components/showcase/orbital-playground";
 import { ServerExpiryCountdown } from "@/components/ui";
 
 import { Row, Section } from "./section";
@@ -179,6 +181,13 @@ export function DomainGallery() {
   return (
     <>
       <Section
+        title="Sảnh chờ 3D — Vũ trụ quỹ đạo tối giản (Tương tác mẫu)"
+        description="Thử nghiệm trực tiếp khung cảnh 3D Orbital Cosmos, hiệu ứng xáo trộn T0, bộ đếm thứ hạng dạng odometer kèm huy hiệu Delta và đồng bộ SSE mà không cần backend. Mọi số liệu đều là dữ liệu mẫu."
+      >
+        <OrbitalPlayground admissionExpiresAt={deadlines?.admission} />
+      </Section>
+
+      <Section
         title="Phòng chờ ảo"
         description="QueueStatusPanel, 8 trạng thái. Lưu ý trạng thái LOBBY cố ý KHÔNG hiển thị số thứ tự: trước giờ mở bán không ai có rank, đúng T0 hệ thống mới xáo trộn rồi cấp — đây là cơ chế chống bot, không phải chi tiết trình bày. Mọi số dưới đây là dữ liệu mẫu."
       >
@@ -309,6 +318,24 @@ export function DomainGallery() {
         ) : (
           <Pending label="Đang khởi tạo mốc thời gian mẫu…" />
         )}
+      </Section>
+
+      <Section
+        title="Vé điện tử 3D Holographic (Mẫu tương tác)"
+        description="Thẻ vé điện tử với hiệu ứng nghiêng 3D và ánh kim Hologram theo con trỏ chuột (tự phẳng khi in hoặc bật chế độ Tiết kiệm pin). Mã QR minh hoạ chỉ dùng cho showcase."
+      >
+        <div className="max-w-sm">
+          <HolographicTicketPass
+            code="EF-2026-88"
+            tierName="Vé VIP (mẫu)"
+            eventTitle="Đêm nhạc Vũ trụ Quỹ đạo"
+            venue="Nhà hát Lớn Hà Nội"
+            qrPayload="EVENTFLOW-SHOWCASE-SAMPLE-TICKET-88"
+            qrLabel="Mã QR vé mẫu EF-2026-88"
+            qrHint="Quét mã tại cổng check-in (mẫu)"
+            sampleLabel="Vé mẫu · Di chuột để nghiêng 3D"
+          />
+        </div>
       </Section>
 
       <Section

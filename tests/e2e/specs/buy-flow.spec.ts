@@ -57,13 +57,51 @@ test.describe("EV-198 luong mua ve (backend gia lap)", () => {
       await holdSelectedTickets(page);
     });
 
-    await test.step("AC-2: hold dung token, dung dia chi, dung body", async () => {
+    await test.step("AC-2: hold dung token, dung dia chi, dung body va gui kem signals", async () => {
+      const joins = api.calls("POST", P.join);
+      expect(joins, "phai co dung 1 request POST {API_BASE}/queue/join").toHaveLength(1);
+      expect(joins[0].body).toEqual(
+        expect.objectContaining({
+          signals: expect.objectContaining({
+            mouse_moves: expect.any(Number),
+            key_presses: expect.any(Number),
+            scroll_events: expect.any(Number),
+            render_to_click_ms: expect.any(Number),
+            webdriver: expect.any(Boolean),
+            has_webgl: expect.any(Boolean),
+            timezone_offset_min: expect.any(Number),
+            font_count: expect.any(Number),
+            user_agent: expect.any(String),
+            device_fp: expect.any(String),
+            collected_at_ms: expect.any(Number),
+            signal_hash: expect.stringMatching(/^[0-9a-f]{16}$/),
+          }),
+        }),
+      );
+
       const holds = api.calls("POST", P.holds);
       expect(holds, "phai co dung 1 request POST {API_BASE}/holds").toHaveLength(1);
       const hold = holds[0];
       expect(hold.headers["x-queue-token"]).toBe(QUEUE_TOKEN);
       expect(hold.headers["idempotency-key"] ?? "").not.toBe("");
-      expect(hold.body).toEqual({ ticket_type_id: TIER_ID, quantity: QUANTITY });
+      expect(hold.body).toEqual({
+        ticket_type_id: TIER_ID,
+        quantity: QUANTITY,
+        signals: expect.objectContaining({
+          mouse_moves: expect.any(Number),
+          key_presses: expect.any(Number),
+          scroll_events: expect.any(Number),
+          render_to_click_ms: expect.any(Number),
+          webdriver: expect.any(Boolean),
+          has_webgl: expect.any(Boolean),
+          timezone_offset_min: expect.any(Number),
+          font_count: expect.any(Number),
+          user_agent: expect.any(String),
+          device_fp: expect.any(String),
+          collected_at_ms: expect.any(Number),
+          signal_hash: expect.stringMatching(/^[0-9a-f]{16}$/),
+        }),
+      });
       api.assertNoViolations();
     });
 

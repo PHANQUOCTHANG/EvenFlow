@@ -124,4 +124,15 @@ describe("EventList component (EV-186, EVF-116, Stitch 10.12)", () => {
       "/organizer/events/evt-3/edit",
     ]);
   });
+
+  it("hien thi dai KPI tong quan dung so lieu tu danh sach su kien", () => {
+    render(<EventList events={mockEvents} />);
+
+    const summary = screen.getByLabelText("Thống kê nhanh sự kiện");
+    expect(summary).toHaveTextContent("Tổng sự kiện");
+    expect(summary).toHaveTextContent("3");
+    expect(summary).toHaveTextContent("Đang mở bán");
+    expect(summary).toHaveTextContent("Chờ duyệt");
+    expect(summary).toHaveTextContent("Bị từ chối");
+  });
 });

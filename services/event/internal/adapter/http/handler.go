@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/eventflow/eventflow/libs/go/httpx"
+	"github.com/eventflow/eventflow/libs/go/idem"
 	"github.com/eventflow/eventflow/services/event/internal/app"
 	"github.com/eventflow/eventflow/services/event/internal/domain"
 	"github.com/eventflow/eventflow/services/event/internal/port"
@@ -33,7 +34,17 @@ type EventHandler struct {
 	presignImageUC *app.PresignEventImageUseCase
 
 	auditRepo   port.AuditLogRepository
+	idemStore   idem.Store
+	idemLog     *slog.Logger
 	readyChecks []httpx.Check
+}
+
+// WithIdempotency gan store Idempotency-Key (BR-O5) cho moi route POST/PUT ghi du lieu.
+// Neu khong goi (store == nil), cac route ghi tra 503 (fail-closed) thay vi ghi khong bao ve.
+func (h *EventHandler) WithIdempotency(store idem.Store, log *slog.Logger) *EventHandler {
+	h.idemStore = store
+	h.idemLog = log
+	return h
 }
 
 // WithAudit ghi audit_logs khi tu choi truy cap (EV-114).

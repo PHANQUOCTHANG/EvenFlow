@@ -9,7 +9,17 @@
  * - BR-E5: Mọi quyết định ghi nhận audit_log kèm lý do minh bạch, Moderator có thể lật ngược.
  */
 
-import { ApiError, apiFetch, toApiError } from "@/lib/api-client";
+import { ApiError, apiFetch, readProblem, toApiError } from "@/lib/api-client";
+import {
+  forgetKey,
+  IDEMPOTENCY_IN_PROGRESS,
+  IN_PROGRESS_MAX_ATTEMPTS,
+  isDefinitiveStatus,
+  retryAfterMs,
+  sleep,
+  stableKey,
+} from "@/lib/idempotency";
+import { peekSession } from "@/lib/session";
 import type { EventStatus } from "@/lib/types/event";
 
 export type EventLifecycleState = EventStatus;
@@ -336,16 +346,64 @@ function mapEvent(w: WireEvent): OrganizerEvent {
   };
 }
 
+const ORG_IDEM_PREFIX = "ef:org:";
+
+/** Bam FNV-1a 32 bit de phan biet nguoi dung va noi dung request trong khoa sessionStorage. */
+function requestHash(parts: ReadonlyArray<string>): string {
+  const text = JSON.stringify(parts);
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) {
+    h ^= text.charCodeAt(i);
+    h = Math.imul(h, 0x01000193) >>> 0;
+  }
+  return h.toString(16);
+}
+
+function isWriteMethod(method: string): boolean {
+  return method === "POST" || method === "PUT" || method === "PATCH" || method === "DELETE";
+}
+
 async function call(path: string, init: RequestInit = {}): Promise<Response> {
+  const method = (init.method ?? "GET").toUpperCase();
   const headers = new Headers(init.headers);
   if (init.body !== undefined) headers.set("Content-Type", "application/json");
-  let res: Response;
-  try {
-    res = await apiFetch(path, { ...init, headers });
-  } catch (e) {
-    if (e instanceof ApiError) throw e;
-    throw new ApiError("NETWORK_ERROR", 0, {}, "Không kết nối được máy chủ sự kiện");
+
+  let keyStorage: string | null = null;
+  if (isWriteMethod(method) && !headers.get("Idempotency-Key")) {
+    const userId = peekSession()?.user.id ?? "";
+    const bodyText = typeof init.body === "string" ? init.body : "";
+    keyStorage = `${ORG_IDEM_PREFIX}${method}:${path}:${requestHash([userId, bodyText])}`;
+    headers.set("Idempotency-Key", stableKey(keyStorage));
   }
+
+  const send = async (): Promise<Response> => {
+    try {
+      return await apiFetch(path, { ...init, method, headers });
+    } catch (e) {
+      if (e instanceof ApiError) {
+        if (keyStorage && e.code === "AUTH_REQUIRED") forgetKey(keyStorage);
+        throw e;
+      }
+      throw new ApiError("NETWORK_ERROR", 0, {}, "Không kết nối được máy chủ sự kiện");
+    }
+  };
+
+  let res = await send();
+
+  if (isWriteMethod(method)) {
+    let inProgress = false;
+    for (let attempt = 1; res.status === 409; attempt++) {
+      inProgress = (await readProblem(res)).type === IDEMPOTENCY_IN_PROGRESS;
+      if (!inProgress || attempt >= IN_PROGRESS_MAX_ATTEMPTS) break;
+      await sleep(retryAfterMs(res));
+      res = await send();
+    }
+    if (res.status !== 409) inProgress = false;
+    if (keyStorage && (res.ok || (isDefinitiveStatus(res.status) && !inProgress))) {
+      forgetKey(keyStorage);
+    }
+  }
+
   if (!res.ok) throw await toApiError(res);
   return res;
 }

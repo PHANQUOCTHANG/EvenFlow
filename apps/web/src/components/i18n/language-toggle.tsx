@@ -33,14 +33,14 @@ export function LanguageToggle({ className }: { className?: string }) {
               if (!pressed) setLocale(option.locale);
             }}
             className={cn(
-              "ef-focus-ring inline-flex h-11 items-center rounded-control border px-sm text-label-lg transition-colors md:px-md",
+              "ef-focus-ring inline-flex h-11 shrink-0 items-center whitespace-nowrap rounded-control border px-sm text-label-md transition-colors md:h-9 lg:px-md lg:text-label-lg",
               pressed
                 ? "border-transparent bg-primary text-primary-fg"
                 : "border-border-strong bg-surface text-fg hover:bg-surface-subtle",
             )}
           >
-            <span className="sr-only md:not-sr-only">{option.label}</span>
-            <span className="md:hidden">
+            <span className="sr-only lg:not-sr-only">{option.label}</span>
+            <span className="lg:hidden">
               {option.short}
             </span>
           </button>

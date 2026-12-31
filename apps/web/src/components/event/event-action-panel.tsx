@@ -1,12 +1,19 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useLocale, useT } from "@/components/i18n/locale-provider";
+import { TurnstileWidget } from "@/components/queue/turnstile-widget";
 import { Button, ServerExpiryCountdown, Spinner } from "@/components/ui";
 import { useServerCountdown } from "@/hooks/use-server-countdown";
 import { useServerTimeSync } from "@/hooks/use-server-time-sync";
+import {
+  createSignalTracker,
+  stashPendingJoinSignals,
+  type SignalTracker,
+} from "@/lib/fingerprint";
+import { getTurnstileSiteKey, stashPendingTurnstileToken } from "@/lib/turnstile";
 import type { EventStatus } from "@/lib/types/event";
 import {
   type JitterOptions,
@@ -20,6 +27,7 @@ export interface EventActionPanelProps {
   saleStartAt: string;
   onJoinQueue?: (eventId: string) => void;
   jitterOptions?: JitterOptions;
+  turnstileSiteKey?: string | null;
   className?: string;
 }
 
@@ -35,6 +43,7 @@ export function EventActionPanel({
   saleStartAt,
   onJoinQueue,
   jitterOptions,
+  turnstileSiteKey,
   className,
 }: EventActionPanelProps) {
   const router = useRouter();
@@ -45,12 +54,35 @@ export function EventActionPanel({
 
   const [isJittering, setIsJittering] = useState(false);
   const [jitterProgress, setJitterProgress] = useState<JitterProgress | null>(null);
+  const trackerRef = useRef<SignalTracker | null>(null);
+  const turnstileTokenRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const tracker = createSignalTracker();
+    tracker.start();
+    trackerRef.current = tracker;
+    return () => {
+      tracker.stop();
+      trackerRef.current = null;
+    };
+  }, []);
 
   // Da mo ban khi backend danh dau ON_SALE hoac su kien SCHEDULED da vuot qua moc saleStartAt tren server
   const isTimeForSale = state === "ON_SALE" || (state === "SCHEDULED" && ready && expired);
 
   const handleAction = async () => {
     if (!isTimeForSale || isJittering) return;
+
+    // Capture signals BEFORE jitter delay so render_to_click_ms reflects real reaction time (EV-173).
+    const tracker = trackerRef.current;
+    if (tracker) {
+      stashPendingJoinSignals(eventId, tracker.snapshot({ clicked: true }));
+    }
+
+    if (turnstileTokenRef.current) {
+      stashPendingTurnstileToken(eventId, turnstileTokenRef.current);
+      turnstileTokenRef.current = null;
+    }
 
     setIsJittering(true);
 
@@ -99,6 +131,20 @@ export function EventActionPanel({
 
   // 2. Trang thai dang chay Jitter tai T0
   if (isJittering) {
+    const jitterPercent = jitterProgress
+      ? Math.min(
+          100,
+          Math.max(
+            4,
+            Math.round(
+              ((jitterProgress.totalJitterMs - jitterProgress.remainingMs) /
+                Math.max(1, jitterProgress.totalJitterMs)) *
+                100,
+            ),
+          ),
+        )
+      : 12;
+
     return (
       <div
         className={className}
@@ -107,13 +153,19 @@ export function EventActionPanel({
         aria-live="polite"
         data-testid="jitter-state"
       >
-        <div className="flex flex-col items-center justify-center p-md rounded-container border border-border bg-surface text-center gap-sm">
+        <div className="flex flex-col items-center justify-center p-md rounded-panel border border-primary/40 bg-surface text-center gap-sm shadow-card">
           {/* Nhan mac dinh cua Spinner la tieng Viet ("Dang tai"), chua dich. */}
           <Spinner size="md" lang="vi" />
           <p className="text-body-md font-medium text-fg">
             {t("eventAction.dispatching")}
           </p>
-          <p className="text-body-xs text-fg-muted">
+          <div aria-hidden="true" className="h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-neutral-soft">
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-150 ease-linear motion-reduce:transition-none"
+              style={{ width: `${jitterPercent}%` }}
+            />
+          </div>
+          <p className="text-body-sm text-fg-muted">
             {jitterProgress
               ? t("eventAction.jitterRemaining", {
                   seconds: ((jitterProgress.remainingMs || 0) / 1000).toFixed(1),
@@ -129,7 +181,7 @@ export function EventActionPanel({
   if (!isTimeForSale) {
     return (
       <div className={className} lang={locale}>
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-md p-md rounded-container border border-border bg-surface">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-md p-md rounded-panel border border-border bg-surface/95 shadow-float backdrop-blur-md">
           <div>
             <span className="text-label-md text-fg-muted block mb-xs">
               {t("eventAction.saleStartsAt")}
@@ -153,13 +205,34 @@ export function EventActionPanel({
   }
 
   // 4. Su kien da toi gio mo ban (ON_SALE hoac SCHEDULED da qua T0)
+  const resolvedSiteKey =
+    turnstileSiteKey !== undefined ? (turnstileSiteKey?.trim() || null) : getTurnstileSiteKey();
+
   return (
     <div className={className} lang={locale}>
+      {resolvedSiteKey ? (
+        <TurnstileWidget
+          siteKey={resolvedSiteKey}
+          action="queue-join"
+          appearance="interaction-only"
+          allowMockFallback={false}
+          onVerify={(tok) => {
+            turnstileTokenRef.current = tok;
+          }}
+          onExpire={() => {
+            turnstileTokenRef.current = null;
+          }}
+          onError={() => {
+            turnstileTokenRef.current = null;
+          }}
+          className="mb-sm"
+        />
+      ) : null}
       <Button
         variant="primary"
         size="lg"
         onClick={handleAction}
-        className="w-full font-bold shadow-md"
+        className="w-full font-bold shadow-float"
       >
         {t("eventAction.joinQueue")}
       </Button>

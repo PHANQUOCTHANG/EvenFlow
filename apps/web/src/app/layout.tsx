@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 
 import { LocaleProvider } from "@/components/i18n/locale-provider";
+import { VisualPreferencesProvider } from "@/components/motion/visual-preferences-provider";
 import { ThemeScript } from "@/components/theme/theme-script";
 import { ToastProvider } from "@/components/ui";
 
@@ -31,7 +32,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body>
         {/* LocaleProvider khong doc cookies()/headers(): render dau luon la vi nen trang ISR van static. */}
         <LocaleProvider>
-          <ToastProvider>{children}</ToastProvider>
+          <VisualPreferencesProvider>
+            <ToastProvider>{children}</ToastProvider>
+          </VisualPreferencesProvider>
         </LocaleProvider>
       </body>
     </html>

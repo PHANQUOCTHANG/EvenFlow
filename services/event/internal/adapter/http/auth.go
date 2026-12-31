@@ -11,6 +11,7 @@ import (
 
 	"github.com/eventflow/eventflow/libs/go/authx"
 	"github.com/eventflow/eventflow/libs/go/httpx"
+	"github.com/eventflow/eventflow/libs/go/idem"
 	"github.com/eventflow/eventflow/services/event/internal/domain"
 	"github.com/google/uuid"
 )
@@ -73,6 +74,37 @@ func (h *EventHandler) require(next http.HandlerFunc, roles ...string) http.Hand
 		}
 		next(w, r.WithContext(context.WithValue(r.Context(), principalKey{}, c)))
 	})
+}
+
+// requireIdempotent kiem tra danh tinh/role TRUOC middleware Idempotency-Key (EV-200)
+// de request 401/403 khong tao/phat lai khoa trong idempotency_keys.
+func (h *EventHandler) requireIdempotent(next http.HandlerFunc, roles ...string) http.Handler {
+	return h.require(h.wrapIdempotent(next, 0), roles...)
+}
+
+// requireIdempotentWithMaxBody tuong tu requireIdempotent nhung tuy chinh gioi han body
+// (vd route upload anh su kien toi da 5 MiB + overhead multipart).
+func (h *EventHandler) requireIdempotentWithMaxBody(next http.HandlerFunc, maxBody int64, roles ...string) http.Handler {
+	return h.require(h.wrapIdempotent(next, maxBody), roles...)
+}
+
+func (h *EventHandler) wrapIdempotent(next http.HandlerFunc, maxBody int64) http.HandlerFunc {
+	if h.idemStore == nil {
+		return func(w http.ResponseWriter, _ *http.Request) {
+			httpx.WriteProblem(w, http.StatusServiceUnavailable, "idempotency middleware is not configured")
+		}
+	}
+	opts := []idem.Option{
+		idem.WithIdentity(func(r *http.Request) string { return r.Header.Get(authx.HeaderIdentityID) }),
+	}
+	if maxBody > 0 {
+		opts = append(opts, idem.WithMaxBody(maxBody))
+	}
+	if h.idemLog != nil {
+		opts = append(opts, idem.WithLogger(h.idemLog))
+	}
+	wrapped := idem.Middleware(h.idemStore, opts...)(next)
+	return wrapped.ServeHTTP
 }
 
 // matchBodyID doi chieu id client gui trong body (truong cu, giu cho tuong thich) voi token.

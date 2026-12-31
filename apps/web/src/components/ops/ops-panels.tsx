@@ -5,6 +5,7 @@
 
 import type { ReactNode } from "react";
 
+import { FunnelBarChart, LiveSparkline } from "@/components/charts/svg-charts";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { formatCount, formatDecimal } from "@/lib/format";
@@ -58,7 +59,7 @@ function Metric({ label, health, value, unit }: MetricProps) {
         <NoData />
       ) : (
         <p className="flex items-baseline gap-xs">
-          <span className="text-headline-md font-bold text-fg">{value}</span>
+          <span className="text-headline-md font-bold text-fg tabular-nums">{value}</span>
           {unit ? <span className="text-body-md text-fg-muted">{unit}</span> : null}
         </p>
       )}
@@ -68,7 +69,7 @@ function Metric({ label, health, value, unit }: MetricProps) {
 
 /** O so trong bang ton kho. */
 function NumCell({ value }: { value: number }) {
-  return <td className="py-xs pr-md text-right">{formatCount(value)}</td>;
+  return <td className="py-xs pr-md text-right tabular-nums whitespace-nowrap">{formatCount(value)}</td>;
 }
 
 type FunnelKey = keyof OpsWarRoomSnapshot["funnel"];
@@ -103,11 +104,31 @@ export function OpsFunnelPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }) {
           </li>
         ))}
       </ol>
+      <FunnelBarChart
+        steps={FUNNEL_STEPS.map((step) => ({
+          label: step.label,
+          value: snapshot.funnel[step.key],
+          unit: step.unit,
+          health: snapshot.sources[step.source],
+        }))}
+      />
     </Card>
   );
 }
 
-export function OpsAdmissionPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }) {
+export interface OpsAdmissionHistory {
+  admitRate: number[];
+  queueDepth: number[];
+  p99Ms: number[];
+}
+
+export function OpsAdmissionPanel({
+  snapshot,
+  history,
+}: {
+  snapshot: OpsWarRoomSnapshot;
+  history?: OpsAdmissionHistory;
+}) {
   const health = snapshot.sources.waitingroom;
   // Nhan "(cũ)" da nam o tieu de khoi; o con chi can biet co du lieu hay khong.
   const metricHealth = health === "stale" ? "ok" : health;
@@ -168,6 +189,22 @@ export function OpsAdmissionPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }
         </ul>
       ) : null}
       <CheckoutHealth snapshot={snapshot} />
+      {available && history ? (
+        <div className="grid grid-cols-1 gap-sm border-t border-border pt-md sm:grid-cols-2">
+          <LiveSparkline
+            title="Nhịp admit thực tế"
+            values={history.admitRate}
+            unit="khách/giây"
+            strokeColor="#5b55e7"
+          />
+          <LiveSparkline
+            title="Độ sâu hàng chờ"
+            values={history.queueDepth}
+            unit="khách"
+            strokeColor="#e6a23c"
+          />
+        </div>
+      ) : null}
     </Card>
   );
 }
@@ -187,19 +224,19 @@ function CheckoutHealth({ snapshot }: { snapshot: OpsWarRoomSnapshot }) {
         <dl className="grid grid-cols-2 gap-sm text-body-md sm:grid-cols-4">
           <div>
             <dt className="text-fg-muted">p99</dt>
-            <dd className="font-semibold text-fg">{formatCount(Math.round(checkout.p99Ms))} ms</dd>
+            <dd className="font-semibold text-fg tabular-nums">{formatCount(Math.round(checkout.p99Ms))} ms</dd>
           </div>
           <div>
             <dt className="text-fg-muted">Tỷ lệ lỗi</dt>
-            <dd className="font-semibold text-fg">{formatDecimal(checkout.errorRate * 100)} %</dd>
+            <dd className="font-semibold text-fg tabular-nums">{formatDecimal(checkout.errorRate * 100)} %</dd>
           </div>
           <div>
             <dt className="text-fg-muted">DB pool</dt>
-            <dd className="font-semibold text-fg">{Math.round(checkout.dbPoolUsage * 100)} %</dd>
+            <dd className="font-semibold text-fg tabular-nums">{Math.round(checkout.dbPoolUsage * 100)} %</dd>
           </div>
           <div>
             <dt className="text-fg-muted">Pod</dt>
-            <dd className="font-semibold text-fg">{formatCount(checkout.pods)}</dd>
+            <dd className="font-semibold text-fg tabular-nums">{formatCount(checkout.pods)}</dd>
           </div>
         </dl>
       )}
@@ -222,14 +259,14 @@ export function OpsInventoryPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }
           <table className="w-full text-left text-body-md">
             <caption className="sr-only">Tồn kho từng hạng vé của sự kiện</caption>
             <thead>
-              <tr className="border-b border-border text-fg-muted">
-                <th scope="col" className="py-xs pr-md font-medium">Hạng vé</th>
-                <th scope="col" className="py-xs pr-md text-right font-medium">Quota</th>
-                <th scope="col" className="py-xs pr-md text-right font-medium">Đang giữ</th>
-                <th scope="col" className="py-xs pr-md text-right font-medium">Đã thanh toán</th>
-                <th scope="col" className="py-xs pr-md text-right font-medium">Đã phát hành</th>
-                <th scope="col" className="py-xs pr-md text-right font-medium">Còn lại</th>
-                <th scope="col" className="py-xs font-medium">Trạng thái</th>
+              <tr className="border-b border-border bg-surface-subtle/50 text-fg-muted">
+                <th scope="col" className="py-xs pr-md font-medium whitespace-nowrap">Hạng vé</th>
+                <th scope="col" className="py-xs pr-md text-right font-medium whitespace-nowrap">Quota</th>
+                <th scope="col" className="py-xs pr-md text-right font-medium whitespace-nowrap">Đang giữ</th>
+                <th scope="col" className="py-xs pr-md text-right font-medium whitespace-nowrap">Đã thanh toán</th>
+                <th scope="col" className="py-xs pr-md text-right font-medium whitespace-nowrap">Đã phát hành</th>
+                <th scope="col" className="py-xs pr-md text-right font-medium whitespace-nowrap">Còn lại</th>
+                <th scope="col" className="py-xs font-medium whitespace-nowrap">Trạng thái</th>
               </tr>
             </thead>
             <tbody>
@@ -242,9 +279,23 @@ export function OpsInventoryPanel({ snapshot }: { snapshot: OpsWarRoomSnapshot }
               ) : null}
               {snapshot.inventory.map((tier) => {
                 const violation = checked ? tierInventoryViolation(tier) : null;
+                const usedCount = Math.max(0, tier.held + tier.paid + tier.issued);
+                const utilPct =
+                  tier.quota > 0 ? Math.min(100, Math.round((usedCount / tier.quota) * 100)) : 0;
                 return (
                   <tr key={tier.tierId} className="border-b border-border last:border-0">
-                    <th scope="row" className="py-xs pr-md font-medium text-fg">{tier.name}</th>
+                    <th scope="row" className="py-xs pr-md font-medium text-fg">
+                      <div>{tier.name}</div>
+                      <div
+                        aria-hidden="true"
+                        className="mt-xxs h-1 w-24 overflow-hidden rounded-full bg-neutral-soft"
+                      >
+                        <div
+                          className={violation ? "h-full bg-danger" : "h-full bg-primary"}
+                          style={{ width: `${utilPct}%` }}
+                        />
+                      </div>
+                    </th>
                     <NumCell value={tier.quota} />
                     <NumCell value={tier.held} />
                     <NumCell value={tier.paid} />

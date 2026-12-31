@@ -3,9 +3,11 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { EventActionPanel } from "@/components/event/event-action-panel";
+import { EventStageTiers } from "@/components/event/event-stage-tiers";
 import { LobbyNotice } from "@/components/event/lobby-notice";
-import { TICKET_TIERS_HEADING_ID, TicketTierList } from "@/components/event/ticket-tier-list";
+import { TICKET_TIERS_HEADING_ID } from "@/components/event/ticket-tier-list";
 import { Alert, Badge, type BadgeVariant } from "@/components/ui";
+import { CalendarIcon, MapPinIcon } from "@/components/ui/icons";
 import { getEventBySlug } from "@/lib/event-service";
 import { toEpochMs } from "@/lib/server-time";
 
@@ -98,42 +100,82 @@ export default async function EventDetailPage({ params }: PageProps) {
 
   return (
     <article className="py-xl">
-      {/* Event Header Banner */}
-      <header className="mb-xl">
-        <div className="flex flex-wrap items-center gap-sm mb-sm">
-          <Badge variant={badgeInfo.variant}>{badgeInfo.label}</Badge>
-          <span className="text-body-sm text-fg-muted">
-            Địa điểm: {event.venue}
-          </span>
-        </div>
-
-        <h1 className="text-heading-xl font-bold text-fg mb-md">
-          {event.title}
-        </h1>
-
-        <div className="flex flex-wrap gap-lg text-body-md text-fg-muted mb-lg">
-          <div>
-            <span className="font-medium text-fg">Thời gian diễn ra: </span>
-            <time dateTime={event.startsAt}>{formatVenueTime(event.startsAt)}</time>
+      {/* Editorial Orbital Hero Banner */}
+      <header className="relative mb-xl overflow-hidden rounded-panel border border-border bg-cosmos-bg p-lg text-cosmos-fg shadow-float sm:p-xl">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "radial-gradient(circle at 82% 20%, rgba(91, 85, 231, 0.3), transparent 52%), radial-gradient(circle at 18% 85%, rgba(69, 199, 138, 0.16), transparent 48%)",
+          }}
+        />
+        <div className="relative z-10">
+          <div className="mb-sm flex flex-wrap items-center gap-sm">
+            <Badge variant={badgeInfo.variant}>{badgeInfo.label}</Badge>
+            <span className="inline-flex items-center gap-xs text-body-sm text-cosmos-fg-muted">
+              <MapPinIcon size={14} />
+              <span>Địa điểm: {event.venue}</span>
+            </span>
           </div>
-          <div>
-            <span className="font-medium text-fg">Mở bán lúc: </span>
-            <time dateTime={event.saleStartAt}>{formatVenueTime(event.saleStartAt)}</time>
+
+          <h1 className="mb-md text-headline-xl font-bold text-cosmos-fg">
+            {event.title}
+          </h1>
+
+          <div className="mb-lg flex flex-wrap gap-md text-body-md text-cosmos-fg-muted">
+            <div className="inline-flex items-center gap-xs rounded-control border border-white/15 bg-white/5 px-sm py-xs">
+              <CalendarIcon size={15} />
+              <span className="font-medium text-cosmos-fg">Thời gian diễn ra: </span>
+              <time dateTime={event.startsAt} className="tabular-nums">
+                {formatVenueTime(event.startsAt)}
+              </time>
+            </div>
+            <div className="inline-flex items-center gap-xs rounded-control border border-white/15 bg-white/5 px-sm py-xs">
+              <CalendarIcon size={15} />
+              <span className="font-medium text-cosmos-fg">Mở bán lúc: </span>
+              <time dateTime={event.saleStartAt} className="tabular-nums">
+                {formatVenueTime(event.saleStartAt)}
+              </time>
+            </div>
+          </div>
+
+          <p className="max-w-3xl text-body-lg leading-relaxed text-cosmos-fg-muted">
+            {event.description}
+          </p>
+
+          <div className="mt-lg flex flex-wrap gap-xs pt-sm border-t border-white/10">
+            <a
+              href="#sale-action-panel"
+              className="ef-focus-ring inline-flex min-h-9 items-center rounded-full border border-white/20 bg-white/10 px-md py-xxs text-label-md text-cosmos-fg transition-colors hover:bg-white/15"
+            >
+              Vào hàng chờ
+            </a>
+            <a
+              href="#fair-queue-rules"
+              className="ef-focus-ring inline-flex min-h-9 items-center rounded-full border border-white/20 bg-white/10 px-md py-xxs text-label-md text-cosmos-fg transition-colors hover:bg-white/15"
+            >
+              Quy chế công bằng
+            </a>
+            {hasTiers ? (
+              <a
+                href={`#${TICKET_TIERS_HEADING_ID}`}
+                className="ef-focus-ring inline-flex min-h-9 items-center rounded-full border border-white/20 bg-white/10 px-md py-xxs text-label-md text-cosmos-fg transition-colors hover:bg-white/15"
+              >
+                Sơ đồ &amp; hạng vé
+              </a>
+            ) : null}
           </div>
         </div>
-
-        <p className="text-body-lg text-fg max-w-3xl leading-relaxed">
-          {event.description}
-        </p>
       </header>
 
       {/* Fair Queue Lobby notice (BR-Q1) */}
-      <div className="mb-xl">
+      <div id="fair-queue-rules" className="mb-xl scroll-mt-20">
         <LobbyNotice />
       </div>
 
       {/* Ticket Action Panel with Countdown & Jitter (BR-O2, BR-Q5) */}
-      <div className="mb-2xl">
+      <div id="sale-action-panel" className="sticky bottom-3 z-30 mb-2xl scroll-mt-20 md:static">
         <EventActionPanel
           eventId={event.id}
           state={event.state}
@@ -145,7 +187,7 @@ export default async function EventDetailPage({ params }: PageProps) {
       {/* Chi tro aria-labelledby khi TicketTierList that su render h2#ticket-tiers-heading (co hang ve);
         * neu khong id khong ton tai va axe bao aria-valid-attr-value. */}
       <section aria-labelledby={hasTiers ? TICKET_TIERS_HEADING_ID : undefined}>
-        <TicketTierList tiers={event.tiers} headingId={TICKET_TIERS_HEADING_ID} />
+        <EventStageTiers tiers={event.tiers} headingId={TICKET_TIERS_HEADING_ID} />
       </section>
       {hasTiers ? (
         <p className="mt-md text-body-sm text-fg-muted" lang="vi" data-testid="availability-note">

@@ -148,6 +148,19 @@ describe("Button — disabled (truong hop am)", () => {
 
     expect(onClick).not.toHaveBeenCalled();
   });
+
+  it("boc children trong inline-flex items-center de icon khong xep doc phia tren chu", () => {
+    render(
+      <Button>
+        <svg data-testid="btn-icon" />
+        <span>3D Bật</span>
+      </Button>,
+    );
+
+    const label = screen.getByText("3D Bật");
+    expect(label.parentElement).toHaveClass("inline-flex", "items-center");
+    expect(label.parentElement).toContainElement(screen.getByTestId("btn-icon"));
+  });
 });
 
 describe("Button — loading (truong hop am + chong layout shift)", () => {
@@ -222,5 +235,18 @@ describe("Button — loading (truong hop am + chong layout shift)", () => {
     fireEvent.click(btn);
 
     expect(onClick).not.toHaveBeenCalled();
+  });
+
+  it("boc children trong inline-flex items-center de icon khong xep doc phia tren chu", () => {
+    render(
+      <Button>
+        <svg data-testid="btn-icon" />
+        <span>3D Bật</span>
+      </Button>,
+    );
+
+    const label = screen.getByText("3D Bật");
+    expect(label.parentElement).toHaveClass("inline-flex", "items-center");
+    expect(label.parentElement).toContainElement(screen.getByTestId("btn-icon"));
   });
 });

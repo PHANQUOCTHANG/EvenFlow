@@ -110,7 +110,8 @@ func (boomReport) RequestReport(context.Context, uuid.UUID, uuid.UUID, string) (
 
 func boomRouter(withModeration bool) http.Handler {
 	h := adapterHTTP.NewEventHandler(boomCreate{}, boomUpdate{}, boomTiers{}, boomTransition{}, boomGet{}).
-		WithPrewarm(boomPrewarm{}).WithReport(boomReport{})
+		WithPrewarm(boomPrewarm{}).WithReport(boomReport{}).
+		WithIdempotency(newMemIdemStore(), nil)
 	if withModeration {
 		h = h.WithModeration(boomAI{}, boomQueue{}, boomModAction{})
 	} else {
@@ -127,6 +128,9 @@ func (c routeCase) do(h http.Handler, id uuid.UUID) *httptest.ResponseRecorder {
 	req := httptest.NewRequest(c.method, c.path, strings.NewReader(c.body))
 	if c.role != "" {
 		req = as(req, id, c.role)
+	}
+	if (c.method == http.MethodPost || c.method == http.MethodPut) && !strings.HasPrefix(c.path, "/internal/") {
+		req = withIdemKey(req, "k-fail-"+uuid.NewString())
 	}
 	rec := httptest.NewRecorder()
 	h.ServeHTTP(rec, req)
@@ -264,7 +268,8 @@ func TestHandlers_OrganizerIDTrongBodyLechTokenTra403(t *testing.T) {
 
 func TestHandlers_ThieuUseCaseOpsional(t *testing.T) {
 	// Khong gan WithReport: GET -> 404, POST/noi bo -> 503. Khong gan ai verdict -> 501.
-	h := adapterHTTP.NewRouter(adapterHTTP.NewEventHandler(boomCreate{}, boomUpdate{}, boomTiers{}, boomTransition{}, boomGet{}))
+	h := adapterHTTP.NewRouter(adapterHTTP.NewEventHandler(boomCreate{}, boomUpdate{}, boomTiers{}, boomTransition{}, boomGet{}).
+		WithIdempotency(newMemIdemStore(), nil))
 	ev := uuid.NewString()
 	want := map[string]int{
 		"GET /api/v1/events/" + ev + "/report":              http.StatusNotFound,

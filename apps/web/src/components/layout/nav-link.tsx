@@ -17,7 +17,7 @@ export interface NavLinkProps {
   active?: boolean;
 }
 
-const BASE = "ef-focus-ring flex items-center gap-sm rounded-control px-sm py-sm text-label-lg";
+const BASE = "ef-focus-ring flex shrink-0 items-center gap-sm whitespace-nowrap rounded-control px-sm py-sm text-label-lg";
 
 export function NavLink({ item, className, active: activeProp }: NavLinkProps) {
   const pathname = usePathname();

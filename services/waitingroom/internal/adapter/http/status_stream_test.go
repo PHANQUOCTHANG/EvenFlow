@@ -35,15 +35,16 @@ func (s *stubStatusStore) Status(_ context.Context, _, _ string) (domain.Positio
 type stubBotGuard struct {
 	allow      bool
 	challenge  bool
+	slowLane   bool
 	err        error
 	called     int
 	gotSignals map[string]any
 }
 
-func (b *stubBotGuard) Check(_ context.Context, _, _ string, signals map[string]any) (bool, bool, error) {
+func (b *stubBotGuard) Check(_ context.Context, _, _ string, signals map[string]any) (bool, bool, bool, error) {
 	b.called++
 	b.gotSignals = signals
-	return b.allow, b.challenge, b.err
+	return b.allow, b.challenge, b.slowLane, b.err
 }
 
 type nonFlusherWriter struct {

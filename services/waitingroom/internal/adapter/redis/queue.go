@@ -48,7 +48,7 @@ func (q *Queue) keys(eventID string) []string {
 	return []string{
 		k(eventID, "tok"), k(eventID, "lobby"), k(eventID, "queue"),
 		k(eventID, "seq"), k(eventID, "meta"), k(eventID, "sess"),
-		k(eventID, "admitted"),
+		k(eventID, "admitted"), k(eventID, "slow"),
 	}
 }
 
@@ -62,8 +62,18 @@ type JoinResult struct {
 
 // Join ghi danh mot identity vao phong cho. Idempotent theo BR-Q3.
 func (q *Queue) Join(ctx context.Context, eventID, identityID, newToken string) (JoinResult, error) {
+	return q.JoinWithLane(ctx, eventID, identityID, newToken, false)
+}
+
+// JoinWithLane ghi danh mot identity vao phong cho voi co slowLane (shadow slow lane, EV-176).
+// Idempotent theo BR-Q3: neu da co token hop le thi tra ve trang thai/rank cu.
+func (q *Queue) JoinWithLane(ctx context.Context, eventID, identityID, newToken string, slowLane bool) (JoinResult, error) {
+	slowFlag := "0"
+	if slowLane {
+		slowFlag = "1"
+	}
 	res, err := q.scripts.Run(ctx, "join", q.keys(eventID),
-		identityID, newToken, time.Now().UnixMilli(), int(q.ttl.Seconds()),
+		identityID, newToken, time.Now().UnixMilli(), int(q.ttl.Seconds()), slowFlag,
 	).Slice()
 	if err != nil {
 		return JoinResult{}, fmt.Errorf("join queue: %w", err)
@@ -138,7 +148,7 @@ func (f *FencedQueue) Admit(ctx context.Context, eventID string, batch int, ttl 
 
 // Shuffle chay lottery tai T0. An toan khi goi lai (lan sau la no-op) va khi doi leader.
 func (f *FencedQueue) Shuffle(ctx context.Context, eventID string, seed int64) (int64, error) {
-	keys := []string{k(eventID, "lobby"), k(eventID, "queue"), k(eventID, "meta"), epochKey(eventID)}
+	keys := []string{k(eventID, "lobby"), k(eventID, "queue"), k(eventID, "meta"), epochKey(eventID), k(eventID, "slow")}
 	n, err := f.q.scripts.Run(ctx, "shuffle", keys, seed, f.epoch).Int64()
 	if err != nil {
 		return 0, fenceErr("shuffle lobby", err)
@@ -215,6 +225,19 @@ func (q *Queue) SaleStart(ctx context.Context, eventID string) (t time.Time, ok 
 // MarkSoldOut dung viec tha them nguoi vao checkout (BR-Q6).
 func (q *Queue) MarkSoldOut(ctx context.Context, eventID string) error {
 	return q.rdb.HSet(ctx, k(eventID, "meta"), "sold_out", "1").Err()
+}
+
+// IsSoldOut kiem tra co meta.sold_out (het ve han, BR-Q6).
+// Chi tra true khi sold_out == "1" (khong dung stock_zero vi luc do van con hold co the tra lai kho).
+func (q *Queue) IsSoldOut(ctx context.Context, eventID string) (bool, error) {
+	v, err := q.rdb.HGet(ctx, k(eventID, "meta"), "sold_out").Result()
+	if errors.Is(err, redis.Nil) {
+		return false, nil
+	}
+	if err != nil {
+		return false, fmt.Errorf("doc co sold_out: %w", err)
+	}
+	return v == "1", nil
 }
 
 // HeartbeatResult la ket qua cap nhat tin hieu giu cho (EVF-58).

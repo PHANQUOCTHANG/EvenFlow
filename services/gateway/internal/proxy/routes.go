@@ -53,6 +53,8 @@ func Routes() []Route {
 		// Phong cho: queue/status la muc Critical (EV-193 AC-1); poll status giu lop rate rieng (BR-Q4).
 		{Pattern: "GET /v1/events/{eventID}/queue/status", Upstream: config.Waitingroom, Access: Authenticated, Rate: config.RateQueuePoll, Priority: httpx.PriorityCritical},
 		{Pattern: "GET /v1/events/{eventID}/queue/stream", Upstream: config.Waitingroom, Access: Authenticated, Rate: config.RateDefault, Priority: httpx.PriorityHigh, IsStream: true},
+		// Waitlist (EVF-59, BR-Q6): uu tien Normal de khong tranh tai voi duong queue/status luc dinh.
+		{Pattern: "POST /v1/events/{eventID}/queue/waitlist", Upstream: config.Waitingroom, Access: Authenticated, Rate: config.RateDefault, Priority: httpx.PriorityNormal},
 		{Pattern: "/v1/events/{eventID}/queue/", Upstream: config.Waitingroom, Access: Authenticated, Rate: config.RateDefault, Priority: httpx.PriorityHigh},
 
 		// Ticketing: giu ghe, don hang va ve uu tien High; tra cuu phu uu tien Low.

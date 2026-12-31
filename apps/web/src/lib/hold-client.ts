@@ -8,6 +8,7 @@
  */
 
 import { ApiError, apiFetch, readProblem } from "@/lib/api-client";
+import type { ClientSignals } from "@/lib/fingerprint";
 import {
   forgetKey,
   IDEMPOTENCY_IN_PROGRESS,
@@ -24,6 +25,7 @@ export interface CreateHoldParams {
   quantity: number;
   queueToken: string;
   idempotencyKey?: string;
+  signals?: ClientSignals | Record<string, unknown>;
 }
 
 export interface HoldResult {
@@ -38,6 +40,7 @@ export type HoldClientErrorType =
   | "MISSING_IDEMPOTENCY_KEY"
   | "NOT_ADMITTED" // 403 (chua duoc admit)
   | "FORBIDDEN" // 403 /problems/forbidden: khong du quyen (khac chua duoc admit)
+  | "BOT_REJECTED" // 403 /problems/bot-challenge | /problems/bot-blocked (EV-173)
   | "QUEUE_TOKEN_INVALID" // 401/403 queue-token-expired|invalid|mismatch: quay lai phong cho (AC-10)
   | "SOLD_OUT" // 409
   | "PER_IDENTITY_LIMIT" // 422 /problems/per-identity-limit
@@ -120,18 +123,54 @@ function holdKeyStorage(p: { eventId: string; ticketTypeId: string; quantity: nu
   return `${HOLD_KEY_PREFIX}${p.eventId}:${p.ticketTypeId}:${p.quantity}`;
 }
 
+function holdSignalsStorage(keyStorage: string): string {
+  return `${keyStorage}:sig`;
+}
+
+/** Keep the exact signals payload across retries sharing the same Idempotency-Key (BR-O5). */
+function stableSignals(
+  keyStorage: string,
+  signals: ClientSignals | Record<string, unknown> | undefined,
+): ClientSignals | Record<string, unknown> | undefined {
+  if (signals === undefined) return undefined;
+  const sigKey = holdSignalsStorage(keyStorage);
+  try {
+    const existing = sessionStorage.getItem(sigKey);
+    if (existing) {
+      const parsed: unknown = JSON.parse(existing);
+      if (parsed && typeof parsed === "object") {
+        return parsed as ClientSignals | Record<string, unknown>;
+      }
+    }
+    sessionStorage.setItem(sigKey, JSON.stringify(signals));
+  } catch {
+    // sessionStorage unavailable; fall back to current snapshot
+  }
+  return signals;
+}
+
+function forgetSignals(keyStorage: string): void {
+  forgetKey(holdSignalsStorage(keyStorage));
+}
+
 const QUEUE_TOKEN_PROBLEMS = new Set([
   "/problems/queue-token-expired",
   "/problems/queue-token-invalid",
   "/problems/queue-token-mismatch",
 ]);
 
+const BOT_PROBLEMS = new Set([
+  "/problems/bot-challenge",
+  "/problems/bot-blocked",
+]);
+
 /** Goi API backend POST /v1/events/{id}/holds. Di qua apiFetch: Bearer tu phien, khong cookie, khong header danh tinh gia. */
 export async function requestHold(params: CreateHoldParams): Promise<HoldResult> {
-  const { eventId, ticketTypeId, quantity, queueToken } = params;
+  const { eventId, ticketTypeId, quantity, queueToken, signals } = params;
   const keyStorage = holdKeyStorage(params);
   const callerKey = params.idempotencyKey;
   const idempotencyKey = callerKey ?? stableKey(keyStorage);
+  const effectiveSignals = callerKey ? signals : stableSignals(keyStorage, signals);
 
   if (!idempotencyKey) {
     throw new HoldClientError(
@@ -140,6 +179,15 @@ export async function requestHold(params: CreateHoldParams): Promise<HoldResult>
       400,
     );
   }
+
+  const requestBody: Record<string, unknown> = {
+    ticket_type_id: ticketTypeId,
+    quantity,
+  };
+  if (effectiveSignals !== undefined) {
+    requestBody.signals = effectiveSignals;
+  }
+  const serializedBody = JSON.stringify(requestBody);
 
   let response: Response;
   let attempt = 0;
@@ -153,10 +201,7 @@ export async function requestHold(params: CreateHoldParams): Promise<HoldResult>
           "Idempotency-Key": idempotencyKey,
           "X-Queue-Token": queueToken,
         },
-        body: JSON.stringify({
-          ticket_type_id: ticketTypeId,
-          quantity,
-        }),
+        body: serializedBody,
       });
     } catch (err) {
       if (err instanceof ApiError && err.code === "AUTH_REQUIRED") {
@@ -183,6 +228,7 @@ export async function requestHold(params: CreateHoldParams): Promise<HoldResult>
     if (response.ok || isDefinitiveStatus(response.status)) {
       if (!(response.status === 409 && (await readProblem(response)).type === IDEMPOTENCY_IN_PROGRESS)) {
         forgetKey(keyStorage);
+        forgetSignals(keyStorage);
       }
     }
   }
@@ -217,6 +263,13 @@ export async function requestHold(params: CreateHoldParams): Promise<HoldResult>
 
   switch (response.status) {
     case 403:
+      if (problemType && BOT_PROBLEMS.has(problemType)) {
+        throw new HoldClientError(
+          "Yêu cầu cần xác minh thêm trước khi giữ vé.",
+          "BOT_REJECTED",
+          403,
+        );
+      }
       if (problemType === "/problems/forbidden") {
         throw new HoldClientError("Tài khoản của bạn không có quyền thực hiện thao tác này", "FORBIDDEN", 403);
       }

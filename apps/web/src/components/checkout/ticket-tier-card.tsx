@@ -74,11 +74,20 @@ export function TicketTierCard({
     onQuantityChange?.(clamped);
   }
 
+  const accentBorderClass = selected
+    ? "border-l-4 border-l-primary shadow-float"
+    : availability === "limited"
+      ? "border-l-4 border-l-accent"
+      : availability === "available"
+        ? "border-l-4 border-l-success"
+        : "border-l-4 border-l-border-strong";
+
   return (
     <div
       data-state={soldOut ? "sold_out" : blocked ? "disabled" : "available"}
       className={cn(
-        "flex flex-col gap-sm rounded-card border bg-surface p-md shadow-card",
+        "flex flex-col gap-sm rounded-card border bg-surface p-md shadow-card transition-[border-color,box-shadow] duration-200",
+        accentBorderClass,
         selected ? "border-primary" : "border-border",
         // Khong ha opacity ca the: opacity keo chu (ten, badge, Alert canh bao) xuong duoi 4.5:1 (axe color-contrast).
         // The bi khoa duoc bao hieu bang vien net dut + ten dung text-fg-muted, van doc ro o ca light/dark.
@@ -107,36 +116,38 @@ export function TicketTierCard({
       ) : null}
 
       {canSelect ? (
-        <div className="flex items-center gap-sm">
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-label={`Giảm số lượng ${name}`}
-            disabled={current <= 0}
-            onClick={() => change(current - 1)}
-          >
-            −
-          </Button>
+        <div className="flex flex-wrap items-center gap-sm">
+          <div className="inline-flex items-center gap-xs rounded-control border border-border bg-surface-subtle/60 p-xxs">
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={`Giảm số lượng ${name}`}
+              disabled={current <= 0}
+              onClick={() => change(current - 1)}
+            >
+              −
+            </Button>
 
-          {/* aria-live de screen reader doc so moi sau khi bam, khong phai tu di tim. */}
-          <span
-            role="status"
-            aria-live="polite"
-            aria-label={`Số lượng ${name}`}
-            className="min-w-10 text-center text-numeric-timer tabular-nums text-fg"
-          >
-            {current}
-          </span>
+            {/* aria-live de screen reader doc so moi sau khi bam, khong phai tu di tim. */}
+            <span
+              role="status"
+              aria-live="polite"
+              aria-label={`Số lượng ${name}`}
+              className="min-w-10 text-center text-numeric-timer tabular-nums text-fg"
+            >
+              {current}
+            </span>
 
-          <Button
-            variant="secondary"
-            size="sm"
-            aria-label={`Tăng số lượng ${name}`}
-            disabled={current >= (limit as number)}
-            onClick={() => change(current + 1)}
-          >
-            +
-          </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              aria-label={`Tăng số lượng ${name}`}
+              disabled={current >= (limit as number)}
+              onClick={() => change(current + 1)}
+            >
+              +
+            </Button>
+          </div>
 
           <span className="text-body-sm text-fg-muted">Tối đa {limit} vé</span>
         </div>

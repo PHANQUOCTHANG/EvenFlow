@@ -39,11 +39,12 @@ type RegisterUseCase interface {
 }
 
 type registerUseCase struct {
-	repo     domain.IdentityRepository
-	hasher   domain.PasswordHasher
-	redis    redis.Client
-	notifier domain.OTPNotifier
-	devOTP   DevOTPSink
+	repo        domain.IdentityRepository
+	hasher      domain.PasswordHasher
+	redis       redis.Client
+	notifier    domain.OTPNotifier
+	smsNotifier domain.OTPNotifier
+	devOTP      DevOTPSink
 }
 
 // DevOTPSink nhận OTP khi không có kênh gửi thật (SĐT chưa có SMS, email chưa cấu hình SMTP).
@@ -56,6 +57,11 @@ type RegisterOption func(*registerUseCase)
 // WithDevOTPSink gắn nơi nhận OTP ở môi trường dev.
 func WithDevOTPSink(s DevOTPSink) RegisterOption {
 	return func(uc *registerUseCase) { uc.devOTP = s }
+}
+
+// WithSMSNotifier gắn kênh gửi OTP đăng ký qua SMS cho số điện thoại (EV-111).
+func WithSMSNotifier(n domain.OTPNotifier) RegisterOption {
+	return func(uc *registerUseCase) { uc.smsNotifier = n }
 }
 
 func NewRegisterUseCase(repo domain.IdentityRepository, hasher domain.PasswordHasher, redisClient redis.Client, notifier domain.OTPNotifier, opts ...RegisterOption) RegisterUseCase {
@@ -108,17 +114,36 @@ func (uc *registerUseCase) RequestOTP(ctx context.Context, input RequestOTPInput
 		return err
 	}
 
-	// 4. Publish Event or Send Email Directly
-	if isEmail(input.Identifier) && uc.notifier != nil {
-		slog.InfoContext(ctx, "gui OTP dang ky qua email", "email", input.Identifier)
+	// 4. Publish Event or Send Email / SMS Directly
+	switch {
+	case isEmail(input.Identifier):
+		if uc.notifier != nil {
+			slog.InfoContext(ctx, "gui OTP dang ky qua email", "email", input.Identifier)
+			go func() {
+				// Gửi trong goroutine để không block request
+				sendCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+				defer cancel()
+				if err := uc.notifier.SendOTP(sendCtx, input.Identifier, otpCode); err != nil {
+					slog.Error("khong gui duoc email OTP", "email", input.Identifier, "err", err)
+				}
+			}()
+		} else if uc.devOTP != nil {
+			uc.devOTP(input.Identifier, otpCode)
+		}
+	case uc.smsNotifier != nil:
+		phone, ok := pii.NormalizePhoneVN(input.Identifier)
+		if !ok {
+			return ErrInvalidIdentifier
+		}
+		slog.InfoContext(ctx, "gui OTP dang ky qua SMS", "phone", phone)
 		go func() {
-			// Gửi trong goroutine để không block request
-			err := uc.notifier.SendOTP(context.Background(), input.Identifier, otpCode)
-			if err != nil {
-				slog.Error("khong gui duoc email OTP", "email", input.Identifier, "err", err)
+			sendCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+			defer cancel()
+			if err := uc.smsNotifier.SendOTP(sendCtx, phone, otpCode); err != nil {
+				slog.Error("khong gui duoc SMS OTP", "phone", phone, "err", err)
 			}
 		}()
-	} else if uc.devOTP != nil {
+	case uc.devOTP != nil:
 		// SĐT chưa có SMS (Telegram bot đọc OTP từ Redis); dev thì đưa OTP ra kênh riêng.
 		uc.devOTP(input.Identifier, otpCode)
 	}

@@ -21,4 +21,5 @@ export {
   type ServerExpiryCountdownProps,
 } from "./server-expiry-countdown";
 export { Spinner, type SpinnerProps, type SpinnerSize } from "./spinner";
+export { TiltCard3D, type TiltCard3DProps } from "./tilt-card-3d";
 export { ToastProvider, useToast, type ToastOptions } from "./toast";

@@ -91,15 +91,18 @@ func run(log *slog.Logger) error {
 		log.Info("antibot da bat", "url", abURL)
 	}
 
+	// Ops API (EVF-60, EVF-117) va Waitlist (EVF-59, BR-Q6). Postgres dung chung mot pool luoi:
+	// thieu / hong DATABASE_URL thi lenh ghi de va waitlist fail-closed 503, con doc trang thai,
+	// duong mua ve va readiness van chay (AC-12).
+	auditor, waitlistRepo, closePG := postgresadapter.NewAuditAndWaitlistFromEnv(ctx, os.Getenv, log)
+	defer closePG()
+
 	st := store{queue}
 	h := httpadapter.New(st, bots, log).
 		WithQueueTokens(queueSecret, requireDevice).
-		WithHeartbeater(st)
+		WithHeartbeater(st).
+		WithWaitlist(app.NewWaitlistService(queue, waitlistRepo))
 
-	// Ops API (EVF-60, EVF-117). Postgres chi de ghi audit: thieu / hong DATABASE_URL thi lenh ghi de
-	// fail-closed, con doc trang thai, duong mua ve va readiness van chay (AC-12).
-	auditor, closeAudit := postgresadapter.NewAuditorFromEnv(ctx, os.Getenv, log)
-	defer closeAudit()
 	checkout := redisadapter.NewLoadSignalCheckout(loadsignal.NewReader(rdb, loadsignal.DefaultKey, 3*time.Second))
 	ops := httpadapter.NewOpsHandler(redisadapter.NewOpsReader(rdb, checkout), app.NewOpsOverride(queue, auditor, log), log)
 
@@ -125,6 +128,14 @@ type store struct{ q *redisadapter.Queue }
 
 func (s store) Join(ctx context.Context, eventID, identityID, token string) (httpadapter.JoinResult, error) {
 	r, err := s.q.Join(ctx, eventID, identityID, token)
+	if err != nil {
+		return httpadapter.JoinResult{}, err
+	}
+	return httpadapter.JoinResult{State: r.State, Token: r.Token, Rank: r.Rank, IsNew: r.IsNew}, nil
+}
+
+func (s store) JoinWithLane(ctx context.Context, eventID, identityID, token string, slowLane bool) (httpadapter.JoinResult, error) {
+	r, err := s.q.JoinWithLane(ctx, eventID, identityID, token, slowLane)
 	if err != nil {
 		return httpadapter.JoinResult{}, err
 	}

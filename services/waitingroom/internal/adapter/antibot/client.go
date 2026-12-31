@@ -26,7 +26,7 @@ func NewClient(baseURL string, timeout time.Duration) *Client {
 	}
 }
 
-func (c *Client) Check(ctx context.Context, eventID, identityID string, signals map[string]any) (allow bool, challenge bool, err error) {
+func (c *Client) Check(ctx context.Context, eventID, identityID string, signals map[string]any) (allow bool, challenge bool, slowLane bool, err error) {
 	payload := map[string]any{
 		"event_id":    eventID,
 		"identity_id": identityID,
@@ -47,29 +47,30 @@ func (c *Client) Check(ctx context.Context, eventID, identityID string, signals 
 
 	raw, err := json.Marshal(payload)
 	if err != nil {
-		return true, false, err
+		return true, false, false, err
 	}
 	req, err := http.NewRequestWithContext(ctx, http.MethodPost, c.baseURL+"/internal/v1/antibot/evaluate", bytes.NewReader(raw))
 	if err != nil {
-		return true, false, err
+		return true, false, false, err
 	}
 	req.Header.Set("Content-Type", "application/json")
 
 	resp, err := c.http.Do(req)
 	if err != nil {
-		return true, false, err
+		return true, false, false, err
 	}
 	defer func() { _ = resp.Body.Close() }()
 
 	if resp.StatusCode != http.StatusOK {
-		return true, false, fmt.Errorf("antibot HTTP %d", resp.StatusCode)
+		return true, false, false, fmt.Errorf("antibot HTTP %d", resp.StatusCode)
 	}
 	var out struct {
 		Allow     bool `json:"allow"`
 		Challenge bool `json:"challenge"`
+		SlowLane  bool `json:"slow_lane"`
 	}
 	if err := json.NewDecoder(resp.Body).Decode(&out); err != nil {
-		return true, false, err
+		return true, false, false, err
 	}
-	return out.Allow, out.Challenge, nil
+	return out.Allow, out.Challenge, out.SlowLane, nil
 }

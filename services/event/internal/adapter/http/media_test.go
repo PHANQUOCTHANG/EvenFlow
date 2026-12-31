@@ -47,7 +47,7 @@ func TestEventImageEndpoints_EVF26(t *testing.T) {
 	).WithMedia(
 		app.NewUploadEventImageUseCase(repo, storage, resizer),
 		app.NewPresignEventImageUseCase(repo, storage),
-	)
+	).WithIdempotency(newMemIdemStore(), nil)
 	r := adapterHTTP.NewRouter(h)
 
 	t.Run("upload multipart png tao du 3 bien the CDN", func(t *testing.T) {
@@ -64,6 +64,7 @@ func TestEventImageEndpoints_EVF26(t *testing.T) {
 		req.Header.Set("Content-Type", w.FormDataContentType())
 		req.Header.Set("X-Identity-Id", orgID.String())
 		req.Header.Set("X-Identity-Role", "organizer")
+		withIdemKey(req, "k-media-upload-1")
 		rec := httptest.NewRecorder()
 		r.ServeHTTP(rec, req)
 
@@ -85,6 +86,7 @@ func TestEventImageEndpoints_EVF26(t *testing.T) {
 		reqBad := httptest.NewRequest(http.MethodPost, "/api/v1/events/"+ev.ID.String()+"/image", strings.NewReader("not-an-image"))
 		reqBad.Header.Set("X-Identity-Id", orgID.String())
 		reqBad.Header.Set("X-Identity-Role", "organizer")
+		withIdemKey(reqBad, "k-media-bad-1")
 		recBad := httptest.NewRecorder()
 		r.ServeHTTP(recBad, reqBad)
 		if recBad.Code != http.StatusUnsupportedMediaType {
@@ -96,6 +98,7 @@ func TestEventImageEndpoints_EVF26(t *testing.T) {
 		reqBig := httptest.NewRequest(http.MethodPost, "/api/v1/events/"+ev.ID.String()+"/image", bytes.NewReader(big))
 		reqBig.Header.Set("X-Identity-Id", orgID.String())
 		reqBig.Header.Set("X-Identity-Role", "organizer")
+		withIdemKey(reqBig, "k-media-big-1")
 		recBig := httptest.NewRecorder()
 		r.ServeHTTP(recBig, reqBig)
 		if recBig.Code != http.StatusRequestEntityTooLarge {
@@ -107,6 +110,7 @@ func TestEventImageEndpoints_EVF26(t *testing.T) {
 		req := httptest.NewRequest(http.MethodPost, "/api/v1/events/"+ev.ID.String()+"/image/presign", strings.NewReader(`{"content_type":"image/png","size_bytes":2048}`))
 		req.Header.Set("X-Identity-Id", otherOrg.String())
 		req.Header.Set("X-Identity-Role", "organizer")
+		withIdemKey(req, "k-presign-bad-1")
 		rec := httptest.NewRecorder()
 		r.ServeHTTP(rec, req)
 		if rec.Code != http.StatusForbidden {
@@ -116,6 +120,7 @@ func TestEventImageEndpoints_EVF26(t *testing.T) {
 		reqOK := httptest.NewRequest(http.MethodPost, "/api/v1/events/"+ev.ID.String()+"/image/presign", strings.NewReader(`{"content_type":"image/png","size_bytes":2048}`))
 		reqOK.Header.Set("X-Identity-Id", orgID.String())
 		reqOK.Header.Set("X-Identity-Role", "organizer")
+		withIdemKey(reqOK, "k-presign-ok-1")
 		recOK := httptest.NewRecorder()
 		r.ServeHTTP(recOK, reqOK)
 		if recOK.Code != http.StatusOK {

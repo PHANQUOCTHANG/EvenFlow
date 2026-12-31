@@ -1,6 +1,7 @@
 import Link from "next/link";
 
 import { Badge, type BadgeVariant } from "@/components/ui";
+import { ArrowRightIcon, CalendarIcon, MapPinIcon } from "@/components/ui/icons";
 import { cn } from "@/lib/cn";
 import { toEpochMs } from "@/lib/server-time";
 import type { EventStatus } from "@/lib/types/event";
@@ -62,17 +63,7 @@ const STATE: Record<EventPublicState, StateCopy> = {
   },
 };
 
-/** Gio dia diem, co dinh +07:00.
- *
- * Hai ly do, khong phai de cho tien:
- * 1. Gio su kien la gio CUA DIA DIEM. Mot buoi dien 20:00 o Ha Noi van la 20:00 du khach dang
- *    xem tu Tokyo — doi sang gio cua nguoi xem moi la sai.
- * 2. Trang nay prerender tinh. Neu format theo mui gio cua MOI TRUONG dang render thi build
- *    (UTC) va browser (ICT) cho ra hai chuoi khac nhau -> React bao hydration mismatch. Doc
- *    cac phan UTC sau khi dich epoch la cach duy nhat cho ket qua xac dinh o ca hai phia.
- *
- * GIOI HAN DA BIET: +07:00 dang hard-code. Su kien ngoai Viet Nam se can server tra ve mui gio
- * cua dia diem. Ghi lai o spec, chua co field do trong ERD. */
+/** Gio dia diem, co dinh +07:00. */
 const VENUE_OFFSET_MINUTES = 7 * 60;
 
 function formatVenueTime(value: number | string): string | null {
@@ -99,10 +90,13 @@ export interface EventCardProps {
   /** Khong co thi KHONG render link — mot link dan toi 404 te hon khong co link. */
   href?: string;
   loading?: boolean;
+  /** Che do bo cuc the: dang luoi (mac dinh) hoac danh sach ngang tren desktop/tablet. */
+  layout?: "grid" | "list";
   className?: string;
 }
 
-const SHELL = "flex flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card";
+const SHELL =
+  "group flex flex-col overflow-hidden rounded-card border border-border bg-surface shadow-card transition-all duration-200";
 
 export function EventCard({
   state,
@@ -112,6 +106,7 @@ export function EventCard({
   imageUrl,
   href,
   loading = false,
+  layout = "grid",
   className,
 }: EventCardProps) {
   if (loading) {
@@ -130,35 +125,85 @@ export function EventCard({
 
   const copy = STATE[state as EventPublicState] ?? STATE.CLOSED;
   const time = startsAt === undefined ? null : formatVenueTime(startsAt);
-  // Phai trim: `imageUrl="   "` la truthy nen se sinh <img src="   ">, browser gui mot request
-  // rong roi bao loi anh hong. Chuoi toan khoang trang phai duoc coi nhu khong co anh.
   const image = typeof imageUrl === "string" && imageUrl.trim() !== "" ? imageUrl.trim() : null;
 
   return (
-    <div data-state={state} className={cn(SHELL, copy.dimmed && "border-dashed", className)}>
+    <div
+      data-state={state}
+      data-layout={layout}
+      className={cn(
+        SHELL,
+        layout === "list" && "md:flex-row",
+        copy.dimmed
+          ? "border-dashed"
+          : "hover:-translate-y-0.5 hover:border-primary/50 hover:shadow-float",
+        className,
+      )}
+    >
       {image ? (
-        /* Anh poster do organizer upload nen domain khong biet truoc; `next/image` can khai bao
-           `images.remotePatterns`, ma backend chua chot nguon luu anh. Doi sang next/image khi
-           co quyet dinh do. `alt=""` vi anh la trang tri — ten su kien da o <h3> ngay duoi. */
-        // eslint-disable-next-line @next/next/no-img-element
+        /* eslint-disable-next-line @next/next/no-img-element */
         <img
           src={image}
           alt=""
-          className={cn("aspect-[16/9] w-full object-cover", copy.dimmed && "opacity-60 grayscale")}
+          className={cn(
+            "aspect-[16/9] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]",
+            layout === "list" && "md:aspect-auto md:h-auto md:min-h-[172px] md:w-64 md:shrink-0",
+            copy.dimmed && "opacity-60 grayscale",
+          )}
         />
       ) : (
-        // Khong render <img src=""> khi thieu anh: browser se gui mot request rong va bao loi.
-        <div aria-hidden="true" className="aspect-[16/9] w-full bg-neutral-soft" />
+        /* Nen artwork toi gian Orbital Cosmos (tuyet doi KHONG dung lop opacity-* ngoai <img>). */
+        <div
+          aria-hidden="true"
+          className={cn(
+            "relative aspect-[16/9] w-full overflow-hidden bg-cosmos-bg",
+            layout === "list" && "md:aspect-auto md:min-h-[172px] md:w-64 md:shrink-0",
+          )}
+        >
+          <div
+            className="absolute inset-0"
+            style={{
+              background: copy.dimmed
+                ? "radial-gradient(circle at 50% 50%, rgba(148, 163, 184, 0.2), rgba(7, 12, 24, 0.96) 72%)"
+                : "radial-gradient(circle at 28% 26%, rgba(91, 85, 231, 0.42), transparent 56%), radial-gradient(circle at 78% 72%, rgba(69, 199, 138, 0.22), transparent 52%)",
+            }}
+          />
+          <svg viewBox="0 0 320 180" className="h-full w-full">
+            <g fill="none" stroke={copy.dimmed ? "rgba(148, 163, 184, 0.25)" : "rgba(165, 180, 252, 0.34)"} strokeWidth="1">
+              <ellipse cx="160" cy="90" rx="115" ry="42" transform="rotate(-14 160 90)" />
+              <ellipse cx="160" cy="90" rx="74" ry="27" transform="rotate(11 160 90)" />
+            </g>
+            <circle
+              cx="160"
+              cy="90"
+              r="7"
+              fill={copy.dimmed ? "rgba(148, 163, 184, 0.5)" : "rgba(139, 135, 245, 0.9)"}
+            />
+            {state === "ON_SALE" ? (
+              <circle cx="248" cy="54" r="4" fill="rgba(69, 199, 138, 0.95)" />
+            ) : null}
+          </svg>
+        </div>
       )}
 
-      <div className="flex flex-1 flex-col gap-sm p-md">
-        <Badge variant={copy.badge}>{copy.badgeText}</Badge>
-        <h3 className="text-headline-sm text-fg">{title}</h3>
+      <div className="flex min-w-0 flex-1 flex-col gap-sm p-md">
+        <Badge variant={copy.badge} className="self-start">
+          {copy.badgeText}
+        </Badge>
+        <h3 className="break-words text-headline-sm text-fg">{title}</h3>
 
-        {venue ? <p className="text-body-md text-fg-muted">{venue}</p> : null}
+        {venue ? (
+          <p className="flex items-center gap-xs text-body-md text-fg-muted">
+            <MapPinIcon size={15} className="shrink-0" />
+            <span>{venue}</span>
+          </p>
+        ) : null}
         {time ? (
-          <p className="text-body-md tabular-nums text-fg-muted">
-            {time} <span className="text-body-sm">(giờ địa điểm)</span>
+          <p className="flex items-center gap-xs text-body-md tabular-nums text-fg-muted">
+            <CalendarIcon size={15} className="shrink-0" />
+            <span>
+              {time} <span className="text-body-sm">(giờ địa điểm)</span>
+            </span>
           </p>
         ) : null}
         {copy.note ? <p className="text-body-sm text-fg-muted">{copy.note}</p> : null}
@@ -166,9 +211,10 @@ export function EventCard({
         {href ? (
           <Link
             href={href}
-            className="ef-focus-ring mt-auto self-start rounded-control text-label-lg text-primary"
+            className="ef-focus-ring mt-auto inline-flex items-center gap-xs self-start rounded-control text-label-lg text-primary hover:underline"
           >
-            Xem chi tiết
+            <span>Xem chi tiết</span>
+            <ArrowRightIcon size={15} className="transition-transform group-hover:translate-x-0.5" />
           </Link>
         ) : null}
       </div>

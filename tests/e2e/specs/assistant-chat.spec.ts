@@ -2,13 +2,18 @@ import { type ApiMock, expect, test } from "../fixtures/api-mock";
 import { EVENT_ID, P, QUEUE_TOKEN, RANK, seedLoggedInSession } from "../fixtures/buy-flow-helpers";
 
 /**
- * E2E tro ly AI trong phong cho (BR-A2, BR-A4, BR-A7):
+ * E2E tro ly AI trong phong cho (BR-A1, BR-A2, BR-A4, BR-A7):
  * - Mo drawer trong /waiting/[eventId] khi dang QUEUED.
- * - FAQ chip 0 token khong tru quota.
- * - Tu choi ngoai pham vi (BR-A4: giu ve truoc) khong tru quota.
- * - Cau hoi mo hop le stream phan hoi va giam quota (10/10 -> 9/10), dong bang phim Escape.
- * - Can quota (10/10) khoa input nhung van cho chon FAQ; chuyen nac suy bien FAQ_ONLY & OFF.
+ * - FAQ chip 0 token khong goi API tro ly va khong tru quota.
+ * - Tu choi ngoai pham vi (BR-A4: giu ve truoc) khong goi API tro ly va khong tru quota.
+ * - Cau hoi mo hop le goi POST 202 + GET SSE stream that, gui queue_token, cap nhat quota tu server
+ *   (10/10 -> 9/10), dong bang phim Escape.
+ * - Server tra 200 quota_exceeded (10/10) khoa input nhung van cho chon FAQ; chuyen nac suy bien
+ *   FAQ_ONLY & OFF.
  */
+
+const ASSISTANT_POST = `/v1/events/${EVENT_ID}/assistant/messages`;
+const ASSISTANT_STREAM = "/v1/assistant/messages/job-e2e-1/stream";
 
 function mockQueuedWaitingRoom(api: ApiMock): void {
   api.on("POST", P.join, {
@@ -40,12 +45,31 @@ test.beforeEach(async ({ page }) => {
   await seedLoggedInSession(page);
 });
 
-test.describe("AI Assistant Drawer in WaitingRoom (EV-198)", () => {
-  test("FAQ 0 token, tu choi BR-A4, cau hoi mo giam quota va dong bang Escape", async ({
+test.describe("AI Assistant Drawer in WaitingRoom (EV-185 / EV-198)", () => {
+  test("FAQ 0 token, tu choi BR-A4, cau hoi mo goi 202 + SSE that va dong bang Escape", async ({
     page,
     api,
   }) => {
     mockQueuedWaitingRoom(api);
+
+    api.on("POST", ASSISTANT_POST, {
+      status: 202,
+      json: {
+        status: "queued",
+        job_id: "job-e2e-1",
+        poll_url: "/v1/assistant/messages/job-e2e-1",
+        stream_url: ASSISTANT_STREAM,
+        quota: { used: 1, max: 10, reset_at: Date.now() + 15 * 60 * 1000 },
+      },
+    });
+
+    api.on("GET", ASSISTANT_STREAM, {
+      status: 200,
+      contentType: "text/event-stream",
+      headers: { "Cache-Control": "no-cache" },
+      body:
+        'event: answer\ndata: {"job_id":"job-e2e-1","answer":"Sau khi chọn vé, bạn có 10 phút để thanh toán qua cổng VNPay, MoMo hoặc Thẻ quốc tế.","source":"llm","mode":"NORMAL","latency_ms":42}\n\n',
+    });
 
     await page.goto(`/waiting/${EVENT_ID}`);
     await expect(page.getByText("Số thứ tự của bạn")).toBeVisible();
@@ -58,12 +82,13 @@ test.describe("AI Assistant Drawer in WaitingRoom (EV-198)", () => {
 
     const log = drawer.getByRole("log");
 
-    // 1. Chon FAQ chip: tra loi ngay, 0 token, giu nguyen 10/10
+    // 1. Chon FAQ chip: tra loi ngay, 0 token, khong goi API, giu nguyen 10/10
     await drawer.getByRole("button", { name: "Thời gian giữ vé là bao lâu?" }).click();
     await expect(log.getByText(/10:00 phút/)).toBeVisible();
     await expect(drawer.getByText("Lượt: 10/10")).toBeVisible();
+    expect(api.calls("POST", ASSISTANT_POST)).toHaveLength(0);
 
-    // 2. Cau hoi ngoai pham vi (BR-A4): tu choi va khong tru quota
+    // 2. Cau hoi ngoai pham vi (BR-A4): tu choi tai cho, khong goi API, khong tru quota
     const input = drawer.locator("#assistant-user-input");
     await input.fill("Giữ vé trước cho mình được không?");
     await drawer.getByRole("button", { name: "Gửi" }).click();
@@ -71,32 +96,44 @@ test.describe("AI Assistant Drawer in WaitingRoom (EV-198)", () => {
       log.getByText(/Trợ lý không thể can thiệp thứ tự xếp hàng hoặc giữ trước vé/),
     ).toBeVisible();
     await expect(drawer.getByText("Lượt: 10/10")).toBeVisible();
+    expect(api.calls("POST", ASSISTANT_POST)).toHaveLength(0);
 
-    // 3. Cau hoi mo hop le: tru 1 quota (9/10) va stream hoan tat
+    // 3. Cau hoi mo hop le: goi POST 202 (kem queue_token) + GET SSE stream, cap nhat 9/10
     await input.fill("Thời gian thanh toán tối đa là mấy phút?");
     await drawer.getByRole("button", { name: "Gửi" }).click();
     await expect(drawer.getByText("Lượt: 9/10")).toBeVisible();
     await expect(input).toBeEnabled();
     await expect(log.getByText(/10 phút để thanh toán/)).toBeVisible();
 
+    const postCalls = api.calls("POST", ASSISTANT_POST);
+    expect(postCalls).toHaveLength(1);
+    expect(postCalls[0].body).toEqual({
+      question: "Thời gian thanh toán tối đa là mấy phút?",
+      queue_token: QUEUE_TOKEN,
+    });
+    expect(api.calls("GET", ASSISTANT_STREAM)).toHaveLength(1);
+
     // 4. Nhan Escape de dong drawer
     await page.keyboard.press("Escape");
     await expect(drawer).toBeHidden();
   });
 
-  test("het quota BR-A2 khoa input va chuyen nac suy bien FAQ_ONLY / OFF", async ({ page, api }) => {
+  test("server tra 200 quota_exceeded khoa input va chuyen nac suy bien FAQ_ONLY / OFF", async ({
+    page,
+    api,
+  }) => {
     mockQueuedWaitingRoom(api);
 
-    await page.addInitScript((eventId: string) => {
-      window.sessionStorage.setItem(
-        `ef:assistant:quota:${eventId}`,
-        JSON.stringify({
-          used: 10,
-          max: 10,
-          resetAt: Date.now() + 15 * 60 * 1000,
-        }),
-      );
-    }, EVENT_ID);
+    api.on("POST", ASSISTANT_POST, {
+      status: 200,
+      json: {
+        status: "quota_exceeded",
+        answer:
+          "Bạn đã hỏi 10 câu trong 15 phút gần đây. Trong lúc chờ, bạn có thể xem các câu hỏi thường gặp bên dưới. CSKH 1900 6868.",
+        suggestions: [{ intent: "hold", answer: "Giữ vé 10 phút." }],
+        quota: { used: 10, max: 10, reset_at: Date.now() + 15 * 60 * 1000 },
+      },
+    });
 
     await page.goto(`/waiting/${EVENT_ID}`);
     await expect(page.getByText("Số thứ tự của bạn")).toBeVisible();
@@ -105,10 +142,13 @@ test.describe("AI Assistant Drawer in WaitingRoom (EV-198)", () => {
 
     const drawer = page.getByRole("region", { name: "Bảng điều khiển trợ lý AI" });
     await expect(drawer).toBeVisible();
-    await expect(drawer.getByText("Lượt: 0/10")).toBeVisible();
-    await expect(drawer.getByText(/Bạn đã dùng hết 10 câu hỏi trong phiên 15 phút/)).toBeVisible();
 
     const input = drawer.locator("#assistant-user-input");
+    await input.fill("Cho tôi hỏi về lịch trình sự kiện?");
+    await drawer.getByRole("button", { name: "Gửi" }).click();
+
+    await expect(drawer.getByText("Lượt: 0/10")).toBeVisible();
+    await expect(drawer.getByText(/Bạn đã dùng hết 10 câu hỏi trong phiên 15 phút/)).toBeVisible();
     await expect(input).toBeDisabled();
 
     // Van dung duoc FAQ khi da het quota

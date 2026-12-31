@@ -13,6 +13,8 @@ import {
   QueueError,
   jitterDelay,
   joinQueue,
+  joinWaitlist,
+  queueErrorFrom,
 } from "./queue-client";
 
 const EVENT = "evt-1";
@@ -109,5 +111,91 @@ describe("joinQueue", () => {
     const e = new QueueError(429, "qua nhieu");
     expect(e).toBeInstanceOf(Error);
     expect(e.status).toBe(429);
+  });
+
+  it("EV-176: gui turnstile_token khi co va bo qua khi rong", async () => {
+    const fetchMock = vi
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValueOnce(
+        jsonResponse({ state: "QUEUED", queue_token: "t1", rank: 1, is_new: true, poll_after_ms: 3000 }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({ state: "QUEUED", queue_token: "t2", rank: 2, is_new: true, poll_after_ms: 3000 }),
+      );
+
+    await joinQueue(EVENT, { mouse_moves: 1 }, { jitter: false, turnstileToken: "  ts-tok  " });
+    await joinQueue(EVENT, { mouse_moves: 1 }, { jitter: false, turnstileToken: "   " });
+
+    expect(JSON.parse(String(fetchMock.mock.calls[0][1]?.body))).toEqual({
+      signals: { mouse_moves: 1 },
+      turnstile_token: "ts-tok",
+    });
+    expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body))).toEqual({
+      signals: { mouse_moves: 1 },
+    });
+  });
+
+  it("EV-176: anh xa 403 bot-challenge va bot-blocked, giu 403 chung la FORBIDDEN", async () => {
+    const challengeErr = await queueErrorFrom(
+      jsonResponse({ type: "/problems/bot-challenge", detail: "can xac minh" }, { status: 403 }),
+    );
+    expect(challengeErr.status).toBe(403);
+    expect(challengeErr.code).toBe("BOT_CHALLENGE");
+
+    const blockedErr = await queueErrorFrom(
+      jsonResponse({ type: "/problems/bot-blocked", detail: "bi chan" }, { status: 403 }),
+    );
+    expect(blockedErr.status).toBe(403);
+    expect(blockedErr.code).toBe("BOT_BLOCKED");
+
+    const genericErr = await queueErrorFrom(
+      jsonResponse({ type: "/problems/forbidden", detail: "khong cho phep" }, { status: 403 }),
+    );
+    expect(genericErr.status).toBe(403);
+    expect(genericErr.code).toBe("FORBIDDEN");
+  });
+});
+
+describe("joinWaitlist (EVF-59)", () => {
+  it("goi POST /queue/waitlist kem Idempotency-Key va tra ve WaitlistResponse", async () => {
+    const fetchMock = vi.spyOn(globalThis, "fetch").mockResolvedValue(
+      jsonResponse(
+        {
+          event_id: EVENT,
+          status: "WAITLISTED",
+          already_joined: false,
+          joined_at: "2026-12-21T09:00:00Z",
+        },
+        { status: 201 },
+      ),
+    );
+
+    const res = await joinWaitlist(EVENT, { idempotencyKey: "idem-wl-1" });
+
+    expect(res).toEqual({
+      event_id: EVENT,
+      status: "WAITLISTED",
+      already_joined: false,
+      joined_at: "2026-12-21T09:00:00Z",
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(String(url)).toContain(`/v1/events/${EVENT}/queue/waitlist`);
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("Idempotency-Key")).toBe("idem-wl-1");
+  });
+
+  it("anh xa loi 409 not-sold-out va 503 waitlist-unavailable", async () => {
+    const err409 = await queueErrorFrom(
+      jsonResponse({ type: "/problems/not-sold-out", detail: "chua het ve" }, { status: 409 }),
+    );
+    expect(err409.status).toBe(409);
+    expect(err409.code).toBe("NOT_SOLD_OUT");
+
+    const err503 = await queueErrorFrom(
+      jsonResponse({ type: "/problems/waitlist-unavailable", detail: "tam tat" }, { status: 503 }),
+    );
+    expect(err503.status).toBe(503);
+    expect(err503.code).toBe("WAITLIST_UNAVAILABLE");
   });
 });

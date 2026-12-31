@@ -3,7 +3,9 @@
 import Link from "next/link";
 
 import { Alert, Badge, Button, Card, Spinner } from "@/components/ui";
-import { TicketQr } from "@/components/checkout/ticket-qr";
+import { CheckoutStepper } from "@/components/checkout/checkout-stepper";
+import { HolographicTicketPass } from "@/components/checkout/holographic-ticket-pass";
+import { PrinterIcon } from "@/components/ui/icons";
 import { useT } from "@/components/i18n/locale-provider";
 import { useIssuedTickets, useOrderStatus } from "@/hooks/use-order-status";
 import { cn } from "@/lib/cn";
@@ -79,8 +81,10 @@ export function OrderResultView({
 
   return (
     <div className={cn("mx-auto max-w-content space-y-lg py-md", className)}>
+      <CheckoutStepper currentStep="result" />
+
       <header className="space-y-xs">
-        <h1 className="text-display-sm text-fg">Kết quả đơn hàng</h1>
+        <h1 className="text-headline-xl text-fg">Kết quả đơn hàng</h1>
         <p className="text-body-md text-fg-muted">
           Mã đơn: <span className="font-mono font-semibold text-fg">{orderId}</span> &bull; {eventTitle}
         </p>
@@ -159,7 +163,7 @@ export function OrderResultView({
               <div className="space-y-xs">
                 <div className="flex items-center gap-xs">
                   <Badge variant="paid">Đã thanh toán thành công</Badge>
-                  <span className="text-caption text-fg-muted">
+                  <span className="text-body-sm text-fg-muted">
                     {order?.paidAt ? new Date(order.paidAt).toLocaleString("vi-VN") : "Vừa xong"}
                   </span>
                 </div>
@@ -178,9 +182,10 @@ export function OrderResultView({
                 )}
               </div>
 
-              <div className="flex flex-wrap gap-xs">
-                <Button variant="secondary" onClick={handlePrint}>
-                  In / Tải vé
+              <div className="flex flex-wrap gap-xs print:hidden">
+                <Button variant="secondary" onClick={handlePrint} className="inline-flex items-center gap-xs">
+                  <PrinterIcon size={16} />
+                  <span>In / Tải vé</span>
                 </Button>
                 <Link
                   href="/"
@@ -237,32 +242,16 @@ export function OrderResultView({
               {issued.tickets.map((ticket) => {
                 const code = ticket.ticketId.slice(0, 8).toUpperCase();
                 return (
-                  <Card key={ticket.ticketId} className="flex flex-col justify-between border-border-strong p-lg">
-                    <div className="space-y-sm">
-                      <div className="flex items-center justify-between border-b border-border pb-xs">
-                        <span className="text-label-md font-semibold text-primary">
-                          {tierNameById.get(ticket.ticketTypeId) || tierName}
-                        </span>
-                        <span className="font-mono text-caption text-fg-muted">{code}</span>
-                      </div>
-
-                      <div className="space-y-xxs">
-                        <h4 className="text-headline-sm text-fg">{eventTitle}</h4>
-                        <p className="text-body-sm text-fg-muted">{venue}</p>
-                      </div>
-                    </div>
-
-                    {/* Khung ma QR: payload da ky tu server (khong co QR demo). role="img": aria-label tren div
-                      * khong co role bi axe bao aria-prohibited-attr. */}
-                    <div className="mt-md flex flex-col items-center justify-center rounded-control border border-border bg-surface-subtle p-md text-center">
-                      <TicketQr
-                        payload={ticket.qrPayload}
-                        label={t("result.qrLabel", { code })}
-                        className="mb-xs flex w-full items-center justify-center overflow-hidden rounded-card border border-border bg-surface p-xs"
-                      />
-                      <span className="text-caption text-fg-subtle">{t("result.qrHint")}</span>
-                    </div>
-                  </Card>
+                  <HolographicTicketPass
+                    key={ticket.ticketId}
+                    code={code}
+                    tierName={tierNameById.get(ticket.ticketTypeId) || tierName}
+                    eventTitle={eventTitle}
+                    venue={venue}
+                    qrPayload={ticket.qrPayload}
+                    qrLabel={t("result.qrLabel", { code })}
+                    qrHint={t("result.qrHint")}
+                  />
                 );
               })}
             </div>
@@ -278,7 +267,7 @@ export function OrderResultView({
               {order?.failureReason ||
                 "Giao dịch bị từ chối hoặc không thể xử lý bởi cổng thanh toán. Tài khoản của bạn chưa bị trừ tiền."}
             </p>
-            <p className="text-caption text-fg-muted">
+            <p className="text-body-sm text-fg-muted">
               Mã giao dịch lỗi: <span className="font-mono">{orderId}</span>
             </p>
           </Alert>
