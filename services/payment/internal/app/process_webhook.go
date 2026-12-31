@@ -238,8 +238,9 @@ func (uc *ProcessWebhookUseCase) Execute(ctx context.Context, in ProcessWebhookI
 
 		switch {
 		case res.RefundRequired:
-			// EV-154: cong da thu tien nhung su kien da huy -> don REFUNDING, sweeper hoan tien.
-			uc.log.Warn("webhook thanh cong cho su kien da huy, don sang REFUNDING cho hoan tien",
+			// Su kien da huy (EV-154) hoac het ve (EV-151) -> don REFUNDING, sweeper hoan tien.
+			uc.log.Warn("webhook thanh cong nhung khong the giao ve, don sang REFUNDING cho hoan tien",
+				"ly_do", res.Message,
 				"provider", provider,
 				"order_id", orderID,
 				"payment_id", res.PaymentID,

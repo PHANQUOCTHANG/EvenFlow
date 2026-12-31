@@ -203,9 +203,10 @@ func (uc *ReconcileStaleOrdersUseCase) Execute(ctx context.Context, limit int) (
 
 			switch {
 			case txRes.RefundRequired:
-				// EV-154: cong da thu tien nhung su kien da huy -> don REFUNDING, sweeper hoan tien.
+				// Su kien da huy (EV-154) hoac het ve (EV-151) -> don REFUNDING, sweeper hoan tien.
 				result.Skipped++
-				uc.log.Warn("doi soat: don da tra tien cho su kien da huy, chuyen REFUNDING cho hoan tien",
+				uc.log.Warn("doi soat: don da tra tien nhung khong the giao ve, chuyen REFUNDING cho hoan tien",
+					"ly_do", txRes.Message,
 					"order_id", order.OrderID,
 				)
 				if uc.metrics != nil {

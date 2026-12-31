@@ -309,13 +309,26 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 	if err := tx.QueryRow(ctx, `SELECT status FROM events WHERE id = $1 FOR SHARE;`, eventID).Scan(&eventStatus); err != nil {
 		return domain.WebhookProcessResult{}, fmt.Errorf("doc trang thai su kien that bai: %w", err)
 	}
-	refundRequired := eventStatus == domain.EventStatusCancelled
+	refundReason := ""
+	if eventStatus == domain.EventStatusCancelled {
+		refundReason = "su kien da huy"
+	} else {
+		// EV-151 (BR-O1): chot ve cho don ngay trong transaction nay. Hold co the da bi sweeper tra kho.
+		secured, sErr := secureSeats(ctx, tx, orderID)
+		if sErr != nil {
+			return domain.WebhookProcessResult{}, sErr
+		}
+		if !secured {
+			refundReason = "ve da tra kho va khong con du ve"
+		}
+	}
+	refundRequired := refundReason != ""
 	newStatus := "PAID"
 	if refundRequired {
 		newStatus = "REFUNDING"
 	}
 
-	// 3. Cap nhat orders -> PAID (hoac REFUNDING neu su kien da huy)
+	// 3. Cap nhat orders -> PAID (hoac REFUNDING neu su kien da huy / het ve)
 	updateOrderQuery := `
 		UPDATE orders
 		SET status = $2, updated_at = now()
@@ -408,7 +421,7 @@ func (r *Repository) ProcessPaymentSuccessTx(ctx context.Context, params domain.
 			PaymentID:      finalPaymentID,
 			ProviderTxnID:  params.ProviderTxnID,
 			Status:         domain.StatusSucceeded,
-			Message:        "da thu tien nhung su kien da huy: don sang REFUNDING, cho hoan tien",
+			Message:        "da thu tien nhung " + refundReason + ": don sang REFUNDING, cho hoan tien",
 			RefundRequired: true,
 		}, nil
 	}
@@ -1010,6 +1023,47 @@ func (r *Repository) ListCancelledEventsWithRefundableOrders(ctx context.Context
 		ids = append(ids, id)
 	}
 	return ids, rows.Err()
+}
+
+// ListUnfulfillableOrders tra ve don REFUNDING cua su kien CHUA huy (EV-151): khach tra tien sau khi ve da
+// bi tra kho va ban het. Chi lay REFUNDING, tuyet doi khong dung toi don PAID/ISSUED cua su kien dang ban.
+// Don vua thu xep sau (updated_at doi khi gianh lease) nen don loi khong chan don khac.
+func (r *Repository) ListUnfulfillableOrders(ctx context.Context, limit int) ([]domain.RefundOrderInfo, error) {
+	if limit <= 0 {
+		limit = 50
+	}
+	rows, err := r.pool.Query(ctx, `
+		SELECT o.id::text, o.event_id::text, o.identity_id::text, o.status, o.total_cents, o.currency,
+		       o.created_at, o.updated_at, p.id::text, p.provider, p.provider_txn_id
+		FROM orders o
+		JOIN events e ON e.id = o.event_id
+		JOIN LATERAL (
+			SELECT id, provider, provider_txn_id FROM payments
+			WHERE order_id = o.id AND status = 'SUCCEEDED'
+			ORDER BY created_at DESC LIMIT 1
+		) p ON true
+		WHERE o.status = 'REFUNDING' AND e.status <> 'CANCELLED'
+		  AND (o.refund_claimed_until IS NULL OR o.refund_claimed_until < now())
+		ORDER BY o.updated_at ASC
+		LIMIT $1;
+	`, limit)
+	if err != nil {
+		return nil, fmt.Errorf("truy van don het ve cho hoan tien that bai: %w", err)
+	}
+	defer rows.Close()
+
+	var out []domain.RefundOrderInfo
+	for rows.Next() {
+		var o domain.RefundOrderInfo
+		var provider string
+		if err := rows.Scan(&o.OrderID, &o.EventID, &o.IdentityID, &o.Status, &o.TotalCents, &o.Currency,
+			&o.CreatedAt, &o.UpdatedAt, &o.PaymentID, &provider, &o.ProviderTxnID); err != nil {
+			return nil, fmt.Errorf("scan don het ve cho hoan tien that bai: %w", err)
+		}
+		o.Provider = domain.NormalizeProvider(provider)
+		out = append(out, o)
+	}
+	return out, rows.Err()
 }
 
 // GetPaidOrdersByEvent lay danh sach cac don hang o trang thai PAID, ISSUED hoac REFUNDING cua mot su kien de hoan tien (EV-154 / EVF-74).

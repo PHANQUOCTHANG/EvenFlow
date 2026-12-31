@@ -622,6 +622,37 @@ func (m *MemoryRepository) ListCancelledEventsWithRefundableOrders(_ context.Con
 	return ids, nil
 }
 
+// ListUnfulfillableOrders khop Postgres (EV-151).
+func (m *MemoryRepository) ListUnfulfillableOrders(_ context.Context, limit int) ([]domain.RefundOrderInfo, error) {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	now := m.now()
+	var out []domain.RefundOrderInfo
+	for _, o := range m.orders {
+		if o.Status != "REFUNDING" || m.eventStatus[o.EventID] == domain.EventStatusCancelled {
+			continue
+		}
+		if until, held := m.refundClaims[o.ID]; held && until.After(now) {
+			continue
+		}
+		for _, p := range m.payments {
+			if p.OrderID == o.ID && p.Status == domain.StatusSucceeded {
+				out = append(out, domain.RefundOrderInfo{
+					OrderID: o.ID, EventID: o.EventID, IdentityID: o.IdentityID, Status: o.Status,
+					TotalCents: o.TotalCents, Currency: o.Currency, CreatedAt: o.CreatedAt, UpdatedAt: o.UpdatedAt,
+					PaymentID: p.ID, Provider: p.Provider, ProviderTxnID: p.ProviderTxnID,
+				})
+				break
+			}
+		}
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].UpdatedAt.Before(out[j].UpdatedAt) })
+	if limit > 0 && len(out) > limit {
+		out = out[:limit]
+	}
+	return out, nil
+}
+
 // GetPaidOrdersByEvent lay danh sach cac don hang o trang thai PAID, ISSUED hoac REFUNDING cua mot su kien de hoan tien (EV-154 / EVF-74).
 func (m *MemoryRepository) GetPaidOrdersByEvent(_ context.Context, eventID string, limit int) ([]domain.RefundOrderInfo, error) {
 	m.mu.RLock()

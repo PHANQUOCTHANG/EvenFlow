@@ -114,11 +114,53 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 	}
 
 	// 2. Xu ly hoan tien cho tung don hang
+	err = uc.refundOrders(ctx, orders, in, &out)
+	out.Duration = uc.clock.Now().Sub(startTime)
+	if err != nil {
+		return out, err
+	}
+
+	uc.log.Info("hoan tat tien trinh hoan tien su kien bi huy",
+		"event_id", in.EventID,
+		"total_orders", out.TotalOrders,
+		"refunded", out.RefundedCount,
+		"failed", out.FailedCount,
+		"skipped", out.SkippedCount,
+		"in_progress", out.InProgressCount,
+		"total_amount", out.TotalAmount,
+		"duration", out.Duration,
+	)
+
+	return out, nil
+}
+
+// unfulfillableReason la ly do hien cho khach trong email/SMS hoan tien.
+const unfulfillableReason = "Vé đã hết trước khi thanh toán hoàn tất"
+
+// ExecuteUnfulfillable hoan tien mot lo don da thu tien nhung het ve cua su kien dang ban (EV-151). Khac voi
+// Execute, ham nay khong bao gio dung toi don PAID/ISSUED: danh sach chi gom don REFUNDING.
+func (uc *RefundCancelledEventUseCase) ExecuteUnfulfillable(ctx context.Context, limit int) (RefundCancelledEventOutput, error) {
+	startTime := uc.clock.Now()
+	orders, err := uc.repo.ListUnfulfillableOrders(ctx, limit)
+	if err != nil {
+		return RefundCancelledEventOutput{}, err
+	}
+	out := RefundCancelledEventOutput{TotalOrders: len(orders)}
+	err = uc.refundOrders(ctx, orders, RefundCancelledEventInput{
+		Reason:  unfulfillableReason,
+		TraceID: "refund-unfulfillable",
+	}, &out)
+	out.Duration = uc.clock.Now().Sub(startTime)
+	return out, err
+}
+
+// refundOrders hoan tien tung don va cong don ket qua vao out. Chi tra loi khi ctx bi huy; loi cua mot don
+// duoc dem vao FailedCount va khong chan don khac.
+func (uc *RefundCancelledEventUseCase) refundOrders(ctx context.Context, orders []domain.RefundOrderInfo, in RefundCancelledEventInput, out *RefundCancelledEventOutput) error {
 	for _, order := range orders {
 		select {
 		case <-ctx.Done():
-			out.Duration = uc.clock.Now().Sub(startTime)
-			return out, ctx.Err()
+			return ctx.Err()
 		default:
 		}
 
@@ -256,18 +298,5 @@ func (uc *RefundCancelledEventUseCase) Execute(ctx context.Context, in RefundCan
 		)
 	}
 
-	out.Duration = uc.clock.Now().Sub(startTime)
-
-	uc.log.Info("hoan tat tien trinh hoan tien su kien bi huy",
-		"event_id", in.EventID,
-		"total_orders", out.TotalOrders,
-		"refunded", out.RefundedCount,
-		"failed", out.FailedCount,
-		"skipped", out.SkippedCount,
-		"in_progress", out.InProgressCount,
-		"total_amount", out.TotalAmount,
-		"duration", out.Duration,
-	)
-
-	return out, nil
+	return nil
 }

@@ -64,6 +64,9 @@ type PaymentRepository interface {
 	// ListCancelledEventsWithRefundableOrders tra ve su kien da huy con don PAID/ISSUED/REFUNDING (EV-154).
 	ListCancelledEventsWithRefundableOrders(ctx context.Context, limit int) ([]string, error)
 
+	// ListUnfulfillableOrders tra ve don REFUNDING cua su kien CHUA huy: da thu tien nhung het ve (EV-151).
+	ListUnfulfillableOrders(ctx context.Context, limit int) ([]domain.RefundOrderInfo, error)
+
 	// ProcessRefundSuccessTx cap nhat trang thai orders -> REFUNDED, payments -> REFUNDED, tickets -> REFUNDED
 	// va ghi nhan outbox_events 'payment.refunded' trong CUNG MOT TRANSACTION (Quy tac bat bien 1, BR-O4).
 	// Neu don da o trang thai REFUNDED truoc do, ham tra ve AlreadyDone = true ma khong gay loi (Idempotent / BR-O7).
