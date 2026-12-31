@@ -228,7 +228,7 @@ describe("WaitingRoom container (EV-182 AC-6, AC-8)", () => {
     });
 
     expect(screen.getByRole("region", { name: "Bảng điều khiển trợ lý AI" })).toBeInTheDocument();
-    expect(screen.getByText("Trợ lý EventFlow")).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Trợ lý EventFlow" })).toBeInTheDocument();
   });
 
   it("EVF-59: bấm vào danh sách chờ khi SOLD_OUT gọi POST /queue/waitlist và hiển thị xác nhận", async () => {

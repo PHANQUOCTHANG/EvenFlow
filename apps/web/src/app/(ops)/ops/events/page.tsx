@@ -1,7 +1,7 @@
 import { OpsEventsClient } from "./events-client";
 
 export const metadata = {
-  title: "War room — Vận hành EvenFlow",
+  title: "War room — Vận hành EventFlow",
   description: "Chọn sự kiện để theo dõi phễu, hàng chờ, tồn kho và AI",
 };
 

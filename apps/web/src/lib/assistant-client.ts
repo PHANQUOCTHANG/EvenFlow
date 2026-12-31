@@ -148,7 +148,7 @@ export const DEFAULT_FAQ_ITEMS: FaqItem[] = [
     id: "faq-payment-methods",
     question: "Có những phương thức thanh toán nào?",
     answer:
-      "EvenFlow hỗ trợ thanh toán qua VNPay, MoMo và Thẻ thanh toán quốc tế (Sandbox Mock). Mọi giao dịch đều được đính kèm Idempotency-Key để chống trùng lặp.",
+      "EventFlow hỗ trợ thanh toán qua VNPay, MoMo và Thẻ thanh toán quốc tế (Sandbox Mock). Mọi giao dịch đều được đính kèm Idempotency-Key để chống trùng lặp.",
     category: "payment",
   },
   {
@@ -218,7 +218,7 @@ export function checkOutOfScope(query: string): string | null {
     lower.includes("lập trình") ||
     lower.includes("chứng khoán")
   ) {
-    return "Trợ lý EvenFlow chỉ hỗ trợ thông tin về sự kiện, hướng dẫn quy trình phòng chờ và chính sách bán vé. Rất tiếc tôi không thể giải đáp các chủ đề khác.";
+    return "Trợ lý EventFlow chỉ hỗ trợ thông tin về sự kiện, hướng dẫn quy trình phòng chờ và chính sách bán vé. Rất tiếc tôi không thể giải đáp các chủ đề khác.";
   }
 
   return null;

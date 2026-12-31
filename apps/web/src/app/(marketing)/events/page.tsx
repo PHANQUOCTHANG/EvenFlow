@@ -8,9 +8,9 @@ import type { EventDetailSnapshot } from "@/lib/types/event";
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Sự kiện nổi bật | EvenFlow",
+  title: "Sự kiện nổi bật | EventFlow",
   description:
-    "Danh sách các sự kiện âm nhạc, công nghệ và thể thao đỉnh cao trên nền tảng bán vé EvenFlow.",
+    "Danh sách các sự kiện âm nhạc, công nghệ và thể thao đỉnh cao trên nền tảng bán vé EventFlow.",
 };
 
 export default async function EventsListPage() {

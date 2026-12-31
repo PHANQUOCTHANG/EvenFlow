@@ -47,7 +47,7 @@ export function StreamingMessage({
       {/* Header nguồn thông tin / vai trò */}
       <div className="flex items-center gap-xs px-xs">
         <span className="text-label-sm text-fg-muted font-medium">
-          {isUser ? "Bạn" : "Trợ lý EvenFlow"}
+          {isUser ? "Bạn" : "Trợ lý EventFlow"}
         </span>
 
         {!isUser && (
@@ -107,7 +107,7 @@ export function StreamingMessage({
       {/* Ranh giới nguồn thông tin cho assistant (Stitch 10.11) */}
       {!isUser && isLatestAssistant && !isPending && (
         <span className="text-[11px] text-fg-muted px-xs">
-          Nguồn: Quy chế EvenFlow & thông tin xác nhận từ máy chủ.
+          Nguồn: Quy chế EventFlow & thông tin xác nhận từ máy chủ.
         </span>
       )}
     </div>

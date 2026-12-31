@@ -179,7 +179,7 @@ export function OrbitalStudioTabs({ className }: { className?: string }) {
               <HolographicTicketPass
                 code="EF-ORBIT-2026-8899"
                 tierName="Orbit VIP (Mẫu)"
-                eventTitle="EvenFlow Orbital Night 2026 (Mẫu)"
+                eventTitle="EventFlow Orbital Night 2026 (Mẫu)"
                 venue="Sân vận động Mỹ Đình, Hà Nội"
                 qrPayload="evenflow:demo-ticket:EF-ORBIT-2026-8899"
                 qrLabel="Mã QR vé mẫu"

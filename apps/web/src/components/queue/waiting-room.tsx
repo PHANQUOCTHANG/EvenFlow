@@ -462,7 +462,7 @@ export function WaitingRoom({
         <div>
           <span className="text-label-md text-fg-muted block">Phòng chờ trực tuyến</span>
           <h1 className="text-headline-lg text-fg">
-            {eventTitle || "Sự kiện EvenFlow"}
+            {eventTitle || "Sự kiện EventFlow"}
           </h1>
         </div>
 

@@ -45,7 +45,7 @@ describe("PaymentPage route (EVF-114, EV-184, AC-18)", () => {
   });
 
   it("metadata tinh co noindex", () => {
-    expect(metadata.title).toBe("Thanh toán đơn hàng | EvenFlow");
+    expect(metadata.title).toBe("Thanh toán đơn hàng | EventFlow");
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 });

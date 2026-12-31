@@ -223,7 +223,7 @@ export function PaymentHandoffView({
           <Card className="space-y-md p-lg">
             <h2 className="text-headline-sm text-fg">Phương thức thanh toán</h2>
             <p className="text-body-sm text-fg-muted">
-              Chọn cổng thanh toán an toàn được liên kết với EvenFlow.
+              Chọn cổng thanh toán an toàn được liên kết với EventFlow.
             </p>
 
             {methodsState.status === "loading" ? (
@@ -390,7 +390,7 @@ export function PaymentHandoffView({
             <p className="flex items-start gap-xs text-body-sm text-fg-muted">
               <ShieldCheckIcon size={15} className="mt-0.5 shrink-0 text-success" />
               <span>
-                Bằng việc bấm thanh toán, bạn đồng ý với Điều khoản mua vé của EvenFlow. Giao dịch
+                Bằng việc bấm thanh toán, bạn đồng ý với Điều khoản mua vé của EventFlow. Giao dịch
                 được bảo vệ và mã hóa SSL 256-bit.
               </span>
             </p>

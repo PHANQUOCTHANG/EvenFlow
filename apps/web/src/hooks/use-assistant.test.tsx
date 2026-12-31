@@ -37,7 +37,7 @@ describe("useAssistant hook (EV-185 real API)", () => {
 
     expect(result.current.mode).toBe("NORMAL");
     expect(result.current.messages).toHaveLength(1);
-    expect(result.current.messages[0].content).toContain("Trợ lý EvenFlow");
+    expect(result.current.messages[0].content).toContain("Trợ lý EventFlow");
     expect(result.current.quota).toEqual({ used: 0, max: 10, resetAt: 0 });
     expect(result.current.suggestions).toEqual([]);
     expect(result.current.isPending).toBe(false);

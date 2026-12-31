@@ -44,7 +44,7 @@ const welcomeMessage = (mode: DegradationMode): AssistantMessage => ({
   id: "welcome-msg",
   role: "assistant",
   content:
-    "Xin chào! Tôi là Trợ lý EvenFlow. Tôi có thể giải đáp các quy chế phòng chờ, thời gian giữ vé 10:00 và hướng dẫn quy trình thanh toán.",
+    "Xin chào! Tôi là Trợ lý EventFlow. Tôi có thể giải đáp các quy chế phòng chờ, thời gian giữ vé 10:00 và hướng dẫn quy trình thanh toán.",
   createdAt: new Date().toISOString(),
   status: "complete",
   notice: DEGRADATION_NOTICES[mode] ?? undefined,

@@ -24,7 +24,7 @@ describe("CheckoutPage (EV-183, EVF-113, AC-18)", () => {
   });
 
   it("metadata tinh co noindex", () => {
-    expect(metadata.title).toBe("Chọn vé | EvenFlow");
+    expect(metadata.title).toBe("Chọn vé | EventFlow");
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 });
