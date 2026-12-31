@@ -57,6 +57,8 @@ type PaymentGateway interface {
 	VerifyCallback(ctx context.Context, params map[string]string) (CallbackResult, error)
 
 	// QueryPayment chu dong tra cuu trang thai giao dich tu cong thanh toan (EV-153 / BR-O6).
+	// Chi tra SUCCEEDED khi cong that su xac nhan da thu tien: ket qua nay dua don sang PAID va phat ve.
+	// Chua tich hop API tra cuu thi tra domain.ErrQueryNotSupported.
 	QueryPayment(ctx context.Context, req domain.PaymentQueryRequest) (domain.PaymentQueryResult, error)
 
 	// RefundPayment chu dong thuc hien giao dich hoan tien toi cong thanh toan (EV-154 / EVF-74).

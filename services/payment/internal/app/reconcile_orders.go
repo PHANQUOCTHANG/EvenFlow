@@ -2,6 +2,7 @@ package app
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"log/slog"
 	"time"
@@ -25,6 +26,11 @@ type ReconcileStaleOrdersUseCase struct {
 	log            *slog.Logger
 	staleThreshold time.Duration
 }
+
+// unconfirmedTimeout la han chot cho don cua cong chua tra cuu duoc (domain.ErrQueryNotSupported). Dai hon
+// thoi gian song cua phien thanh toan va cua so gui lai webhook thong thuong, vi webhook thanh cong toi sau khi
+// don CANCELLED se bi tu choi 409.
+const unconfirmedTimeout = 24 * time.Hour
 
 // NewReconcileStaleOrdersUseCase khoi tao use case doi soat don treo.
 func NewReconcileStaleOrdersUseCase(
@@ -146,8 +152,31 @@ func (uc *ReconcileStaleOrdersUseCase) Execute(ctx context.Context, limit int) (
 		qRes, qErr := gw.QueryPayment(queryCtx, queryReq)
 		queryCancel()
 
+		if errors.Is(qErr, domain.ErrQueryNotSupported) {
+			// Khong biet khach da tra tien hay chua. Tuyet doi khong doan PAID; giu don cho webhook that, va chi
+			// huy khi da qua han chot de don khong ket mai (BR-O3 chan khach mua lai su kien nay).
+			since := order.UpdatedAt
+			if since.IsZero() {
+				since = order.CreatedAt
+			}
+			if uc.clock.Now().Sub(since) >= unconfirmedTimeout {
+				uc.log.Warn("don khong co xac nhan thanh toan qua han chot, huy don",
+					"order_id", order.OrderID,
+					"provider", order.Provider,
+					"han_chot", unconfirmedTimeout,
+					"trace_id", traceID,
+				)
+				qRes = domain.PaymentQueryResult{
+					ProviderTxnID: order.ProviderTxnID,
+					Status:        domain.StatusFailed,
+					Message:       "khong co xac nhan thanh toan trong " + unconfirmedTimeout.String(),
+				}
+				qErr = nil
+			}
+		}
+
 		if qErr != nil {
-			uc.log.Warn("loi ket noi toi cong thanh toan khi tra cuu, tam bo qua don nay",
+			uc.log.Warn("chua tra cuu duoc trang thai tu cong thanh toan, tam bo qua don nay",
 				"order_id", order.OrderID,
 				"provider", order.Provider,
 				"err", qErr,
@@ -235,16 +264,17 @@ func (uc *ReconcileStaleOrdersUseCase) Execute(ctx context.Context, limit int) (
 
 		case domain.StatusFailed:
 			// Cổng xác nhận giao dịch thất bại / khách hủy / hết hạn -> Tự chữa CANCELLED & Trả kho vé
-			uc.log.Info("cong thanh toan xac nhan giao dich that bai, tu chua sang CANCELLED va tra kho",
+			uc.log.Info("giao dich that bai hoac khong duoc xac nhan, tu chua sang CANCELLED va tra kho",
 				"order_id", order.OrderID,
 				"provider", order.Provider,
+				"ly_do", qRes.Message,
 				"trace_id", traceID,
 			)
 
 			cancelParams := domain.CancelOrderParams{
 				OrderID:   order.OrderID,
 				TraceID:   traceID,
-				Reason:    fmt.Sprintf("doi soat: cong %s bao giao dich that bai hoac khong ton tai (%s)", order.Provider, qRes.Message),
+				Reason:    fmt.Sprintf("doi soat: giao dich %s that bai, khong ton tai hoac khong duoc xac nhan (%s)", order.Provider, qRes.Message),
 				PaymentID: order.PaymentID,
 			}
 

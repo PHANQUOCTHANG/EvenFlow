@@ -243,10 +243,12 @@ func (s *SandboxGateway) QueryPayment(ctx context.Context, req domain.PaymentQue
 			Message:       "sandbox delay query result",
 		}, nil
 	default:
+		// Sandbox khong co he thong ngoai giu tien: webhook SUCCESS da dua don sang PAID, nen don con treo
+		// toi luc doi soat la don chua tra. Muon mo phong "da tra nhung mat webhook" thi dung mode delay.
 		return domain.PaymentQueryResult{
 			ProviderTxnID: req.ProviderTxnID,
-			Status:        domain.StatusSucceeded,
-			Message:       "sandbox giao dich thanh cong",
+			Status:        domain.StatusFailed,
+			Message:       "sandbox chua nhan xac nhan thanh toan",
 		}, nil
 	}
 }

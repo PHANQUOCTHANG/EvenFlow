@@ -193,17 +193,9 @@ func (m *MoMoGateway) QueryPayment(ctx context.Context, req domain.PaymentQueryR
 		return domain.PaymentQueryResult{}, fmt.Errorf("%w: thieu order_id hoac provider_txn_id de tra cuu momo", domain.ErrInvalidInput)
 	}
 
-	return domain.PaymentQueryResult{
-		ProviderTxnID: req.ProviderTxnID,
-		Status:        domain.StatusSucceeded,
-		Message:       "momo query transaction thanh cong",
-		RawResponse: map[string]any{
-			"resultCode": 0,
-			"orderId":    req.OrderID,
-			"transId":    req.ProviderTxnID,
-			"message":    "Thành công.",
-		},
-	}, nil
+	// TODO(EV-153): goi /v2/gateway/api/query. Chua goi that thi phai noi "khong biet":
+	// tra SUCCEEDED o day se phat ve cho don chua tra tien.
+	return domain.PaymentQueryResult{}, fmt.Errorf("momo: %w", domain.ErrQueryNotSupported)
 }
 
 // RefundPayment chu dong thuc hien giao dich hoan tien qua MoMo Refund API (EV-154 / EVF-74).

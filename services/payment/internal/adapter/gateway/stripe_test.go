@@ -2,6 +2,7 @@ package gateway_test
 
 import (
 	"context"
+	"errors"
 	"strings"
 	"testing"
 
@@ -97,11 +98,9 @@ func TestStripeGateway_QueryPayment(t *testing.T) {
 		OrderID:       "ord-stripe-1",
 		ProviderTxnID: "cs_test_123",
 	})
-	if err != nil {
-		t.Fatalf("unexpected error: %v", err)
-	}
-	if res.Status != domain.StatusSucceeded {
-		t.Errorf("expected StatusSucceeded, got %s", res.Status)
+	// Chua goi API that nen khong duoc khang dinh trang thai nao (EV-153: don chua tra tien thanh PAID).
+	if !errors.Is(err, domain.ErrQueryNotSupported) || res.Status != "" {
+		t.Errorf("want ErrQueryNotSupported and no status, got status=%q err=%v", res.Status, err)
 	}
 
 	_, errEmpty := gw.QueryPayment(context.Background(), domain.PaymentQueryRequest{})
