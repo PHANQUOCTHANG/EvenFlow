@@ -49,9 +49,9 @@ func (r *Repository) EventOwner(ctx context.Context, eventID string) (string, er
 // Cac CTE dung chung. Moi so lieu GROUP BY ticket_type_id TRUOC khi join, nen nhieu hold / nhieu dong
 // order_items tren cung mot hang ve khong nhan ban nhau (fan-out).
 //
-// held (CR-1): hold mo (chua nha, chua tieu thu) cua don con HELD / PAYMENT_PENDING. Hold chi duoc tieu thu
-// luc phat hanh ve, khong phai luc thanh toan, nen thieu loc trang thai don thi don PAID chua phat hanh bi
-// dem ca o held lan paid.
+// held (CR-1): hold mo (chua nha, chua tieu thu) cua don con HELD / PAYMENT_PENDING. Tu EV-151 hold duoc tieu
+// thu ngay khi thanh toan; van giu dieu kien loc trang thai don cho cac don PAID cu ma hold con mo, neu
+// khong chung bi dem ca o held lan paid.
 const opsTierCTEs = `
 	tt AS (
 		SELECT id, name, price_cents, quota FROM ticket_types WHERE event_id = $1::uuid

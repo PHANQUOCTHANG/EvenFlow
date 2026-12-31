@@ -147,7 +147,8 @@ type WebhookProcessResult struct {
 	ProviderTxnID string        `json:"provider_txn_id"`
 	Status        PaymentStatus `json:"status"`
 	Message       string        `json:"message"`
-	// RefundRequired: tien da thu nhung su kien da huy (EV-154). Don sang REFUNDING thay vi PAID,
+	// RefundRequired: tien da thu nhung su kien da huy (EV-154) hoac ve da tra kho va het (EV-151). Don sang
+	// REFUNDING thay vi PAID,
 	// khong phat order.paid (khong phat ve, khong gui email xac nhan); sweeper hoan tien sau.
 	RefundRequired bool `json:"refund_required,omitempty"`
 }

@@ -233,8 +233,9 @@ func main() {
 	}()
 
 	// Sweeper hoan tien (EV-154): don thanh toan muon cho su kien da huy, don con sot khi consumer
-	// event.cancelled het luot thu. An toan khi chay cung consumer nho lease theo don.
-	refundSweeper := worker.NewRefundSweeper(repo, refundCancelledEventUC, worker.DefaultRefundSweeperConfig(), log)
+	// event.cancelled het luot thu, don tra tien muon khi da het ve (EV-151). An toan khi chay cung consumer nho lease theo don.
+	refundSweeper := worker.NewRefundSweeper(repo, refundCancelledEventUC, worker.DefaultRefundSweeperConfig(), log).
+		WithUnfulfillable(refundCancelledEventUC)
 	go func() { _ = refundSweeper.Run(workerCtx) }()
 	log.Info("khoi dong sweeper hoan tien su kien huy", "interval", worker.DefaultRefundSweeperConfig().Interval)
 

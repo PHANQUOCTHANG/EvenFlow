@@ -148,6 +148,10 @@ func (m *memoryRepo) ListCancelledEventsWithRefundableOrders(_ context.Context, 
 	return nil, nil
 }
 
+func (m *memoryRepo) ListUnfulfillableOrders(_ context.Context, _ int) ([]domain.RefundOrderInfo, error) {
+	return nil, nil
+}
+
 func (m *memoryRepo) ProcessRefundSuccessTx(_ context.Context, params domain.ProcessRefundParams) (domain.ProcessRefundResult, error) {
 	return domain.ProcessRefundResult{OrderID: params.OrderID, Status: "REFUNDED"}, nil
 }
