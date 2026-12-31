@@ -20,7 +20,7 @@ describe("WaitingRoomPage (EV-182, AC-18)", () => {
   });
 
   it("metadata tinh co noindex", () => {
-    expect(metadata.title).toBe("Phòng chờ mua vé | EvenFlow");
+    expect(metadata.title).toBe("Phòng chờ mua vé | EventFlow");
     expect(metadata.robots).toEqual({ index: false, follow: false });
   });
 });

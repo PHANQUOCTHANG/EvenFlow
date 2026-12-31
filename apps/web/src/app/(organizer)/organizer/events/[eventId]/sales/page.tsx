@@ -1,7 +1,7 @@
 import { SalesClient } from "./sales-client";
 
 export const metadata = {
-  title: "Doanh số — Ban tổ chức EvenFlow",
+  title: "Doanh số — Ban tổ chức EventFlow",
   description: "Doanh số thời gian thực của sự kiện (cập nhật mỗi 4 giây)",
 };
 

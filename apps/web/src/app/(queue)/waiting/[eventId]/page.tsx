@@ -8,9 +8,9 @@ interface PageProps {
 
 // Tieu de tinh: su kien duoc tai phia client (AC-18), server khong goi backend.
 export const metadata: Metadata = {
-  title: "Phòng chờ mua vé | EvenFlow",
+  title: "Phòng chờ mua vé | EventFlow",
   description:
-    "Phòng chờ trực tuyến công bằng với hệ thống xáo trộn ngẫu nhiên và bảo vệ chống quá tải EvenFlow.",
+    "Phòng chờ trực tuyến công bằng với hệ thống xáo trộn ngẫu nhiên và bảo vệ chống quá tải EventFlow.",
   robots: {
     index: false,
     follow: false,

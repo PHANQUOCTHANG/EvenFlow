@@ -19,7 +19,7 @@ export function LobbyNotice({ className }: LobbyNoticeProps) {
       className={className}
     >
       <p className="mt-xs text-body-sm">
-        Hệ thống EvenFlow áp dụng cơ chế <strong>xáo trộn ngẫu nhiên tại thời điểm mở bán (T0)</strong>.
+        Hệ thống EventFlow áp dụng cơ chế <strong>xáo trộn ngẫu nhiên tại thời điểm mở bán (T0)</strong>.
         Mọi người truy cập phòng chờ trước giờ mở bán đều có cơ hội nhận lượt như nhau.
         Vào sớm không tạo lợi thế ưu tiên thứ tự.
       </p>

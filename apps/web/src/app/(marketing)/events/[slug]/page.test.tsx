@@ -28,7 +28,7 @@ function wireEvent(over: Record<string, unknown> = {}) {
     id: EVT_ID,
     organizer_id: "org-1",
     slug: SLUG,
-    title: "EvenFlow Grand Concert 2026 — Đêm Nhạc Ánh Sáng",
+    title: "EventFlow Grand Concert 2026 — Đêm Nhạc Ánh Sáng",
     description: "Đại nhạc hội",
     venue: "Mỹ Đình",
     starts_at: "2026-11-20T12:00:00Z",
@@ -70,7 +70,7 @@ describe("EventDetailPage (EVF-111, BR-A4, BR-Q1)", () => {
       params: Promise.resolve({ slug: SLUG }),
     });
 
-    expect(meta.title).toContain("EvenFlow Grand Concert 2026");
+    expect(meta.title).toContain("EventFlow Grand Concert 2026");
     expect(meta.description).toBeDefined();
   });
 
@@ -93,7 +93,7 @@ describe("EventDetailPage (EVF-111, BR-A4, BR-Q1)", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /EvenFlow Grand Concert 2026/i,
+        name: /EventFlow Grand Concert 2026/i,
       }),
     ).toBeInTheDocument();
 

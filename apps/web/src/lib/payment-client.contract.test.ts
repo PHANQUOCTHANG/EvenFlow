@@ -197,7 +197,7 @@ describe("getOrderDetails (AC-14)", () => {
     const o = await getOrderDetails("ord-1", "evt-1");
     expect(o.quantity).not.toBe(1);
     expect(o.tierName).not.toBe("Vé Tiêu Chuẩn");
-    expect(o.eventTitle).not.toBe("Sự kiện EvenFlow");
+    expect(o.eventTitle).not.toBe("Sự kiện EventFlow");
     expect(o.venue).not.toBe("Địa điểm tổ chức");
   });
 

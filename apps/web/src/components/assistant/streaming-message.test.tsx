@@ -32,11 +32,11 @@ describe("StreamingMessage component (EV-185, AC-1, AC-3)", () => {
 
     render(<StreamingMessage message={aiMsg} isLatestAssistant />);
 
-    expect(screen.getByText("Trợ lý EvenFlow")).toBeDefined();
+    expect(screen.getByText("Trợ lý EventFlow")).toBeDefined();
     expect(screen.getByText("AI hỗ trợ")).toBeDefined();
     expect(screen.getByText("Thời gian giữ vé là 10 phút.")).toBeDefined();
     expect(
-      screen.getByText("Nguồn: Quy chế EvenFlow & thông tin xác nhận từ máy chủ.")
+      screen.getByText("Nguồn: Quy chế EventFlow & thông tin xác nhận từ máy chủ.")
     ).toBeDefined();
   });
 

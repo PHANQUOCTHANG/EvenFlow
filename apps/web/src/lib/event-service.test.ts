@@ -17,7 +17,7 @@ function wire(over: Record<string, unknown> = {}) {
   return {
     id: EVT,
     slug: "evenflow-grand-concert-2026",
-    title: "EvenFlow Grand Concert 2026",
+    title: "EventFlow Grand Concert 2026",
     description: "Mo ta",
     venue: "My Dinh",
     starts_at: "2026-12-01T12:00:00Z",
@@ -39,7 +39,7 @@ describe("event-service (EVF-111, BR-A4)", () => {
     const event = await getEventBySlug("evenflow-grand-concert-2026");
     expect(event).not.toBeNull();
     expect(event?.slug).toBe("evenflow-grand-concert-2026");
-    expect(event?.title).toContain("EvenFlow Grand Concert 2026");
+    expect(event?.title).toContain("EventFlow Grand Concert 2026");
   });
 
   it("tra ve null khi khong tim thay slug (404)", async () => {

@@ -34,13 +34,13 @@ describe("EventsListPage (EVF-111, AC-17)", () => {
 
   it("render tieu de chinh va danh sach the su kien tu API", async () => {
     installFetch(() =>
-      json({ events: [wireEvent("a", "EvenFlow Grand Concert 2026"), wireEvent("b", "Vietnam Tech Summit 2026")] }),
+      json({ events: [wireEvent("a", "EventFlow Grand Concert 2026"), wireEvent("b", "Vietnam Tech Summit 2026")] }),
     );
     const jsx = await EventsListPage();
     render(jsx);
 
     expect(screen.getByRole("heading", { level: 1, name: /Sự kiện nổi bật/i })).toBeInTheDocument();
-    expect(screen.getByText(/EvenFlow Grand Concert 2026/i)).toBeInTheDocument();
+    expect(screen.getByText(/EventFlow Grand Concert 2026/i)).toBeInTheDocument();
     expect(screen.getByText(/Vietnam Tech Summit 2026/i)).toBeInTheDocument();
   });
 

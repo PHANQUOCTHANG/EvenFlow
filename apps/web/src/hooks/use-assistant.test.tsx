@@ -19,7 +19,7 @@ describe("useAssistant hook (EV-185, AC-1..AC-5)", () => {
     expect(result.current.mode).toBe("NORMAL");
     expect(result.current.messages.length).toBe(1);
     expect(result.current.messages[0].role).toBe("assistant");
-    expect(result.current.messages[0].content).toContain("Trợ lý EvenFlow");
+    expect(result.current.messages[0].content).toContain("Trợ lý EventFlow");
     expect(result.current.quota.used).toBe(0);
     expect(result.current.quota.max).toBe(10);
     expect(result.current.isPending).toBe(false);

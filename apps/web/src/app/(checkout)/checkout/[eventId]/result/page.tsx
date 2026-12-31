@@ -11,8 +11,8 @@ interface PageProps {
 
 // Tieu de tinh: su kien duoc tai phia client (AC-18), server khong goi backend.
 export const metadata: Metadata = {
-  title: "Kết quả đơn hàng | EvenFlow",
-  description: "Trạng thái và chi tiết vé điện tử của đơn hàng trên EvenFlow.",
+  title: "Kết quả đơn hàng | EventFlow",
+  description: "Trạng thái và chi tiết vé điện tử của đơn hàng trên EventFlow.",
   robots: {
     index: false,
     follow: false,

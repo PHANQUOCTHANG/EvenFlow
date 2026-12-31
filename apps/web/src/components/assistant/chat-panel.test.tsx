@@ -26,7 +26,7 @@ describe("ChatPanel component (EV-185, AC-1..AC-6)", () => {
     expect(screen.getAllByText("AI hỗ trợ").length).toBeGreaterThanOrEqual(1);
     expect(screen.getByText("Live Concert Anh Trai")).toBeDefined();
     expect(screen.getByRole("region", { name: "Bảng điều khiển trợ lý AI" })).toBeDefined();
-    expect(screen.getByText(/Xin chào! Tôi là Trợ lý EvenFlow/)).toBeDefined();
+    expect(screen.getByText(/Xin chào! Tôi là Trợ lý EventFlow/)).toBeDefined();
   });
 
   it("không render gì khi isOpen là false", () => {

@@ -32,12 +32,12 @@ export async function generateMetadata({
 
   if (!event) {
     return {
-      title: "Không tìm thấy sự kiện | EvenFlow",
+      title: "Không tìm thấy sự kiện | EventFlow",
     };
   }
 
   return {
-    title: `${event.title} | EvenFlow`,
+    title: `${event.title} | EventFlow`,
     description: event.description,
     openGraph: {
       title: event.title,

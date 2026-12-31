@@ -167,7 +167,7 @@ export function OrderResultView({
                   <>
                     <h2 className="text-headline-lg text-fg">Vé điện tử của bạn đã sẵn sàng!</h2>
                     <p className="text-body-md text-fg-muted">
-                      Thông tin vé đã được lưu vào hệ thống EvenFlow và gửi tới email của bạn.
+                      Thông tin vé đã được lưu vào hệ thống EventFlow và gửi tới email của bạn.
                     </p>
                   </>
                 ) : (

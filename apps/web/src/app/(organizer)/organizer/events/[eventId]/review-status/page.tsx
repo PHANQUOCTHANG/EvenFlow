@@ -1,7 +1,7 @@
 import { ReviewStatusClient } from "./review-status-client";
 
 export const metadata = {
-  title: "Trạng thái kiểm duyệt — Ban tổ chức EvenFlow",
+  title: "Trạng thái kiểm duyệt — Ban tổ chức EventFlow",
   description: "Trạng thái duyệt thực của sự kiện; chi tiết đánh giá AI hiện là dữ liệu mẫu",
 };
 

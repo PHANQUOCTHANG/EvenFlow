@@ -306,7 +306,7 @@ describe("OrderResultView — phat hanh ve va loi (AC-14, AC-15)", () => {
     render(<OrderResultView eventId="evt-1" orderId="ord-missing" />);
 
     expect(await screen.findByText("Không tìm thấy đơn hàng")).toBeInTheDocument();
-    expect(screen.queryByText(/Sự kiện EvenFlow/)).toBeNull();
+    expect(screen.queryByText(/Sự kiện EventFlow/)).toBeNull();
     expect(screen.queryByText(/Vé Tiêu Chuẩn/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Thử lại" })).toBeNull();
   });
