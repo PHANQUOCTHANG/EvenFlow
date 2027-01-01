@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 
 import { ThemeToggle } from "@/components/theme/theme-toggle";
@@ -12,17 +13,21 @@ import { SkipLink } from "./skip-link";
  * thong tin uu tien hon trang tri"; muc 5 nguyen tac 2: "One primary action". Them menu dieu
  * huong vao hai khu vuc nay la moi nguoi dung roi luong ngay luc ho dang giu ve co han.
  *
- * Logo la <span>, KHONG phai link ve trang chu — cung ly do tren. */
+ * Ngoai le duy nhat: logo la link ve trang chu (quy uoc quen thuoc de thoat luong). Van khong
+ * them nav hay menu nao khac. */
 export function FocusShell({ children }: { children: ReactNode }) {
   return (
     <>
       <SkipLink />
-      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/90 backdrop-blur-md">
+      <header className="sticky top-0 z-40 border-b border-border/80 bg-surface/90 backdrop-blur-md print:hidden">
         <Container className="flex h-16 items-center justify-between gap-md">
-          <span className="inline-flex items-center gap-xs text-headline-md text-fg">
+          <Link
+            href="/"
+            className="ef-focus-ring inline-flex items-center gap-xs rounded-sm text-headline-md text-fg"
+          >
             <OrbitIcon size={20} className="shrink-0 text-primary" />
             <span>EventFlow</span>
-          </span>
+          </Link>
           <ThemeToggle />
         </Container>
       </header>

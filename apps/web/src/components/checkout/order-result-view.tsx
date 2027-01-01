@@ -4,7 +4,7 @@ import Link from "next/link";
 
 import { Alert, Badge, Button, Card, Spinner } from "@/components/ui";
 import { CheckoutStepper } from "@/components/checkout/checkout-stepper";
-import { HolographicTicketPass } from "@/components/checkout/holographic-ticket-pass";
+import { ETicketCard } from "@/components/checkout/e-ticket-card";
 import { PrinterIcon } from "@/components/ui/icons";
 import { useT } from "@/components/i18n/locale-provider";
 import { useIssuedTickets, useOrderStatus } from "@/hooks/use-order-status";
@@ -80,13 +80,14 @@ export function OrderResultView({
   };
 
   return (
-    <div className={cn("mx-auto max-w-content space-y-lg py-md", className)}>
+    <div className={cn("mx-auto max-w-4xl space-y-lg py-md", className)}>
       <CheckoutStepper currentStep="result" />
 
-      <header className="space-y-xs">
+      <header className="space-y-xs print:hidden">
         <h1 className="text-headline-xl text-fg">Kết quả đơn hàng</h1>
         <p className="text-body-md text-fg-muted">
-          Mã đơn: <span className="font-mono font-semibold text-fg">{orderId}</span> &bull; {eventTitle}
+          Mã đơn: <span className="font-mono font-semibold text-fg">{orderId}</span>
+          {eventTitle ? <> &bull; {eventTitle}</> : null}
         </p>
       </header>
 
@@ -158,8 +159,8 @@ export function OrderResultView({
       {/* 2. Trạng thái PAID / ISSUED: Thanh toán thành công & Vé điện tử (AC-5, BR-O8) */}
       {status === "PAID" && (
         <div className="space-y-lg">
-          <Card className="border-success/30 bg-success/5 p-lg">
-            <div className="flex flex-col gap-sm md:flex-row md:items-center md:justify-between">
+          <Card className="bg-success-soft print:hidden">
+            <div className="flex flex-col gap-md p-sm md:flex-row md:items-center md:justify-between">
               <div className="space-y-xs">
                 <div className="flex items-center gap-xs">
                   <Badge variant="paid">Đã thanh toán thành công</Badge>
@@ -171,7 +172,7 @@ export function OrderResultView({
                   <>
                     <h2 className="text-headline-lg text-fg">Vé điện tử của bạn đã sẵn sàng!</h2>
                     <p className="text-body-md text-fg-muted">
-                      Thông tin vé đã được lưu vào hệ thống EvenFlow và gửi tới email của bạn.
+                      Thông tin vé đã được lưu vào hệ thống EventFlow và gửi tới email của bạn.
                     </p>
                   </>
                 ) : (
@@ -199,7 +200,10 @@ export function OrderResultView({
 
           {/* Danh sach ve dien tu: moi ve mot khung QR tu qr_payload that (AC-15, BR-O8) */}
           <section aria-label="Danh sách vé điện tử" className="space-y-md">
-            <h3 className="text-headline-sm text-fg">Vé điện tử của bạn ({quantity} vé)</h3>
+            <div className="flex items-baseline justify-between gap-sm">
+              <h3 className="text-headline-md text-fg">Vé điện tử của bạn</h3>
+              <span className="text-body-md tabular-nums text-fg-muted">{quantity} vé</span>
+            </div>
 
             {issued.pending ? (
               <Card className="space-y-sm p-lg text-center">
@@ -238,22 +242,20 @@ export function OrderResultView({
               </Alert>
             ) : null}
 
-            <div className="grid grid-cols-1 gap-md md:grid-cols-2">
-              {issued.tickets.map((ticket) => {
-                const code = ticket.ticketId.slice(0, 8).toUpperCase();
-                return (
-                  <HolographicTicketPass
-                    key={ticket.ticketId}
-                    code={code}
-                    tierName={tierNameById.get(ticket.ticketTypeId) || tierName}
-                    eventTitle={eventTitle}
-                    venue={venue}
-                    qrPayload={ticket.qrPayload}
-                    qrLabel={t("result.qrLabel", { code })}
-                    qrHint={t("result.qrHint")}
-                  />
-                );
-              })}
+            {/* Moi ve mot the cuong ve; QR tu payload da ky (khong co QR demo). */}
+            <div className="grid grid-cols-1 gap-lg sm:grid-cols-2 print:grid-cols-2">
+              {issued.tickets.map((ticket) => (
+                <ETicketCard
+                  key={ticket.ticketId}
+                  ticketId={ticket.ticketId}
+                  qrPayload={ticket.qrPayload}
+                  status={ticket.status}
+                  eventTitle={eventTitle}
+                  venue={venue}
+                  tierName={tierNameById.get(ticket.ticketTypeId) || tierName}
+                  orderId={orderId}
+                />
+              ))}
             </div>
           </section>
         </div>
@@ -339,16 +341,20 @@ export function OrderResultView({
 
       {/* Tóm tắt thanh toán chung */}
       {order !== null ? (
-      <section aria-label="Tóm tắt thanh toán" className="mt-lg border-t border-border pt-md">
-        <div className="flex flex-col justify-between gap-sm text-body-sm text-fg-muted sm:flex-row sm:items-center">
-          <span>
-            Hạng vé: <strong className="text-fg">{tierName}</strong> ({quantity} vé)
-          </span>
-          <span>
-            Tổng thanh toán: <strong className="text-headline-sm text-fg">{formatMoney(totalAmount, "VND")}</strong>
-          </span>
-        </div>
-      </section>
+        <Card aria-label="Tóm tắt thanh toán" role="region" className="print:hidden">
+          <dl className="space-y-sm p-sm text-body-md">
+            <div className="flex items-center justify-between gap-sm">
+              <dt className="text-fg-muted">Hạng vé</dt>
+              <dd className="text-right text-fg">
+                {tierName} <span className="tabular-nums text-fg-muted">× {quantity}</span>
+              </dd>
+            </div>
+            <div className="flex items-center justify-between gap-sm border-t border-border pt-sm">
+              <dt className="text-headline-sm text-fg">Tổng thanh toán</dt>
+              <dd className="text-headline-md tabular-nums text-primary">{formatMoney(totalAmount, "VND")}</dd>
+            </div>
+          </dl>
+        </Card>
       ) : null}
     </div>
   );

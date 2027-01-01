@@ -44,10 +44,14 @@ describe("FocusShell — cau truc", () => {
     expect(screen.getByRole("main")).toHaveTextContent(CHILD);
   });
 
-  it("KHONG co <nav> va KHONG co link ve trang chu (luong tap trung)", () => {
+  it("KHONG co <nav> (luong tap trung)", () => {
     const { container } = renderShell();
     expect(container.querySelectorAll("nav")).toHaveLength(0);
-    expect(container.querySelector('a[href="/"]')).toBeNull();
+  });
+
+  it("logo EventFlow la link ve trang chu", () => {
+    renderShell();
+    expect(screen.getByRole("link", { name: "EventFlow" })).toHaveAttribute("href", "/");
   });
 });
 

@@ -11,6 +11,7 @@ import { usePaymentSession, type PaymentFormData } from "@/hooks/use-payment-ses
 import { cn } from "@/lib/cn";
 import { formatMoney } from "@/lib/money";
 import type { PaymentInitiationResult, PaymentMethod } from "@/lib/payment-client";
+import { sandboxGatewayPath, sandboxRefFromInitiation } from "@/lib/sandbox-gateway";
 
 export interface PaymentHandoffViewProps {
   eventId: string;
@@ -66,6 +67,14 @@ export function PaymentHandoffView({
     onSuccess: (result) => {
       if (onPaymentSuccess) {
         onPaymentSuccess(result);
+        return;
+      }
+      // EV-150: sandbox khong co cong that goi webhook -> di qua trang cong gia lap truoc khi ve trang ket qua.
+      // Dua vao cong cua giao dich server tra ve, khong dua vao lua chon tren form: thu lai bang cong khac thi
+      // server van tra giao dich cu.
+      const sandboxRef = sandboxRefFromInitiation(result);
+      if (sandboxRef) {
+        window.location.href = sandboxGatewayPath(eventId, sandboxRef);
       } else if (result.redirectUrl) {
         window.location.href = result.redirectUrl;
       }
@@ -223,7 +232,7 @@ export function PaymentHandoffView({
           <Card className="space-y-md p-lg">
             <h2 className="text-headline-sm text-fg">Phương thức thanh toán</h2>
             <p className="text-body-sm text-fg-muted">
-              Chọn cổng thanh toán an toàn được liên kết với EvenFlow.
+              Chọn cổng thanh toán an toàn được liên kết với EventFlow.
             </p>
 
             {methodsState.status === "loading" ? (
@@ -390,7 +399,7 @@ export function PaymentHandoffView({
             <p className="flex items-start gap-xs text-body-sm text-fg-muted">
               <ShieldCheckIcon size={15} className="mt-0.5 shrink-0 text-success" />
               <span>
-                Bằng việc bấm thanh toán, bạn đồng ý với Điều khoản mua vé của EvenFlow. Giao dịch
+                Bằng việc bấm thanh toán, bạn đồng ý với Điều khoản mua vé của EventFlow. Giao dịch
                 được bảo vệ và mã hóa SSL 256-bit.
               </span>
             </p>
