@@ -41,6 +41,9 @@ type Locale = "vi" | "en";
 
 const THEMES: readonly Theme[] = ["light", "dark"];
 
+/** Ten truy cap cua ThemeToggle (vi / en). */
+const THEME_TOGGLE_NAME = /^(Chuyển giao diện sáng\/tối|Toggle light\/dark theme)$/;
+
 /** Ben thu ba tren /auth/sign-in (M5): script/iframe Google Identity va anh nen grainy-gradients.
  *  Phu thuoc mang + client id rong khi build E2E -> chan de ket qua on dinh (ghi ly do trong traceability). */
 const THIRD_PARTY_SIGN_IN = ["https://accounts.google.com/**", "https://grainy-gradients.vercel.app/**"];
@@ -77,8 +80,9 @@ async function prepareForScan(page: Page, opts: PrepareOptions): Promise<void> {
   await expect(page.locator("html")).toHaveAttribute("data-theme", opts.theme);
   await waitForHydration(opts.hydrateTarget ?? page.locator("#main"));
   if (opts.hasThemeToggle) {
-    const icon = opts.theme === "dark" ? "☾" : "☀";
-    const themeToggle = page.getByRole("banner").locator("button[aria-pressed]").filter({ hasText: icon });
+    // Icon la SVG trang tri nen nhan dien bang ten truy cap; chu trang thai van phai khop theme.
+    const themeToggle = page.getByRole("banner").getByRole("button", { name: THEME_TOGGLE_NAME });
+    await expect(themeToggle).toContainText(opts.theme === "dark" ? /Tối|Dark/ : /Sáng|Light/);
     await expect(themeToggle).toHaveAttribute("aria-pressed", String(opts.theme === "dark"));
   }
   if (opts.locale === "en") {

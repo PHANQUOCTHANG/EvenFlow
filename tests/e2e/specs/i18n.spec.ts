@@ -307,7 +307,8 @@ for (const viewport of [
   test.describe(`m1 nut ngon ngu: ten truy cap chua chu hien thi — ${viewport.label}`, () => {
     test.use({ viewport: { width: viewport.width, height: viewport.height } });
 
-    test(`Tiếng Việt va English | ${viewport.label}`, async ({ page }) => {
+    test(`Tiếng Việt va English | ${viewport.label}`, async ({ page, api: _api }) => {
+      // Trang chu tai su kien o trinh duyet nen can API gia lap.
       await page.goto("/");
       await waitForHydration(enButton(page));
 
@@ -324,6 +325,7 @@ for (const viewport of [
 test.describe("m6 header cong khai o 700px van mot hang", () => {
   test("logo, nhom ngon ngu, ThemeToggle va nut menu cung mot hang; hang tren khong cao hon o desktop", async ({
     page,
+    api: _api,
   }) => {
     const banner = page.getByRole("banner");
     const topRow = banner.locator(":scope > *").first();

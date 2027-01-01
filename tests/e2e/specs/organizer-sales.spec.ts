@@ -21,7 +21,7 @@ test("organizer: doanh số thật, không nhãn mẫu, peak TPS chưa có dữ 
 
   await expect(page.getByRole("heading", { level: 1, name: /Vietnam Tech Summit 2026/ })).toBeVisible();
   await expect(page.getByText("Tổng doanh thu")).toBeVisible();
-  await expect(page.getByText("Standard Pass")).toBeVisible();
+  await expect(page.getByRole("cell", { name: "Standard Pass", exact: true })).toBeVisible();
   await expect(page.getByText(/222\.500\.000/).first()).toBeVisible();
   await expect(page.getByText(/Dữ liệu mẫu/)).toHaveCount(0);
   expect(api.calls("GET", SALES_PATH).length).toBeGreaterThan(0);
