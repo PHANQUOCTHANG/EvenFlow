@@ -8,8 +8,12 @@ export interface TicketQrProps {
   payload: string;
   /** Nhan truy cap duoc (aria-label) cua khoi QR. */
   label: string;
+  /** md = 128px (mac dinh), lg = 176px cho the ve dien tu (de quet tai cong). */
+  size?: "md" | "lg";
   className?: string;
 }
+
+const SIZE = { md: "h-32 w-32", lg: "h-44 w-44" } as const;
 
 type QrState = { status: "loading" } | { status: "ready"; svg: string } | { status: "error" };
 
@@ -17,7 +21,7 @@ type QrState = { status: "loading" } | { status: "ready"; svg: string } | { stat
  * Ve QR that, quet duoc, tu `qr_payload` (AC-15). Render SVG phia client (muc sua loi "M").
  * Neu tao that bai thi chi hien payload dang chu nho (du phong), khong bao gio QR gia.
  */
-export function TicketQr({ payload, label, className }: TicketQrProps) {
+export function TicketQr({ payload, label, size = "md", className }: TicketQrProps) {
   const [state, setState] = useState<QrState>({ status: "loading" });
 
   useEffect(() => {
@@ -46,7 +50,7 @@ export function TicketQr({ payload, label, className }: TicketQrProps) {
       {state.status === "ready" ? (
         <div
           aria-hidden="true"
-          className="h-32 w-32 [&>svg]:h-full [&>svg]:w-full"
+          className={`${SIZE[size]} [&>svg]:h-full [&>svg]:w-full`}
           // SVG do thu vien qrcode sinh tu payload, khong chua HTML nguoi dung.
           dangerouslySetInnerHTML={{ __html: state.svg }}
         />
