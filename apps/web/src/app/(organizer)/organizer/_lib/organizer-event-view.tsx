@@ -64,7 +64,7 @@ export function OrganizerEventView({ eventId, children }: OrganizerEventViewProp
         </div>
       ) : state.status === "not_found" ? (
         <Card className="p-xl text-center space-y-sm my-lg">
-          <h1 className="text-heading-md font-bold text-fg">Không tìm thấy sự kiện</h1>
+          <h1 className="text-headline-md font-bold text-fg">Không tìm thấy sự kiện</h1>
           <p className="text-body-sm text-fg-muted">
             Sự kiện với mã &ldquo;{eventId}&rdquo; không tồn tại hoặc bạn không có quyền truy cập.
           </p>

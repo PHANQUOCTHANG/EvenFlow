@@ -18,11 +18,13 @@ function getErrorDetail(err: unknown): string | undefined {
   return undefined;
 }
 
+const VN_PHONE_REGEX = /^(84|0[3|5|7|8|9])+([0-9]{8})\b$/;
+
 // --- Validation Schema ---
 const requestSchema = z.object({
   identifier: z.string().min(1, "Vui lòng nhập Email hoặc Số điện thoại").refine((val) => {
     const isEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
-    const isPhone = /^(84|0[3|5|7|8|9])+([0-9]{8})\b$/.test(val);
+    const isPhone = VN_PHONE_REGEX.test(val);
     return isEmail || isPhone;
   }, "Định dạng Email hoặc Số điện thoại (VN) không hợp lệ"),
 });
@@ -100,7 +102,7 @@ export default function ForgotPasswordForm() {
   
   const [step, setStep] = useState<"REQUEST" | "RESET" | "SUCCESS">("REQUEST");
   const [identifier, setIdentifier] = useState("");
-  const isPhoneNumber = /^(84|0[3|5|7|8|9])+([0-9]{8})\b$/.test(identifier);
+  const isPhoneNumber = VN_PHONE_REGEX.test(identifier);
 
   // -- Step 1 State --
   const { register: registerReq, handleSubmit: handleSubmitReq, formState: { errors: errorsReq, isSubmitting: isSubmittingReq } } = useForm<RequestFormValues>({
@@ -122,12 +124,13 @@ export default function ForgotPasswordForm() {
   const onSubmitRequest = async (data: RequestFormValues) => {
     try {
       await requestResetPasswordOTP(data.identifier);
+      const submittedIsPhone = VN_PHONE_REGEX.test(data.identifier);
       setIdentifier(data.identifier);
       toast({
         variant: "info",
         title: "Đã gửi mã xác thực",
-        description: isPhoneNumber 
-          ? `Vui lòng mở Telegram để nhận mã OTP.` 
+        description: submittedIsPhone
+          ? "Vui lòng mở Telegram để nhận mã OTP."
           : `Mã OTP đã được gửi tới ${data.identifier}`,
       });
       setStep("RESET");
@@ -227,7 +230,7 @@ export default function ForgotPasswordForm() {
   if (step === "SUCCESS") {
     return (
       <div className="flex flex-col gap-4 w-full">
-        <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-6 relative overflow-hidden text-center">
+        <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-xl shadow-black/5 border border-border flex flex-col gap-6 relative overflow-hidden text-center">
            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-green-500 to-emerald-400 opacity-30" />
            <div className="flex size-16 mx-auto items-center justify-center rounded-full bg-emerald-50">
              <CheckCircleIcon className="size-8 text-emerald-500" />
@@ -238,10 +241,11 @@ export default function ForgotPasswordForm() {
                Mật khẩu của bạn đã được thay đổi. Vui lòng đăng nhập lại bằng mật khẩu mới.
              </p>
            </div>
-           <Link href="/auth/sign-in" className="w-full mt-2">
-             <Button className="h-[48px] w-full rounded-[12px] bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-bold shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all active:scale-[0.98]">
-               Về trang Đăng nhập
-             </Button>
+           <Link
+             href="/auth/sign-in"
+             className="ef-focus-ring mt-2 inline-flex h-[48px] w-full items-center justify-center rounded-[12px] bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-bold shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all active:scale-[0.98]"
+           >
+             Về trang Đăng nhập
            </Link>
         </div>
       </div>
@@ -251,7 +255,7 @@ export default function ForgotPasswordForm() {
   if (step === "RESET") {
     return (
       <div className="flex flex-col w-full">
-        <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-6 relative overflow-hidden">
+        <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-xl shadow-black/5 border border-border flex flex-col gap-6 relative overflow-hidden">
           <div className="absolute top-0 left-0 right-0 h-1 bg-[#0088cc]" />
           
           <div className="flex flex-col items-center text-center">
@@ -264,7 +268,7 @@ export default function ForgotPasswordForm() {
                 <p className="text-[13.5px] leading-relaxed text-fg-muted px-4 mb-2">
                   Hệ thống đã chuẩn bị mã OTP cho số <b>{identifier}</b>.
                 </p>
-                <div className="p-3 bg-white border border-border-subtle rounded-xl shadow-sm">
+                <div className="p-3 bg-white border border-border rounded-xl shadow-sm">
                   <Image
                     src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/EventFlowAuth_bot"
                     alt="Telegram Bot QR Code"
@@ -275,25 +279,21 @@ export default function ForgotPasswordForm() {
                   />
                 </div>
                 
-                <div className="text-left text-[13px] text-fg-muted space-y-1.5 w-full bg-slate-50 p-3 rounded-lg border border-border-subtle">
+                <div className="text-left text-[13px] text-fg-muted space-y-1.5 w-full bg-slate-50 p-3 rounded-lg border border-border">
                   <p className="font-bold text-fg mb-1">Hướng dẫn nhận mã:</p>
                   <p>1. Dùng điện thoại quét mã QR ở trên (Hoặc tìm <span className="font-semibold text-[#0088cc]">@EventFlowAuth_bot</span>).</p>
                   <p>2. Nhấn nút <b>Start</b> (Hoặc gõ <code className="bg-slate-200 px-1 py-0.5 rounded text-[#0088cc]">/start</code> nếu đã từng chat với Bot).</p>
                   <p>3. Bấm nút <b>Chia sẻ Số điện thoại</b> ở bàn phím chat.</p>
                 </div>
 
-                <a 
-                  href={`https://t.me/EventFlowAuth_bot`} 
+                <a
+                  href="https://t.me/EventFlowAuth_bot"
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="w-full mt-1"
+                  className="ef-focus-ring mt-1 inline-flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#0088cc] hover:bg-[#0077b3] text-white text-[14px] font-bold shadow-sm transition-all active:scale-[0.98]"
                 >
-                  <Button type="button" className="h-[44px] w-full rounded-[10px] bg-[#0088cc] hover:bg-[#0077b3] text-white text-[14px] font-bold shadow-sm transition-all active:scale-[0.98]">
-                    <span className="inline-flex items-center justify-center gap-2">
-                      <TelegramIcon className="size-4" />
-                      <span>Mở nhanh Telegram (Nếu có App)</span>
-                    </span>
-                  </Button>
+                  <TelegramIcon className="size-4" />
+                  <span>Mở nhanh Telegram (Nếu có App)</span>
                 </a>
               </div>
             ) : (
@@ -311,7 +311,7 @@ export default function ForgotPasswordForm() {
 
           <form onSubmit={handleSubmitRes(onSubmitReset)} className="flex flex-col gap-5 w-full">
             {/* Box OTP */}
-            <div className="w-full bg-slate-50 border border-border-subtle rounded-xl p-4 flex flex-col gap-3">
+            <div className="w-full bg-slate-50 border border-border rounded-xl p-4 flex flex-col gap-3">
               <label className="text-[13px] font-bold text-fg text-center">Nhập mã OTP (6 số)</label>
               <div className="flex justify-between gap-1 sm:gap-2 max-w-[320px] mx-auto w-full">
                 {otp.map((digit, index) => (
@@ -326,6 +326,7 @@ export default function ForgotPasswordForm() {
                     onKeyDown={(e) => handleOTPKeyDown(index, e)}
                     onPaste={handleOTPPaste}
                     disabled={isSubmittingRes}
+                    aria-label={`Mã OTP chữ số thứ ${index + 1}`}
                     className="w-full sm:w-11 h-12 text-center text-lg font-bold border border-border-strong rounded-lg focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 outline-none transition-all"
                   />
                 ))}
@@ -352,7 +353,9 @@ export default function ForgotPasswordForm() {
                   type="button"
                   suppressHydrationWarning
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-4 text-fg-muted"
+                  aria-label={showPassword ? "Ẩn mật khẩu mới" : "Hiện mật khẩu mới"}
+                  aria-pressed={showPassword}
+                  className="ef-focus-ring absolute inset-y-0 right-0 flex items-center pr-4 text-fg-muted hover:text-fg"
                 >
                   {showPassword ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
                 </button>
@@ -381,7 +384,9 @@ export default function ForgotPasswordForm() {
                   type="button"
                   suppressHydrationWarning
                   onClick={() => setShowConfirm(!showConfirm)}
-                  className="absolute inset-y-0 right-0 flex items-center pr-4 text-fg-muted"
+                  aria-label={showConfirm ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+                  aria-pressed={showConfirm}
+                  className="ef-focus-ring absolute inset-y-0 right-0 flex items-center pr-4 text-fg-muted hover:text-fg"
                 >
                   {showConfirm ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
                 </button>
@@ -414,7 +419,7 @@ export default function ForgotPasswordForm() {
   // Step 1: Request
   return (
     <div className="flex flex-col w-full">
-      <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-5 relative overflow-hidden">
+      <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border flex flex-col gap-5 relative overflow-hidden">
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500 opacity-20" />
 
         <div className="flex items-center justify-between gap-sm mb-2 w-full">

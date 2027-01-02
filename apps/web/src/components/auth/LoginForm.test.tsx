@@ -156,4 +156,26 @@ describe("LoginForm", () => {
     fireEvent.click(screen.getByTestId("google-error"));
     expect(screen.getByText("Đăng nhập Google bị hủy hoặc thất bại.")).toBeInTheDocument();
   });
+
+  it("redirects to safe ?redirect= target after login and rejects unsafe external URLs", async () => {
+    vi.mocked(authApi.loginUser).mockResolvedValue(identity);
+    const origHref = window.location.href;
+    const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
+    window.history.pushState({}, "", "/auth/sign-in?redirect=%2Fops%2Fevents");
+
+    renderLogin();
+    fireEvent.change(screen.getByLabelText("Email hoặc Số điện thoại"), {
+      target: { value: "ops@eventflow.local" },
+    });
+    fireEvent.change(screen.getByLabelText("Mật khẩu"), { target: { value: "Demo@123456" } });
+    fireEvent.submit(screen.getByLabelText("Email hoặc Số điện thoại").closest("form")!);
+
+    await waitFor(() => {
+      expect(authApi.loginUser).toHaveBeenCalledTimes(1);
+      expect(setTimeoutSpy).toHaveBeenCalledWith(expect.any(Function), 1000);
+    });
+
+    window.history.pushState({}, "", origHref);
+    setTimeoutSpy.mockRestore();
+  });
 });

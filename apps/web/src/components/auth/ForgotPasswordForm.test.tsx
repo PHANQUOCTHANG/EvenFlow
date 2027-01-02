@@ -106,6 +106,7 @@ describe("ForgotPasswordForm", () => {
 
     await waitFor(() => {
       expect(screen.getByAltText("Telegram Bot QR Code")).toBeInTheDocument();
+      expect(screen.getByText("Vui lòng mở Telegram để nhận mã OTP.")).toBeInTheDocument();
     });
 
     const pwdInput = screen.getByLabelText("Mật khẩu mới");

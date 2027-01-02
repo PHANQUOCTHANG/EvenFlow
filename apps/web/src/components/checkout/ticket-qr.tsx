@@ -51,7 +51,7 @@ export function TicketQr({ payload, label, className }: TicketQrProps) {
           dangerouslySetInnerHTML={{ __html: state.svg }}
         />
       ) : state.status === "error" ? (
-        <code className="break-all font-mono text-caption text-fg" aria-hidden="true">
+        <code className="break-all font-mono text-body-sm text-fg" aria-hidden="true">
           {payload}
         </code>
       ) : null}

@@ -127,7 +127,7 @@ export default function OTPVerification({ identifier, onVerify, onResend, onCanc
 
   return (
     <div className="flex flex-col w-full">
-      <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-5 relative overflow-hidden">
+      <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border flex flex-col gap-5 relative overflow-hidden">
         {/* Top highlight */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500 opacity-20" />
 
@@ -148,7 +148,7 @@ export default function OTPVerification({ identifier, onVerify, onResend, onCanc
           <p className="text-[14px] leading-relaxed text-fg-muted">
             Vui lòng nhập mã gồm 6 chữ số vừa được gửi tới:
           </p>
-          <p className="text-[14px] font-bold text-fg mt-1 bg-slate-50 inline-block px-3 py-1 rounded-full border border-border-subtle">{identifier}</p>
+          <p className="text-[14px] font-bold text-fg mt-1 bg-slate-50 inline-block px-3 py-1 rounded-full border border-border">{identifier}</p>
         </div>
 
         <div className="flex justify-center sm:justify-between gap-2 sm:gap-3 py-2">
@@ -165,6 +165,7 @@ export default function OTPVerification({ identifier, onVerify, onResend, onCanc
               onKeyDown={(e) => handleKeyDown(index, e)}
               onPaste={handlePaste}
               disabled={loading}
+              aria-label={`Mã OTP chữ số thứ ${index + 1}`}
               className="ef-focus-ring w-11 h-14 sm:w-12 sm:h-16 text-center text-xl sm:text-2xl font-bold rounded-[12px] border border-border-strong bg-white text-fg transition-colors focus:border-indigo-500 disabled:opacity-60"
             />
           ))}
