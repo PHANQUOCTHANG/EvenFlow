@@ -92,7 +92,9 @@ export function AuthOrbitalBackdrop({ children }: { children: ReactNode }) {
             </ul>
           </aside>
 
-          <div className="ef-fade-slide-up ef-stagger-1 mx-auto w-full max-w-[480px] lg:col-span-6">{children}</div>
+          <main id="main" tabIndex={-1} className="ef-fade-slide-up ef-stagger-1 mx-auto w-full max-w-[480px] lg:col-span-6">
+            {children}
+          </main>
         </div>
       </div>
     </div>

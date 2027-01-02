@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { loginUser, loginWithGoogle } from "@/lib/api/auth";
+import { getSafeRedirectTarget } from "@/lib/safe-redirect";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { Button, useToast } from "@/components/ui";
 
@@ -117,8 +118,9 @@ export default function LoginForm() {
         title: "Đăng nhập thành công!",
         description: "Đang tự động chuyển tiếp...",
       });
+      const redirectTarget = getSafeRedirectTarget(window.location.search);
       setTimeout(() => {
-        window.location.href = "/events";
+        window.location.href = redirectTarget;
       }, 1000);
     } catch (err: unknown) {
       const info = getAuthErrorInfo(err);
@@ -144,7 +146,7 @@ export default function LoginForm() {
   return (
     <div className="flex flex-col w-full">
       {/* Main Login Card */}
-      <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-5 relative overflow-hidden">
+      <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border flex flex-col gap-5 relative overflow-hidden">
         {/* Subtle top highlight for premium feel */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500 opacity-20" />
 
@@ -258,9 +260,9 @@ export default function LoginForm() {
 
         {/* Divider */}
         <div className="relative flex items-center py-1">
-          <div className="flex-grow border-t border-border-subtle"></div>
+          <div className="flex-grow border-t border-border"></div>
           <span className="flex-shrink-0 mx-4 text-fg-muted text-[12px] font-semibold tracking-wider uppercase">Hoặc</span>
-          <div className="flex-grow border-t border-border-subtle"></div>
+          <div className="flex-grow border-t border-border"></div>
         </div>
 
         {/* Alternative Action (Google) */}
@@ -278,8 +280,9 @@ export default function LoginForm() {
                       title: "Đăng nhập thành công!",
                       description: "Đang tự động chuyển tiếp...",
                     });
+                    const redirectTarget = getSafeRedirectTarget(window.location.search);
                     setTimeout(() => {
-                      window.location.href = "/events";
+                      window.location.href = redirectTarget;
                     }, 1000);
                   } catch (err: unknown) {
                     const info = getAuthErrorInfo(err);
@@ -305,7 +308,7 @@ export default function LoginForm() {
           </GoogleOAuthProvider>
         </div>
 
-        <div className="mt-1 text-center text-[13.5px] text-fg-muted border-t border-border-subtle pt-4">
+        <div className="mt-1 text-center text-[13.5px] text-fg-muted border-t border-border pt-4">
           Chưa có tài khoản EventFlow?{" "}
           <Link href="/auth/sign-up" className="font-bold text-indigo-600 hover:text-indigo-700 hover:underline">
             Đăng ký ngay

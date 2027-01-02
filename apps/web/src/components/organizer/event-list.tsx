@@ -68,10 +68,11 @@ export function EventList({ events, className }: EventListProps) {
             Quản lý các sự kiện, theo dõi trạng thái kiểm duyệt và doanh số bán vé trực tiếp.
           </p>
         </div>
-        <Link href="/organizer/events/new" className="inline-block">
-          <Button variant="primary" className="w-full sm:w-auto">
-            + Tạo sự kiện mới
-          </Button>
+        <Link
+          href="/organizer/events/new"
+          className="ef-focus-ring inline-flex h-12 w-full items-center justify-center rounded-control border border-transparent bg-primary px-md text-label-lg text-primary-fg transition-colors hover:bg-primary-hover sm:w-auto md:h-11"
+        >
+          + Tạo sự kiện mới
         </Link>
       </div>
 
@@ -183,8 +184,11 @@ export function EventList({ events, className }: EventListProps) {
               Đặt lại bộ lọc
             </Button>
           ) : (
-            <Link href="/organizer/events/new">
-              <Button variant="primary">+ Tạo sự kiện mới ngay</Button>
+            <Link
+              href="/organizer/events/new"
+              className="ef-focus-ring inline-flex h-12 items-center justify-center rounded-control border border-transparent bg-primary px-md text-label-lg text-primary-fg transition-colors hover:bg-primary-hover md:h-11"
+            >
+              + Tạo sự kiện mới ngay
             </Link>
           )}
         </Card>
@@ -252,23 +256,26 @@ export function EventList({ events, className }: EventListProps) {
                 </div>
 
                 <div className="flex flex-wrap items-center gap-xs w-full md:w-auto pt-sm md:pt-0 border-t md:border-t-0 border-border">
-                  <Link href={`/organizer/events/${event.id}/sales`}>
-                    <Button variant="secondary" className="text-body-sm">
-                      📊 Doanh số
-                    </Button>
+                  <Link
+                    href={`/organizer/events/${event.id}/sales`}
+                    className="ef-focus-ring inline-flex h-11 items-center justify-center rounded-control border border-border-strong bg-surface px-md text-body-sm font-semibold text-fg transition-colors hover:bg-surface-subtle"
+                  >
+                    📊 Doanh số
                   </Link>
 
-                  <Link href={`/organizer/events/${event.id}/review-status`}>
-                    <Button variant="secondary" className="text-body-sm">
-                      🔍 Kiểm duyệt
-                    </Button>
+                  <Link
+                    href={`/organizer/events/${event.id}/review-status`}
+                    className="ef-focus-ring inline-flex h-11 items-center justify-center rounded-control border border-border-strong bg-surface px-md text-body-sm font-semibold text-fg transition-colors hover:bg-surface-subtle"
+                  >
+                    🔍 Kiểm duyệt
                   </Link>
 
                   {canOpenEventEditor(event.state) && (
-                    <Link href={`/organizer/events/${event.id}/edit`}>
-                      <Button variant="tertiary" className="text-body-sm">
-                        {canEditEvent(event.state) ? "✏️ Chỉnh sửa" : "✏️ Tăng số lượng vé"}
-                      </Button>
+                    <Link
+                      href={`/organizer/events/${event.id}/edit`}
+                      className="ef-focus-ring inline-flex h-11 items-center justify-center rounded-control border border-transparent bg-transparent px-md text-body-sm font-semibold text-primary transition-colors hover:bg-surface-subtle"
+                    >
+                      {canEditEvent(event.state) ? "✏️ Chỉnh sửa" : "✏️ Tăng số lượng vé"}
                     </Link>
                   )}
                 </div>

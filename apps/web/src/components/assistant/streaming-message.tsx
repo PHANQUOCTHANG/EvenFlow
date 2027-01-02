@@ -68,7 +68,7 @@ export function StreamingMessage({
       {/* Bubble tin nhắn */}
       <div
         className={cn(
-          "relative max-w-[85%] rounded-container px-md py-sm text-body-md transition-all shadow-xs",
+          "relative max-w-[85%] rounded-card px-md py-sm text-body-md transition-all shadow-xs",
           isUser
             ? "bg-primary text-primary-fg rounded-tr-none"
             : "bg-surface-raised border border-border text-fg rounded-tl-none"

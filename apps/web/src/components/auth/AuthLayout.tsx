@@ -15,12 +15,12 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
              <div className="flex size-12 items-center justify-center rounded-xl bg-white/10 backdrop-blur-md border border-white/20">
                <Image src="/logo.png" alt="EventFlow" width={32} height={32} className="object-contain" priority />
              </div>
-             <span className="text-display-xs font-bold text-white tracking-tight">EventFlow</span>
+             <span className="text-headline-md font-bold text-white tracking-tight">EventFlow</span>
           </Link>
         </div>
 
         <div className="relative z-10 w-full pr-8">
-          <h1 className="text-display-sm font-bold text-white mb-5 leading-tight">
+          <h1 className="text-headline-xl font-bold text-white mb-5 leading-tight">
             Nền tảng phân phối vé công bằng & an toàn
           </h1>
           <p className="w-full text-body-lg text-brand-fg/80 mb-10 leading-relaxed">
@@ -54,7 +54,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
            <div className="flex size-10 items-center justify-center rounded-xl bg-surface border border-border shadow-sm">
              <Image src="/logo.png" alt="EventFlow" width={24} height={24} className="object-contain" priority />
            </div>
-           <span className="text-display-xs font-bold text-fg tracking-tight">EventFlow</span>
+           <span className="text-headline-md font-bold text-fg tracking-tight">EventFlow</span>
         </div>
 
         <div className="w-full max-w-[420px] bg-surface sm:border sm:border-border sm:shadow-card sm:p-8 sm:rounded-card relative z-10">

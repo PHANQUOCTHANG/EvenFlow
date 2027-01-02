@@ -7,6 +7,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import * as z from "zod";
 import { requestRegistrationOTP, verifyRegistrationOTP, loginWithGoogle, REGISTERED_LOGIN_FAILED } from "@/lib/api/auth";
+import { getSafeRedirectTarget } from "@/lib/safe-redirect";
 import { GoogleOAuthProvider, GoogleLogin } from "@react-oauth/google";
 import { Button, useToast } from "@/components/ui";
 import OTPVerification from "./OTPVerification";
@@ -227,7 +228,7 @@ function TelegramOTPVerification({
 
   return (
     <div className="flex flex-col w-full">
-      <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-6 relative overflow-hidden items-center text-center">
+      <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-xl shadow-black/5 border border-border flex flex-col gap-6 relative overflow-hidden items-center text-center">
         <div className="absolute top-0 left-0 right-0 h-1 bg-[#0088cc]" />
         
         <div className="flex size-16 mx-auto items-center justify-center rounded-full bg-[#0088cc]/10 animate-pulse">
@@ -243,7 +244,7 @@ function TelegramOTPVerification({
 
         <div className="flex flex-col items-center gap-3 my-2">
           {/* QR Code */}
-          <div className="p-3 bg-white border border-border-subtle rounded-xl shadow-sm">
+          <div className="p-3 bg-white border border-border rounded-xl shadow-sm">
             <Image
               src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://t.me/EventFlowAuth_bot"
               alt="Telegram Bot QR Code"
@@ -254,7 +255,7 @@ function TelegramOTPVerification({
             />
           </div>
           
-          <div className="text-left text-[13px] text-fg-muted space-y-1.5 w-full bg-slate-50 p-3 rounded-lg border border-border-subtle">
+          <div className="text-left text-[13px] text-fg-muted space-y-1.5 w-full bg-slate-50 p-3 rounded-lg border border-border">
             <p className="font-bold text-fg mb-1">Hướng dẫn nhận mã:</p>
             <p>1. Dùng điện thoại quét mã QR ở trên (Hoặc tìm <span className="font-semibold text-[#0088cc]">@EventFlowAuth_bot</span>).</p>
             <p>2. Nhấn nút <b>Start</b> (Hoặc gõ <code className="bg-slate-200 px-1 py-0.5 rounded text-[#0088cc]">/start</code> nếu đã từng chat với Bot).</p>
@@ -263,23 +264,19 @@ function TelegramOTPVerification({
         </div>
 
         <div className="flex items-center gap-3 w-full">
-          <div className="h-px bg-border-subtle flex-1"></div>
+          <div className="h-px bg-border flex-1"></div>
           <span className="text-[12px] text-fg-muted/60 font-semibold uppercase tracking-wider">HOẶC</span>
-          <div className="h-px bg-border-subtle flex-1"></div>
+          <div className="h-px bg-border flex-1"></div>
         </div>
 
-        <a 
-          href={`https://t.me/EventFlowAuth_bot`} 
+        <a
+          href="https://t.me/EventFlowAuth_bot"
           target="_blank"
           rel="noopener noreferrer"
-          className="w-full"
+          className="ef-focus-ring inline-flex h-[44px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#0088cc] hover:bg-[#0077b3] text-white text-[14px] font-bold shadow-sm transition-all active:scale-[0.98]"
         >
-          <Button className="h-[44px] w-full rounded-[10px] bg-[#0088cc] hover:bg-[#0077b3] text-white text-[14px] font-bold shadow-sm transition-all active:scale-[0.98]">
-            <span className="inline-flex items-center justify-center gap-2">
-              <TelegramIcon className="size-4" />
-              <span>Mở nhanh Telegram (Nếu có App)</span>
-            </span>
-          </Button>
+          <TelegramIcon className="size-4" />
+          <span>Mở nhanh Telegram (Nếu có App)</span>
         </a>
 
         <div className="w-full mt-2">
@@ -297,6 +294,7 @@ function TelegramOTPVerification({
                 onKeyDown={(e) => handleKeyDown(index, e)}
                 onPaste={handlePaste}
                 disabled={loading}
+                aria-label={`Mã OTP Telegram chữ số thứ ${index + 1}`}
                 className="w-10 h-12 text-center text-lg font-bold border-2 border-border-strong rounded-lg focus:border-[#0088cc] focus:ring-1 focus:ring-[#0088cc] outline-none transition-all"
               />
             ))}
@@ -420,7 +418,7 @@ function TelegramOTPVerification({
   if (step === "SUCCESS") {
     return (
       <div className="flex flex-col gap-4 w-full">
-        <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-6 relative overflow-hidden text-center">
+        <div className="bg-white rounded-[24px] p-6 sm:p-8 shadow-xl shadow-black/5 border border-border flex flex-col gap-6 relative overflow-hidden text-center">
            <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-emerald-400 via-green-500 to-emerald-400 opacity-30" />
            
            <div className="flex size-16 mx-auto items-center justify-center rounded-full bg-emerald-50">
@@ -446,11 +444,9 @@ function TelegramOTPVerification({
                  /* bo qua */
                }
              }}
-             className="w-full mt-2"
+             className="ef-focus-ring mt-2 inline-flex h-[48px] w-full items-center justify-center rounded-[12px] bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-bold shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all active:scale-[0.98]"
            >
-             <Button className="h-[48px] w-full rounded-[12px] bg-indigo-600 hover:bg-indigo-700 text-white text-[15px] font-bold shadow-md shadow-indigo-600/20 hover:shadow-indigo-600/30 transition-all active:scale-[0.98]">
-               Về trang Đăng nhập
-             </Button>
+             Về trang Đăng nhập
            </Link>
         </div>
       </div>
@@ -479,7 +475,7 @@ function TelegramOTPVerification({
   }
   return (
     <div className="flex flex-col w-full">
-      <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border-subtle flex flex-col gap-5 relative overflow-hidden">
+      <div className="bg-white rounded-[24px] p-6 sm:p-7 shadow-xl shadow-black/5 border border-border flex flex-col gap-5 relative overflow-hidden">
         {/* Subtle top highlight */}
         <div className="absolute top-0 left-0 right-0 h-1 bg-gradient-to-r from-indigo-500 via-blue-500 to-indigo-500 opacity-20" />
 
@@ -555,6 +551,8 @@ function TelegramOTPVerification({
                 type="button"
                 suppressHydrationWarning
                 onClick={() => setShowPassword(!showPassword)}
+                aria-label={showPassword ? "Ẩn mật khẩu" : "Hiện mật khẩu"}
+                aria-pressed={showPassword}
                 className="ef-focus-ring absolute inset-y-0 right-0 flex items-center pr-4 text-fg-muted transition-colors hover:text-fg"
               >
                 {showPassword ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
@@ -588,6 +586,8 @@ function TelegramOTPVerification({
                 type="button"
                 suppressHydrationWarning
                 onClick={() => setShowConfirm(!showConfirm)}
+                aria-label={showConfirm ? "Ẩn mật khẩu xác nhận" : "Hiện mật khẩu xác nhận"}
+                aria-pressed={showConfirm}
                 className="ef-focus-ring absolute inset-y-0 right-0 flex items-center pr-4 text-fg-muted transition-colors hover:text-fg"
               >
                 {showConfirm ? <EyeOffIcon className="size-[18px]" /> : <EyeIcon className="size-[18px]" />}
@@ -608,13 +608,13 @@ function TelegramOTPVerification({
             <div className="flex flex-col">
               <label htmlFor="register-terms" className="cursor-pointer select-none text-[13px] text-fg-muted leading-relaxed">
                 Tôi đồng ý với{" "}
-                <Link href="#" className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
+                <span className="font-semibold text-indigo-600">
                   Điều khoản sử dụng
-                </Link>{" "}
+                </span>{" "}
                 và{" "}
-                <Link href="#" className="font-semibold text-indigo-600 hover:text-indigo-700 hover:underline">
+                <span className="font-semibold text-indigo-600">
                   Chính sách bảo mật
-                </Link>
+                </span>
               </label>
               {errors.agreedTerms && <span className="text-danger text-[12.5px] font-medium mt-1">{errors.agreedTerms.message}</span>}
             </div>
@@ -640,9 +640,9 @@ function TelegramOTPVerification({
 
         {/* Divider */}
         <div className="relative flex items-center py-1">
-          <div className="flex-grow border-t border-border-subtle"></div>
+          <div className="flex-grow border-t border-border"></div>
           <span className="flex-shrink-0 mx-4 text-fg-muted text-[12px] font-semibold tracking-wider uppercase">Hoặc</span>
-          <div className="flex-grow border-t border-border-subtle"></div>
+          <div className="flex-grow border-t border-border"></div>
         </div>
 
         {/* Alternative Action (Google) */}
@@ -659,8 +659,9 @@ function TelegramOTPVerification({
                       title: "Đăng nhập thành công!",
                       description: "Đang tự động chuyển tiếp...",
                     });
+                    const redirectTarget = getSafeRedirectTarget(window.location.search);
                     setTimeout(() => {
-                      window.location.href = "/events";
+                      window.location.href = redirectTarget;
                     }, 1000);
                   } catch (err: unknown) {
                     const info = parseAuthError(err);

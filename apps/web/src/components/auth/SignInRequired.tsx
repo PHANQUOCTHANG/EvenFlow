@@ -12,7 +12,7 @@ export function SignInRequired({ className }: { className?: string }) {
     <div
       role="alert"
       className={
-        "flex flex-col items-center justify-center gap-md rounded-container border border-danger bg-danger-soft p-xl text-center " +
+        "flex flex-col items-center justify-center gap-md rounded-panel border border-danger bg-danger-soft p-xl text-center " +
         (className ?? "")
       }
     >
